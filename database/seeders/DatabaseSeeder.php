@@ -2,24 +2,25 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
+/**
+ * Orkestrator seeder utama aplikasi SELARAS.
+ */
 class DatabaseSeeder extends Seeder
 {
     use WithoutModelEvents;
 
     /**
-     * Seed the application's database.
+     * Menjalankan seeder master data kantor Samsat dan akun demo secara berurutan.
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        // Urutan wajib: SamsatOfficeSeeder harus jalan lebih dulu sebelum DemoUserSeeder
+        $this->call([
+            SamsatOfficeSeeder::class,
+            DemoUserSeeder::class,
         ]);
     }
 }
