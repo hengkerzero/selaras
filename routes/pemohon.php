@@ -13,6 +13,8 @@ Route::middleware(['auth', 'role:pemohon'])
 
         Route::post('/pengajuan', [PemohonMutationController::class, 'store'])
             ->name('mutations.store');
+        Route::post('/pengajuan/{code}/revisi/{docId}', [PemohonMutationController::class, 'reviseDocument'])
+            ->name('mutations.revise');
         Route::post('/pengajuan/{code}/bayar', [PemohonMutationController::class, 'submitPayment'])
             ->name('mutations.pay');
     });
