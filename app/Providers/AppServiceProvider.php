@@ -2,6 +2,12 @@
 
 namespace App\Providers;
 
+use App\Contracts\DukcapilServiceInterface;
+use App\Contracts\EriPolriServiceInterface;
+use App\Contracts\PaymentGatewayInterface;
+use App\Services\Integrations\SimulatedDukcapilService;
+use App\Services\Integrations\SimulatedEriPolriService;
+use App\Services\Integrations\SimulatedPaymentGateway;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -11,7 +17,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(DukcapilServiceInterface::class, SimulatedDukcapilService::class);
+        $this->app->singleton(EriPolriServiceInterface::class, SimulatedEriPolriService::class);
+        $this->app->singleton(PaymentGatewayInterface::class, SimulatedPaymentGateway::class);
     }
 
     /**
