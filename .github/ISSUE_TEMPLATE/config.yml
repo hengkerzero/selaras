@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Dokumentasi Kontrak & Rencana Proyek SELARAS
+    url: https://github.com/hengkerzero/selaras/blob/main/docs/implementation/PROJECT_PLAN.md
+    about: Rujuk WBS, Master Backlog, Sprint Plan, dan aturan kolaborasi sebelum membuat issue baru.

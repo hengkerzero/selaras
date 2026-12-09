@@ -51,8 +51,10 @@ Apabila terjadi pertentangan spesifikasi antar-berkas, **tingkat dengan nomor le
     ├── governance/
     │   └── DECISIONS.md                      # [L7] Architecture Decision Records (ADR) & Open Gates
     └── implementation/
+        ├── PROJECT_PLAN.md                   # [L6] WBS, backlog 27 issue, dependency, & sprint plan 2 anggota
         └── WORKFLOW.md                       # [L6] Peta sprint 10 hari, otomasi GitHub, & checklist QA
 ```
+Serta templat dan *workflow* otomasi GitHub berada di `.github/` (`ISSUE_TEMPLATE/`, `PULL_REQUEST_TEMPLATE.md`, `workflows/`).
 
 ---
 
