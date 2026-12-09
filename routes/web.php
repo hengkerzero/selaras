@@ -3,10 +3,15 @@
 use App\Http\Controllers\Auth\DemoLoginController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PublicVerificationController;
 use Illuminate\Support\Facades\Route;
 
 // Halaman publik Landing Page SELARAS & Kalkulator PNBP
 Route::get('/', [LandingController::class, 'index'])->name('landing');
+
+Route::get('/verifikasi/{tracking_code}', [PublicVerificationController::class, 'show'])
+    ->middleware('throttle:30,1')
+    ->name('public.verify');
 
 Route::post('/demo-login/{accountKey}', DemoLoginController::class)
     ->middleware('throttle:30,1')
