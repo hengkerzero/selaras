@@ -6,6 +6,7 @@ use App\Enums\MutationStatus;
 use App\Exceptions\WorkflowConflictException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Petugas\CheckPhysicalRequest;
+use App\Http\Requests\Petugas\CompleteMutationRequest;
 use App\Http\Requests\Petugas\RejectMutationRequest;
 use App\Models\MutationDocument;
 use App\Models\MutationRequest;
@@ -111,5 +112,122 @@ class MutationController extends Controller
         }
 
         return back()->with('success', 'Pengajuan mutasi telah ditolak secara permanen.');
+    }
+
+    public function issueEfiskal(string $code): RedirectResponse
+    {
+        $mutationRequest = MutationRequest::query()
+            ->with('originOffice')
+            ->where('tracking_code', $code)
+            ->firstOrFail();
+
+        $this->authorize('issueEfiskal', $mutationRequest);
+
+        if (empty($mutationRequest->physical_check_hash)) {
+            return back()->with('error', 'Hash cek fisik bantuan belum tersedia.');
+        }
+
+        $officeCode = $mutationRequest->originOffice->office_code;
+        $fiscalNumber = sprintf(
+            'FISK/%s/%s/%s',
+            $officeCode,
+            now()->format('Y/m'),
+            str_pad((string) $mutationRequest->id, 5, '0', STR_PAD_LEFT)
+        );
+        $expiresAt = today()->addDays(30);
+
+        try {
+            $this->workflowService->transition(
+                $mutationRequest,
+                MutationStatus::DEST_REGISTRATION,
+                auth()->user(),
+                'e-Fiskal & Surat Jalan Diterbitkan',
+                "Nomor e-Fiskal {$fiscalNumber} disahkan. Surat Jalan Sementara berlaku hingga {$expiresAt->format('d/m/Y')}.",
+                MutationStatus::ORIGIN_CLEARANCE,
+                [
+                    'fiscal_number' => $fiscalNumber,
+                    'temp_permit_expires_at' => $expiresAt,
+                ],
+            );
+        } catch (WorkflowConflictException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('success', "Cabut berkas disahkan. e-Fiskal {$fiscalNumber} telah diterbitkan.");
+    }
+
+    public function issueVa(string $code): RedirectResponse
+    {
+        $mutationRequest = MutationRequest::query()
+            ->where('tracking_code', $code)
+            ->firstOrFail();
+
+        $this->authorize('issueVa', $mutationRequest);
+
+        $vaNumber = sprintf(
+            '8810 %s %s',
+            now()->format('Y'),
+            str_pad((string) $mutationRequest->id, 5, '0', STR_PAD_LEFT)
+        );
+
+        try {
+            $this->workflowService->transition(
+                $mutationRequest,
+                MutationStatus::AWAITING_PAYMENT,
+                auth()->user(),
+                'Virtual Account Single-Billing Diterbitkan',
+                "Tagihan PNBP Single-Billing sebesar Rp{$mutationRequest->pnbp_total} diterbitkan dengan nomor VA {$vaNumber}.",
+                MutationStatus::DEST_REGISTRATION,
+                [
+                    'virtual_account_no' => $vaNumber,
+                ],
+            );
+        } catch (WorkflowConflictException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('success', "Nomor VA Single-Billing {$vaNumber} berhasil diterbitkan.");
+    }
+
+    public function complete(CompleteMutationRequest $request, string $code): RedirectResponse
+    {
+        $mutationRequest = MutationRequest::query()
+            ->with('vehicle')
+            ->where('tracking_code', $code)
+            ->firstOrFail();
+
+        $this->authorize('complete', $mutationRequest);
+
+        $newPlate = $request->string('new_plate_number')->toString();
+        $pickupSchedule = $request->string('pickup_schedule')->toString();
+
+        try {
+            $this->workflowService->transition(
+                $mutationRequest,
+                MutationStatus::COMPLETED,
+                $request->user(),
+                'Mutasi Selesai & Pelat Baru Diterbitkan',
+                "Pelat nomor baru {$newPlate} ditetapkan. Jadwal pengambilan: {$pickupSchedule}.",
+                MutationStatus::PAYMENT_VERIFICATION,
+                [
+                    'pickup_schedule' => $pickupSchedule,
+                ],
+                function (MutationRequest $locked) use ($newPlate): void {
+                    $locked->vehicle()->update([
+                        'new_plate_number' => $newPlate,
+                    ]);
+                    $locked->documents()
+                        ->where('doc_type', 'bukti_bayar')
+                        ->update([
+                            'status' => 'approved',
+                            'verified_by' => auth()->id(),
+                        ]);
+                },
+            );
+        } catch (WorkflowConflictException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('success', "Mutasi selesai. Pelat baru {$newPlate} dan jadwal pengambilan telah ditetapkan.");
     }
 }
