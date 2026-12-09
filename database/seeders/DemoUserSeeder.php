@@ -2,13 +2,13 @@
 
 namespace Database\Seeders;
 
+use App\Models\SamsatOffice;
+use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Schema;
 
 /**
- * Seeder awal untuk 4 akun Quick Login Demo SELARAS (idempoten via Query Builder).
+ * Seeder awal untuk 4 akun Quick Login Demo SELARAS (idempoten via Eloquent updateOrCreate).
  */
 class DemoUserSeeder extends Seeder
 {
@@ -17,23 +17,11 @@ class DemoUserSeeder extends Seeder
      */
     public function run(): void
     {
-        // Guard aman: pastikan tabel & kolom tambahan dari Issue #1 sudah tersedia
-        if (
-            ! Schema::hasTable('users')
-            || ! Schema::hasTable('samsat_offices')
-            || ! Schema::hasColumns('users', ['nik', 'phone', 'role', 'samsat_office_id'])
-        ) {
-            $this->command?->warn('DemoUserSeeder dilewati: kolom SELARAS pada tabel users atau samsat_offices belum tersedia (menunggu Issue #1).');
-
-            return;
-        }
-
         // Ambil pemetaan office_code => id agar petugas terhubung ke kantor Samsat yang benar
-        $offices = DB::table('samsat_offices')
+        $offices = SamsatOffice::query()
             ->whereIn('office_code', ['SBY-01', 'SLM-01', 'YK-01'])
             ->pluck('id', 'office_code');
 
-        $now = now();
         $demoPasswordHash = Hash::make('password');
 
         $demoUsers = [
@@ -71,30 +59,23 @@ class DemoUserSeeder extends Seeder
             ],
         ];
 
-        foreach ($demoUsers as $user) {
-            $exists = DB::table('users')
-                ->where('email', $user['email'])
-                ->exists();
-
-            $payload = [
-                'name' => $user['name'],
-                'nik' => $user['nik'],
-                'phone' => $user['phone'],
-                'role' => $user['role'],
-                'samsat_office_id' => $user['samsat_office_id'],
-                'password' => $demoPasswordHash,
-                'email_verified_at' => $now,
-                'updated_at' => $now,
-            ];
-
-            if (! $exists) {
-                $payload['created_at'] = $now;
-            }
-
-            DB::table('users')->updateOrInsert(
-                ['email' => $user['email']],
-                $payload
+        foreach ($demoUsers as $account) {
+            $user = User::updateOrCreate(
+                ['email' => $account['email']],
+                [
+                    'name' => $account['name'],
+                    'nik' => $account['nik'],
+                    'phone' => $account['phone'],
+                    'role' => $account['role'],
+                    'samsat_office_id' => $account['samsat_office_id'],
+                    'password' => $demoPasswordHash,
+                ]
             );
+
+            // Set email_verified_at via forceFill karena tidak masuk #[Fillable] pada model User
+            if ($user->email_verified_at === null) {
+                $user->forceFill(['email_verified_at' => now()])->save();
+            }
         }
     }
 }

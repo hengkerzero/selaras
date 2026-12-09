@@ -2,12 +2,11 @@
 
 namespace Database\Seeders;
 
+use App\Models\SamsatOffice;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 
 /**
- * Seeder awal untuk 6 kantor Samsat wajib SELARAS (idempoten via Query Builder).
+ * Seeder awal untuk 6 kantor Samsat wajib SELARAS (idempoten via Eloquent updateOrCreate).
  */
 class SamsatOfficeSeeder extends Seeder
 {
@@ -16,15 +15,6 @@ class SamsatOfficeSeeder extends Seeder
      */
     public function run(): void
     {
-        // Guard aman: lewati tanpa error jika migrasi Issue #1 belum masuk ke branch ini
-        if (! Schema::hasTable('samsat_offices')) {
-            $this->command?->warn('SamsatOfficeSeeder dilewati: tabel samsat_offices belum tersedia (menunggu Issue #1).');
-
-            return;
-        }
-
-        $now = now();
-
         $offices = [
             [
                 'office_code' => 'SBY-01',
@@ -70,26 +60,16 @@ class SamsatOfficeSeeder extends Seeder
             ],
         ];
 
+        // Gunakan updateOrCreate agar seeder aman dijalankan berulang kali (idempoten)
         foreach ($offices as $office) {
-            $exists = DB::table('samsat_offices')
-                ->where('office_code', $office['office_code'])
-                ->exists();
-
-            $payload = [
-                'name' => $office['name'],
-                'province' => $office['province'],
-                'city' => $office['city'],
-                'address' => $office['address'],
-                'updated_at' => $now,
-            ];
-
-            if (! $exists) {
-                $payload['created_at'] = $now;
-            }
-
-            DB::table('samsat_offices')->updateOrInsert(
+            SamsatOffice::updateOrCreate(
                 ['office_code' => $office['office_code']],
-                $payload
+                [
+                    'name' => $office['name'],
+                    'province' => $office['province'],
+                    'city' => $office['city'],
+                    'address' => $office['address'],
+                ]
             );
         }
     }
