@@ -1,0 +1,74 @@
+name: Task / Feature Issue (SELARAS)
+description: Buat issue terstruktur sesuai WBS, MoSCoW, dan guardrails SELARAS
+title: "[FEATURE] "
+labels: ["status:ready"]
+body:
+  - type: input
+    id: epic
+    attributes:
+      label: Epic / Modul PRD
+      description: "Contoh: FR-01 / Autentikasi, FR-04 / Review Dokumen, NFR / Security"
+      placeholder: FR-0X / Nama Modul
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Jelaskan tujuan bisnis dan cakupan teknis pekerjaan pada aplikasi SELARAS.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope of Work
+      description: Sebutkan berkas/komponen Laravel spesifik (Model, FormRequest, Policy, Controller, Blade view, atau Test).
+      placeholder: |
+        - app/...
+        - resources/views/...
+        - tests/Feature/...
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance Criteria
+      description: Kriteria verifikasi konkret (format Given-When-Then atau checklist teruji).
+      placeholder: |
+        - Given ..., When ..., Then ...
+    validations:
+      required: true
+  - type: textarea
+    id: tech_notes
+    attributes:
+      label: Technical Notes
+      description: Rujuk guardrails dari AGENTS.md, ARCHITECTURE.md, DESIGN.md, atau SCREEN_INVENTORY.md.
+    validations:
+      required: false
+  - type: input
+    id: dependencies
+    attributes:
+      label: Dependencies
+      description: "Daftar Issue ID prasyarat (contoh: #1, #2) atau '-' jika tidak ada."
+      placeholder: "-"
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      options:
+        - Critical
+        - High
+        - Medium
+        - Low
+    validations:
+      required: true
+  - type: input
+    id: effort
+    attributes:
+      label: Estimated Effort
+      description: Estimasi jam kerja dan Story Points beserta dasar estimasinya.
+      placeholder: "4 jam (2 SP) — ..."
+    validations:
+      required: true
