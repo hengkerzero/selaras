@@ -2,22 +2,97 @@
 
 namespace App\Http\Controllers\Pemohon;
 
+use App\Contracts\PaymentGatewayInterface;
 use App\Enums\MutationStatus;
 use App\Exceptions\WorkflowConflictException;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Pemohon\StoreMutationRequest;
 use App\Models\MutationDocument;
 use App\Models\MutationRequest;
+use App\Models\Vehicle;
 use App\Services\MutationWorkflowService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Throwable;
 
 class MutationController extends Controller
 {
     public function __construct(
         private readonly MutationWorkflowService $workflowService,
+        private readonly PaymentGatewayInterface $paymentGateway,
     ) {}
+
+    public function store(StoreMutationRequest $request): RedirectResponse
+    {
+        $trackingCode = sprintf('MUT-%s-%s', now()->format('Y'), strtoupper(Str::random(5)));
+        $pnbp = $this->paymentGateway->calculatePnbp($request->string('vehicle_category')->toString());
+
+        $docTypes = ['ktp', 'stnk', 'bpkb'];
+        if ($request->input('mutation_type') === 'balik_nama' || $request->hasFile('kuitansi')) {
+            $docTypes[] = 'kuitansi';
+        }
+
+        $storedPaths = [];
+        foreach ($docTypes as $type) {
+            if ($request->hasFile($type)) {
+                $storedPaths[$type] = $request->file($type)->store("documents/{$trackingCode}", 'local');
+            }
+        }
+
+        try {
+            $mutationRequest = DB::transaction(function () use ($request, $trackingCode, $pnbp, $storedPaths): MutationRequest {
+                $vehicle = Vehicle::create([
+                    'user_id' => $request->user()->id,
+                    'plate_number' => strtoupper(trim($request->string('plate_number')->toString())),
+                    'vehicle_category' => $request->string('vehicle_category')->toString(),
+                    'brand_model' => $request->string('brand_model')->toString(),
+                    'manufacture_year' => (int) $request->input('manufacture_year'),
+                    'color' => $request->string('color')->toString(),
+                    'chassis_no' => strtoupper(trim($request->string('chassis_no')->toString())),
+                    'engine_no' => strtoupper(trim($request->string('engine_no')->toString())),
+                    'registered_owner_name' => $request->string('registered_owner_name')->toString(),
+                ]);
+
+                $mutation = MutationRequest::create([
+                    'tracking_code' => $trackingCode,
+                    'user_id' => $request->user()->id,
+                    'vehicle_id' => $vehicle->id,
+                    'mutation_type' => $request->string('mutation_type')->toString(),
+                    'origin_office_id' => (int) $request->input('origin_office_id'),
+                    'helper_office_id' => (int) $request->input('helper_office_id'),
+                    'dest_office_id' => (int) $request->input('dest_office_id'),
+                    'status' => MutationStatus::PENDING_DOC_CHECK->value,
+                    'pnbp_total' => $pnbp['total'],
+                    'sla_deadline' => now()->addHours(24),
+                ]);
+
+                foreach ($storedPaths as $type => $path) {
+                    MutationDocument::create([
+                        'mutation_request_id' => $mutation->id,
+                        'doc_type' => $type,
+                        'file_path' => $path,
+                        'status' => 'pending',
+                    ]);
+                }
+
+                $this->workflowService->logInitialSubmission($mutation, $request->user());
+
+                return $mutation;
+            });
+        } catch (Throwable $e) {
+            foreach ($storedPaths as $path) {
+                Storage::disk('local')->delete($path);
+            }
+            throw $e;
+        }
+
+        return redirect()
+            ->route('pemohon.dashboard')
+            ->with('success', "Pengajuan mutasi {$mutationRequest->tracking_code} berhasil dikirim.");
+    }
 
     public function submitPayment(Request $request, string $code): RedirectResponse
     {

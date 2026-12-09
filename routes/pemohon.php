@@ -11,6 +11,8 @@ Route::middleware(['auth', 'role:pemohon'])
             return view('dashboard');
         })->name('dashboard');
 
+        Route::post('/pengajuan', [PemohonMutationController::class, 'store'])
+            ->name('mutations.store');
         Route::post('/pengajuan/{code}/bayar', [PemohonMutationController::class, 'submitPayment'])
             ->name('mutations.pay');
     });
