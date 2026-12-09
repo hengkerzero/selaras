@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Petugas\MutationController;
+use App\Http\Controllers\Petugas\SlaLogController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'role:petugas_samsat'])
@@ -21,4 +22,9 @@ Route::middleware(['auth', 'role:petugas_samsat'])
             ->name('mutations.complete');
         Route::post('/pengajuan/{code}/tolak', [MutationController::class, 'reject'])
             ->name('mutations.reject');
+
+        Route::get('/sla-log', [SlaLogController::class, 'index'])
+            ->name('sla-log');
+        Route::get('/sla-log/export', [SlaLogController::class, 'exportCsv'])
+            ->name('sla-log.export');
     });
