@@ -41,6 +41,9 @@ return [
 
     'debug' => (bool) env('APP_DEBUG', false),
 
+    // Mengaktifkan panel Quick Login Demo 1-klik di halaman /login (untuk penjurian/uji coba)
+    'demo_mode' => (bool) env('APP_DEMO_MODE', false),
+
     /*
     |--------------------------------------------------------------------------
     | Application URL
