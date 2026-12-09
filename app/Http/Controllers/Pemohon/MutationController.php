@@ -94,6 +94,76 @@ class MutationController extends Controller
             ->with('success', "Pengajuan mutasi {$mutationRequest->tracking_code} berhasil dikirim.");
     }
 
+    public function reviseDocument(Request $request, string $code, int $docId): RedirectResponse
+    {
+        $mutationRequest = MutationRequest::query()
+            ->where('tracking_code', $code)
+            ->firstOrFail();
+
+        if ((int) $mutationRequest->user_id !== (int) $request->user()->id) {
+            abort(403, 'Anda tidak memiliki hak akses untuk pengajuan ini.');
+        }
+
+        $document = MutationDocument::query()
+            ->where('mutation_request_id', $mutationRequest->id)
+            ->findOrFail($docId);
+
+        if ($document->status === 'approved') {
+            abort(409, 'Dokumen yang sudah disetujui tidak dapat diubah.');
+        }
+
+        if ($mutationRequest->status !== MutationStatus::REVISION_NEEDED->value) {
+            abort(409, 'Pengajuan tidak berada pada tahap revisi dokumen.');
+        }
+
+        $request->validate([
+            'file' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:2048'],
+        ]);
+
+        $oldPath = $document->file_path;
+        $newPath = $request->file('file')->store("documents/{$mutationRequest->tracking_code}", 'local');
+
+        try {
+            DB::transaction(function () use ($mutationRequest, $document, $newPath, $request): void {
+                $document->update([
+                    'file_path' => $newPath,
+                    'status' => 'pending',
+                    'review_notes' => null,
+                    'verified_by' => null,
+                ]);
+
+                $stillRejected = MutationDocument::query()
+                    ->where('mutation_request_id', $mutationRequest->id)
+                    ->where('status', 'rejected')
+                    ->exists();
+
+                if (! $stillRejected) {
+                    $this->workflowService->transition(
+                        $mutationRequest,
+                        MutationStatus::PENDING_DOC_CHECK,
+                        $request->user(),
+                        'Revisi Dokumen Diunggah Ulang',
+                        'Pemohon telah mengunggah ulang seluruh berkas yang ditolak. Menunggu verifikasi ulang Samsat Asal.',
+                        MutationStatus::REVISION_NEEDED,
+                    );
+                }
+            });
+        } catch (WorkflowConflictException $e) {
+            Storage::disk('local')->delete($newPath);
+
+            return back()->with('error', $e->getMessage());
+        } catch (Throwable $e) {
+            Storage::disk('local')->delete($newPath);
+            throw $e;
+        }
+
+        if ($oldPath && $oldPath !== $newPath) {
+            Storage::disk('local')->delete($oldPath);
+        }
+
+        return back()->with('success', 'Dokumen revisi berhasil diunggah.');
+    }
+
     public function submitPayment(Request $request, string $code): RedirectResponse
     {
         $mutationRequest = MutationRequest::query()

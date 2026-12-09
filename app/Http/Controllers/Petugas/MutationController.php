@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Petugas\CheckPhysicalRequest;
 use App\Http\Requests\Petugas\CompleteMutationRequest;
 use App\Http\Requests\Petugas\RejectMutationRequest;
+use App\Http\Requests\Petugas\ReviewDocumentsRequest;
 use App\Models\MutationDocument;
 use App\Models\MutationRequest;
 use App\Services\MutationWorkflowService;
@@ -23,6 +24,57 @@ class MutationController extends Controller
     public function __construct(
         private readonly MutationWorkflowService $workflowService,
     ) {}
+
+    public function reviewDocuments(ReviewDocumentsRequest $request, string $code): RedirectResponse
+    {
+        $mutationRequest = MutationRequest::query()
+            ->with('documents')
+            ->where('tracking_code', $code)
+            ->firstOrFail();
+
+        $this->authorize('reviewDocuments', $mutationRequest);
+
+        $decisions = (array) $request->input('decisions', []);
+        $notes = (array) $request->input('notes', []);
+        $hasRejected = in_array('rejected', $decisions, true);
+        $targetStatus = $hasRejected ? MutationStatus::REVISION_NEEDED : MutationStatus::AWAITING_HELPER_CHECK;
+
+        try {
+            $this->workflowService->transition(
+                $mutationRequest,
+                $targetStatus,
+                $request->user(),
+                $hasRejected ? 'Revisi Dokumen Diperlukan' : 'Berkas Awal Disetujui',
+                $hasRejected
+                    ? 'Sebagian berkas ditolak oleh Samsat Asal dan memerlukan unggah ulang oleh pemohon.'
+                    : 'Seluruh berkas awal disetujui. Menunggu kedatangan pemohon untuk cek fisik bantuan.',
+                MutationStatus::PENDING_DOC_CHECK,
+                [],
+                function (MutationRequest $locked) use ($decisions, $notes, $request): void {
+                    foreach ($locked->documents as $doc) {
+                        if (! array_key_exists($doc->id, $decisions)) {
+                            continue;
+                        }
+                        $decision = $decisions[$doc->id];
+                        $doc->update([
+                            'status' => $decision,
+                            'verified_by' => $request->user()->id,
+                            'review_notes' => $decision === 'rejected' ? trim((string) ($notes[$doc->id] ?? '')) : null,
+                        ]);
+                    }
+                },
+            );
+        } catch (WorkflowConflictException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with(
+            'success',
+            $hasRejected
+                ? 'Hasil review berkas disimpan. Pengajuan dikembalikan ke pemohon untuk revisi parsial.'
+                : 'Seluruh berkas disetujui. Pengajuan diteruskan ke tahap Cek Fisik Bantuan.'
+        );
+    }
 
     public function submitPhysicalCheck(CheckPhysicalRequest $request, string $code): RedirectResponse
     {

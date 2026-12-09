@@ -12,6 +12,8 @@ Route::middleware(['auth', 'role:petugas_samsat'])
             return view('dashboard');
         })->name('dashboard');
 
+        Route::post('/pengajuan/{code}/review-berkas', [MutationController::class, 'reviewDocuments'])
+            ->name('mutations.review');
         Route::post('/pengajuan/{code}/cek-fisik', [MutationController::class, 'submitPhysicalCheck'])
             ->name('mutations.physical-check');
         Route::post('/pengajuan/{code}/terbitkan-efiskal', [MutationController::class, 'issueEfiskal'])
