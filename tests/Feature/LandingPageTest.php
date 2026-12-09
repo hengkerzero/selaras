@@ -2,7 +2,10 @@
 
 namespace Tests\Feature;
 
-use Illuminate\Database\Schema\Blueprint;
+use App\Models\MutationRequest;
+use App\Models\SamsatOffice;
+use App\Models\User;
+use App\Models\Vehicle;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -39,6 +42,7 @@ class LandingPageTest extends TestCase
 
     public function test_landing_page_falls_back_gracefully_when_mutation_logs_table_is_absent(): void
     {
+        Schema::dropIfExists('mutation_logs');
         $this->assertFalse(Schema::hasTable('mutation_logs'));
 
         $response = $this->get('/');
@@ -51,30 +55,57 @@ class LandingPageTest extends TestCase
 
     public function test_landing_page_calculates_public_sla_compliance_when_mutation_logs_exist(): void
     {
-        Schema::create('mutation_logs', function (Blueprint $table) {
-            $table->id();
-            $table->string('status_from');
-            $table->string('status_to');
-            $table->boolean('is_sla_overdue')->default(false);
-        });
+        $origin = SamsatOffice::create([
+            'office_code' => 'SBY-01',
+            'name' => 'Samsat Surabaya Selatan',
+            'province' => 'Jawa Timur',
+            'city' => 'Surabaya',
+            'address' => 'Jl. Ahmad Yani No. 1',
+        ]);
+        $dest = SamsatOffice::create([
+            'office_code' => 'YK-01',
+            'name' => 'Samsat Kota Yogyakarta',
+            'province' => 'DI Yogyakarta',
+            'city' => 'Yogyakarta',
+            'address' => 'Jl. Tentara Pelajar No. 1',
+        ]);
+        $user = User::factory()->create();
+        $vehicle = Vehicle::create([
+            'user_id' => $user->id,
+            'plate_number' => 'L 4521 XY',
+            'vehicle_category' => 'roda_2_3',
+            'brand_model' => 'Honda Vario 160',
+            'manufacture_year' => 2023,
+            'color' => 'Hitam',
+            'chassis_no' => 'MH1JFZ110PK123456',
+            'engine_no' => 'JFZ1E1123456',
+            'registered_owner_name' => $user->name,
+        ]);
+        $mutation = MutationRequest::create([
+            'tracking_code' => 'MUT-2026-00099',
+            'user_id' => $user->id,
+            'vehicle_id' => $vehicle->id,
+            'mutation_type' => 'pindah_domisili',
+            'origin_office_id' => $origin->id,
+            'helper_office_id' => $dest->id,
+            'dest_office_id' => $dest->id,
+            'status' => 'completed',
+            'pnbp_total' => 535000,
+        ]);
 
-        try {
-            DB::table('mutation_logs')->insert([
-                ['status_from' => 'pending_doc_check', 'status_to' => 'awaiting_helper_check', 'is_sla_overdue' => false],
-                ['status_from' => 'origin_clearance', 'status_to' => 'dest_registration', 'is_sla_overdue' => false],
-                ['status_from' => 'dest_registration', 'status_to' => 'awaiting_payment', 'is_sla_overdue' => false],
-                ['status_from' => 'payment_verification', 'status_to' => 'completed', 'is_sla_overdue' => true],
-                // Tahap menunggu pemohon tidak dihitung sebagai SLA petugas
-                ['status_from' => 'revision_needed', 'status_to' => 'pending_doc_check', 'is_sla_overdue' => true],
-            ]);
+        DB::table('mutation_logs')->insert([
+            ['mutation_request_id' => $mutation->id, 'status_from' => 'pending_doc_check', 'status_to' => 'awaiting_helper_check', 'title' => 'T1', 'description' => 'OK', 'is_sla_overdue' => false],
+            ['mutation_request_id' => $mutation->id, 'status_from' => 'origin_clearance', 'status_to' => 'dest_registration', 'title' => 'T2', 'description' => 'OK', 'is_sla_overdue' => false],
+            ['mutation_request_id' => $mutation->id, 'status_from' => 'dest_registration', 'status_to' => 'awaiting_payment', 'title' => 'T3', 'description' => 'OK', 'is_sla_overdue' => false],
+            ['mutation_request_id' => $mutation->id, 'status_from' => 'payment_verification', 'status_to' => 'completed', 'title' => 'T4', 'description' => 'Late', 'is_sla_overdue' => true],
+            // Tahap menunggu pemohon tidak dihitung sebagai SLA petugas
+            ['mutation_request_id' => $mutation->id, 'status_from' => 'revision_needed', 'status_to' => 'pending_doc_check', 'title' => 'T5', 'description' => 'Skip', 'is_sla_overdue' => true],
+        ]);
 
-            $response = $this->get('/');
+        $response = $this->get('/');
 
-            $response->assertOk();
-            $response->assertSee('75%');
-            $response->assertSee('3/4 tahap selesai tepat waktu');
-        } finally {
-            Schema::dropIfExists('mutation_logs');
-        }
+        $response->assertOk();
+        $response->assertSee('75%');
+        $response->assertSee('3/4 tahap selesai tepat waktu');
     }
 }
