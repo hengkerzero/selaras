@@ -27,7 +27,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
-          extensions: mbstring, xml, dom, fileinfo, pdo_sqlite, pdo_mysql
+          extensions: mbstring, xml, dom, fileinfo, pdo_sqlite, pdo_mysql, gd, iconv
           coverage: none
 
       - name: Setup Node.js 20
