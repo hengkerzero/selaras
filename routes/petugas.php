@@ -13,6 +13,12 @@ Route::middleware(['auth', 'role:petugas_samsat'])
 
         Route::post('/pengajuan/{code}/cek-fisik', [MutationController::class, 'submitPhysicalCheck'])
             ->name('mutations.physical-check');
+        Route::post('/pengajuan/{code}/terbitkan-efiskal', [MutationController::class, 'issueEfiskal'])
+            ->name('mutations.efiskal');
+        Route::post('/pengajuan/{code}/terbitkan-va', [MutationController::class, 'issueVa'])
+            ->name('mutations.va');
+        Route::post('/pengajuan/{code}/selesaikan', [MutationController::class, 'complete'])
+            ->name('mutations.complete');
         Route::post('/pengajuan/{code}/tolak', [MutationController::class, 'reject'])
             ->name('mutations.reject');
     });

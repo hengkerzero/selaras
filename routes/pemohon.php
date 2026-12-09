@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Pemohon\MutationController as PemohonMutationController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'role:pemohon'])
@@ -9,4 +10,7 @@ Route::middleware(['auth', 'role:pemohon'])
         Route::get('/dashboard', function () {
             return view('dashboard');
         })->name('dashboard');
+
+        Route::post('/pengajuan/{code}/bayar', [PemohonMutationController::class, 'submitPayment'])
+            ->name('mutations.pay');
     });
