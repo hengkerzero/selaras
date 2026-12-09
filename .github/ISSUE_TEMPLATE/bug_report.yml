@@ -1,0 +1,39 @@
+name: Bug Report (SELARAS)
+description: Laporkan bug atau regresi alur 9 status, Policy 403, PDF, atau UI
+title: "[BUG] "
+labels: ["bug", "status:ready"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Ringkasan Bug
+      description: Jelaskan perilaku yang terjadi vs perilaku yang diharapkan sesuai PRD.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Langkah Reproduksi
+      description: "Sertakan kode tracking/akun demo (pemohon, surabaya, sleman, jogja) dan URL rute."
+    validations:
+      required: true
+  - type: dropdown
+    id: layer
+    attributes:
+      label: Layer Terdampak
+      options:
+        - backend
+        - frontend
+        - database
+        - security
+        - pdf-qr
+        - integration
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Log Error / Bukti Pengujian
+      description: "Tempelkan kutipan stack trace atau output php artisan test (tanpa rahasia .env)."
+    validations:
+      required: false

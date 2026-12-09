@@ -1,0 +1,92 @@
+name: Sync Issue & PR Workflow Labels
+
+on:
+  issues:
+    types: [opened]
+  pull_request:
+    types: [opened, reopened, ready_for_review, converted_to_draft, closed]
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  ensure-issue-ready-label:
+    if: github.event_name == 'issues'
+    runs-on: ubuntu-latest
+    steps:
+      - name: "Apply status:ready if no status label exists"
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const issue = context.payload.issue;
+            const existingLabels = (issue.labels || []).map((l) => l.name);
+            const hasStatusLabel = existingLabels.some((name) => name.startsWith('status:'));
+            if (!hasStatusLabel) {
+              await github.rest.issues.addLabels({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                labels: ['status:ready'],
+              });
+            }
+
+  sync-linked-issue-status:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Update linked issue status labels based on PR lifecycle
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const action = context.payload.action;
+            const body = pr.body || '';
+            const matches = [...body.matchAll(/(?:close|closes|closed|fix|fixes|fixed|resolve|resolves|resolved)\s+#(\d+)/gi)];
+            const issueNumbers = [...new Set(matches.map((m) => Number(m[1])))];
+
+            if (issueNumbers.length === 0) {
+              core.info('No linked issue references found in PR body.');
+              return;
+            }
+
+            let targetLabel = null;
+            if (action === 'closed' && pr.merged) {
+              targetLabel = null; // Remove active status labels; GitHub closes the issue on merge to default branch.
+            } else if (action === 'closed' && !pr.merged) {
+              targetLabel = 'status:ready';
+            } else if (action === 'ready_for_review' || ((action === 'opened' || action === 'reopened') && !pr.draft)) {
+              targetLabel = 'status:in-review';
+            } else if (action === 'opened' || action === 'reopened' || action === 'converted_to_draft') {
+              targetLabel = 'status:in-progress';
+            }
+
+            const statusLabels = ['status:ready', 'status:in-progress', 'status:in-review'];
+
+            for (const issueNumber of issueNumbers) {
+              const { data: currentLabels } = await github.rest.issues.listLabelsOnIssue({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issueNumber,
+              });
+
+              for (const label of currentLabels) {
+                if (statusLabels.includes(label.name) && label.name !== targetLabel) {
+                  await github.rest.issues.removeLabel({
+                    owner: context.repo.owner,
+                    repo: context.repo.repo,
+                    issue_number: issueNumber,
+                    name: label.name,
+                  });
+                }
+              }
+
+              if (targetLabel && !currentLabels.some((l) => l.name === targetLabel)) {
+                await github.rest.issues.addLabels({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: issueNumber,
+                  labels: [targetLabel],
+                });
+              }
+            }
