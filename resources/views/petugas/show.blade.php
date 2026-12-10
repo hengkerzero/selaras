@@ -209,6 +209,33 @@
                 @includeIf('petugas.partials._dest-registration-panel', ['mutationRequest' => $mutationRequest, 'pnbpBreakdown' => $pnbpBreakdown])
                 @includeIf('petugas.partials._payment-verification-panel', ['mutationRequest' => $mutationRequest])
 
+                @if ($user->can('downloadPdf', $mutationRequest) && $mutationRequest->status !== MutationStatus::DEST_REGISTRATION->value)
+                    <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                            <div>
+                                <h2 class="text-sm font-bold text-slate-900">Dokumen Resmi Digital</h2>
+                                <p class="mt-0.5 text-xs text-slate-600">
+                                    No. e-Fiskal: <span class="font-mono font-semibold text-slate-800">{{ $mutationRequest->fiscal_number ?? '-' }}</span>
+                                </p>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <a
+                                    href="{{ route('documents.pdf', [$mutationRequest->tracking_code, 'efiskal']) }}"
+                                    class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-selaras-navy"
+                                >
+                                    Unduh e-Fiskal (PDF)
+                                </a>
+                                <a
+                                    href="{{ route('documents.pdf', [$mutationRequest->tracking_code, 'surat_jalan']) }}"
+                                    class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-selaras-navy"
+                                >
+                                    Unduh Surat Jalan (PDF)
+                                </a>
+                            </div>
+                        </div>
+                    </section>
+                @endif
+
                 {{-- Daftar Dokumen Read-Only saat Bukan Tahap Review Berkas --}}
                 @if (! $canReview)
                     <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
