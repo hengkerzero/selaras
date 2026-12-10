@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Petugas\DashboardController;
 use App\Http\Controllers\Petugas\MutationController;
 use App\Http\Controllers\Petugas\SlaLogController;
 use Illuminate\Support\Facades\Route;
@@ -8,9 +9,10 @@ Route::middleware(['auth', 'role:petugas_samsat'])
     ->prefix('petugas')
     ->name('petugas.')
     ->group(function () {
-        Route::get('/dashboard', function () {
-            return view('dashboard');
-        })->name('dashboard');
+        Route::get('/dashboard', [DashboardController::class, 'index'])
+            ->name('dashboard');
+        Route::get('/pengajuan/{code}', [MutationController::class, 'show'])
+            ->name('mutations.show');
 
         Route::post('/pengajuan/{code}/review-berkas', [MutationController::class, 'reviewDocuments'])
             ->name('mutations.review');
