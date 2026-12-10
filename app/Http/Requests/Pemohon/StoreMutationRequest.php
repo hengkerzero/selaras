@@ -60,6 +60,13 @@ class StoreMutationRequest extends FormRequest
                 );
 
                 if ($duplicate !== null) {
+                    if ($this->hasSession()) {
+                        $this->session()->flash('duplicate_mutation', [
+                            'tracking_code' => $duplicate->tracking_code,
+                            'is_owner' => (int) $duplicate->user_id === (int) $this->user()?->id,
+                        ]);
+                    }
+
                     $validator->errors()->add(
                         'plate_number',
                         "Kendaraan ini masih memiliki proses mutasi aktif dengan kode {$duplicate->tracking_code}."

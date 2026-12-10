@@ -7,9 +7,10 @@ Route::middleware(['auth', 'role:pemohon'])
     ->prefix('pemohon')
     ->name('pemohon.')
     ->group(function () {
-        Route::get('/dashboard', function () {
-            return view('dashboard');
-        })->name('dashboard');
+        Route::get('/dashboard', [PemohonMutationController::class, 'index'])
+            ->name('dashboard');
+        Route::get('/pengajuan/baru', [PemohonMutationController::class, 'create'])
+            ->name('mutations.create');
 
         Route::post('/pengajuan', [PemohonMutationController::class, 'store'])
             ->name('mutations.store');
