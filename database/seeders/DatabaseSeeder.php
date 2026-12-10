@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             SamsatOfficeSeeder::class,
             DemoUserSeeder::class,
+            DemoMutationSeeder::class,
         ]);
     }
 }
