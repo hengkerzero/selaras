@@ -14,7 +14,7 @@ class AuthAndPolicyTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_pemohon_registration_requires_16_digit_nik_and_redirects_to_pemohon_dashboard(): void
+    public function test_pemohon_registration_requires_16_digit_nik_and_redirects_to_welcome_page(): void
     {
         $invalid = $this->post('/register', [
             'name' => 'Budi Santoso',
@@ -36,7 +36,7 @@ class AuthAndPolicyTest extends TestCase
             'password_confirmation' => 'password123',
         ]);
 
-        $response->assertRedirect(route('pemohon.dashboard', absolute: false));
+        $response->assertRedirect(route('welcome', absolute: false));
         $this->assertDatabaseHas('users', [
             'email' => 'budi@example.com',
             'nik' => '3578010101010002',
@@ -77,7 +77,7 @@ class AuthAndPolicyTest extends TestCase
 
         config(['app.demo_mode' => true]);
         $response = $this->post('/demo-login/sleman');
-        $response->assertRedirect(route('petugas.dashboard', absolute: false));
+        $response->assertRedirect(route('welcome', absolute: false));
         $this->assertAuthenticatedAs($officer);
     }
 

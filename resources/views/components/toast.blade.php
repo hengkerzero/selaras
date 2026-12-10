@@ -27,24 +27,24 @@
         timers: {},
         styles: {
             success: {
-                wrapper: 'bg-emerald-50 border-emerald-200 text-emerald-900',
-                badge: 'text-emerald-700',
-                ring: 'focus:ring-emerald-700',
+                wrapper: 'bg-[#ECF6F2] border-[#B8DDD0] text-[#0F5132]',
+                badge: 'text-[#0F5132]',
+                ring: 'focus:ring-[#0F5132]',
             },
             error: {
-                wrapper: 'bg-red-50 border-red-200 text-red-900',
-                badge: 'text-red-700',
-                ring: 'focus:ring-red-700',
+                wrapper: 'bg-[#FDF2F2] border-[#F3C6C6] text-[#991B1B]',
+                badge: 'text-[#991B1B]',
+                ring: 'focus:ring-[#991B1B]',
             },
             warning: {
-                wrapper: 'bg-amber-50 border-amber-200 text-amber-900',
-                badge: 'text-amber-800',
-                ring: 'focus:ring-amber-800',
+                wrapper: 'bg-[#FAF4E6] border-[#E6D3A3] text-[#92400E]',
+                badge: 'text-[#92400E]',
+                ring: 'focus:ring-[#92400E]',
             },
             info: {
-                wrapper: 'bg-blue-50 border-blue-200 text-blue-900',
-                badge: 'text-blue-700',
-                ring: 'focus:ring-blue-700',
+                wrapper: 'bg-[#EEF3F8] border-[#CBD5E1] text-[#1E3A5F]',
+                badge: 'text-[#1E3A5F]',
+                ring: 'focus:ring-[#1E3A5F]',
             },
         },
         init() {
@@ -97,7 +97,7 @@
             @mouseleave="startTimer(toast.id, toast.type === 'error' ? 7000 : 5000)"
             :role="toast.type === 'error' ? 'alert' : 'status'"
             :class="styles[toast.type]?.wrapper ?? styles.info.wrapper"
-            class="pointer-events-auto flex items-start gap-3 rounded-lg border p-3.5 shadow-lg"
+            class="pointer-events-auto flex items-start gap-3 rounded-xl border p-4 shadow-sm"
         >
             <div class="mt-0.5 shrink-0" :class="styles[toast.type]?.badge ?? styles.info.badge" aria-hidden="true">
                 <template x-if="toast.type === 'success'">

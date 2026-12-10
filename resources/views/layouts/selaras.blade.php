@@ -1,6 +1,6 @@
-{{-- Layout global SELARAS: memuat Vite CSS/JS, skip-link aksesibilitas, navigasi, konten utama, footer, dan toast --}}
+{{-- Layout global SELARAS: patuh pada rasio 60-30-10 & aturan anti_slop.md --}}
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,17 +8,22 @@
 
         <title>{{ isset($title) && $title !== '' ? $title.' — ' : '' }}{{ config('app.name', 'SELARAS') }}</title>
 
+        <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+        <link rel="icon" type="image/png" href="{{ asset('images/logo-selaras.png') }}">
+        <link rel="apple-touch-icon" href="{{ asset('images/logo-selaras.png') }}">
+
         <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700&display=swap" rel="stylesheet" />
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="min-h-screen flex flex-col bg-slate-50 font-sans text-slate-900 antialiased">
+    <body class="min-h-screen flex flex-col bg-[#F7F9FB] font-sans text-slate-700 antialiased">
         <a
             href="#main-content"
-            class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-selaras-navy focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-selaras-navy"
+            class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-[#0F766E] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:outline-none focus:ring-2 focus:ring-[#0F766E] focus:ring-offset-2"
         >
             Lewati ke konten utama
         </a>
@@ -27,7 +32,7 @@
 
         @isset($header)
             <header class="border-b border-slate-200 bg-white">
-                <div class="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
+                <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
                     {{ $header }}
                 </div>
             </header>
@@ -38,15 +43,19 @@
             @yield('content')
         </main>
 
-        <footer class="border-t border-slate-200 bg-white">
-            <div class="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 text-xs text-slate-600 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-                <div>
-                    <span class="font-semibold text-slate-900">SELARAS</span>
-                    <span>— Sentral Layanan Registrasi &amp; Mutasi Antar Samsat</span>
+        <footer class="mt-10 border-t border-slate-200 bg-white">
+            <div class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-5 text-xs text-slate-600 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+                <div class="flex items-center gap-2">
+                    <span class="text-sm font-extrabold tracking-wide text-[#142B4F]">SELARAS</span>
+                    <span class="text-slate-600">•</span>
+                    <span>Sentral Layanan Registrasi &amp; Mutasi Antar Samsat</span>
                 </div>
-                <div>
-                    <span>Transparansi PNBP PP 76/2020 &amp; UU HKPD • Audit SLA Real-Time</span>
+                <div class="font-medium text-slate-600">
+                    <span>Transparansi PNBP PP No. 76/2020 &amp; UU HKPD • Audit SLA Real-Time</span>
                 </div>
+            </div>
+            <div class="border-t-2 border-[#0F766E] bg-[#142B4F] px-4 py-2.5 text-center text-[11px] text-slate-200">
+                &copy; 2026 SELARAS — Sentral Layanan Registrasi &amp; Mutasi Antar Samsat.
             </div>
         </footer>
 

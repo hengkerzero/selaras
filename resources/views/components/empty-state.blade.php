@@ -8,7 +8,7 @@
 ])
 
 <div {{ $attributes->merge(['class' => 'bg-white border border-dashed border-slate-300 rounded-xl px-6 py-10 text-center']) }}>
-    <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-600" aria-hidden="true">
+    <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-lg border border-[#CBD5E1] bg-[#EEF3F8] text-[#142B4F]" aria-hidden="true">
         @switch($icon)
             @case('inbox')
                 <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
@@ -32,17 +32,17 @@
         @endswitch
     </div>
 
-    <h3 class="mt-4 text-base font-semibold text-slate-900">{{ $title }}</h3>
+    <h3 class="mt-4 text-base font-bold text-[#142B4F]">{{ $title }}</h3>
 
     @if ($description)
-        <p class="mx-auto mt-1.5 max-w-md text-sm text-slate-600">{{ $description }}</p>
+        <p class="mx-auto mt-1.5 max-w-md text-sm text-slate-600 leading-relaxed">{{ $description }}</p>
     @endif
 
     @if ($actionLabel && $actionHref)
         <div class="mt-5">
             <a
                 href="{{ $actionHref }}"
-                class="inline-flex items-center justify-center rounded-lg bg-selaras-navy px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-selaras-navy-dark focus:outline-none focus:ring-2 focus:ring-selaras-navy focus:ring-offset-2"
+                class="inline-flex items-center justify-center rounded-lg bg-[#0F766E] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[#115E59] focus:outline-none focus:ring-2 focus:ring-[#0F766E] focus:ring-offset-2"
             >
                 {{ $actionLabel }}
             </a>

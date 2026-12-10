@@ -1,50 +1,119 @@
 <x-selaras-layout title="Verifikasi Publik {{ $mutationRequest->tracking_code }} — SELARAS">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-        <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-4">
-                <div>
-                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-600">Verifikasi Publik Dokumen Mutasi</p>
-                    <h1 class="text-2xl font-bold text-slate-900 mt-1">{{ $mutationRequest->tracking_code }}</h1>
-                </div>
-                <x-status-badge :status="$mutationRequest->status" />
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6 text-sm">
-                <div class="space-y-2">
-                    <h2 class="font-semibold text-slate-800">Identitas Kendaraan & Pemilik</h2>
-                    <p><span class="text-slate-600">Nomor Polisi:</span> <span class="font-medium text-slate-900">{{ $mutationRequest->vehicle->plate_number }}</span></p>
-                    @if ($mutationRequest->vehicle->new_plate_number)
-                        <p><span class="text-slate-600">Pelat Baru:</span> <span class="font-semibold text-emerald-700">{{ $mutationRequest->vehicle->new_plate_number }}</span></p>
-                    @endif
-                    <p><span class="text-slate-600">Merk / Model:</span> {{ $mutationRequest->vehicle->brand_model }} ({{ $mutationRequest->vehicle->manufacture_year }})</p>
-                    <p><span class="text-slate-600">Warna:</span> {{ $mutationRequest->vehicle->color }}</p>
-                    <p><span class="text-slate-600">Pemilik:</span> {{ $mutationRequest->user->name }}</p>
-                    <p><span class="text-slate-600">NIK Tersamar:</span> <span class="font-mono">{{ $maskedNik }}</span></p>
-                </div>
-
-                <div class="space-y-2">
-                    <h2 class="font-semibold text-slate-800">Keabsahan e-Fiskal & Cek Fisik</h2>
-                    <p><span class="text-slate-600">Nomor e-Fiskal:</span> <span class="font-mono font-medium text-slate-900">{{ $mutationRequest->fiscal_number ?? 'Belum Diterbitkan' }}</span></p>
-                    <p><span class="text-slate-600">Masa Berlaku Surat Jalan:</span> {{ $mutationRequest->temp_permit_expires_at ? $mutationRequest->temp_permit_expires_at->format('d M Y') : 'Belum Diterbitkan' }}</p>
-                    <p><span class="text-slate-600">Hash Cek Fisik (SHA-256):</span> <span class="font-mono text-xs break-all">{{ $mutationRequest->physical_check_hash ?? 'Belum Tersedia' }}</span></p>
-                    <p><span class="text-slate-600">Rute Samsat:</span> {{ $mutationRequest->originOffice->name }} → {{ $mutationRequest->helperOffice->name }} → {{ $mutationRequest->destOffice->name }}</p>
+    <div class="mx-auto max-w-4xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
+        {{-- Kartu Utama Verifikasi Publik (tanpa mengekspos berkas privat atau nomor telepon) --}}
+        <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+            <div class="border-b-4 border-[#0F766E] bg-[#142B4F] px-6 py-5 text-white sm:px-8">
+                <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                        <p class="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-200">
+                            Verifikasi Publik Dokumen Mutasi Tanpa Login
+                        </p>
+                        <h1 class="mt-1 font-mono text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+                            {{ $mutationRequest->tracking_code }}
+                        </h1>
+                    </div>
+                    <div class="inline-flex rounded-lg bg-white px-2.5 py-1.5">
+                        <x-status-badge :status="$mutationRequest->status" size="md" />
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
-            <h2 class="text-lg font-semibold text-slate-900 mb-4">Riwayat Progres Mutasi</h2>
-            <ol class="space-y-4">
+            <div class="p-6 sm:p-8 space-y-6">
+                {{-- Rute Koridor Antar Samsat --}}
+                <div class="rounded-lg border border-slate-200 bg-[#F7F9FB] px-4 py-3 text-sm">
+                    <span class="text-xs font-semibold text-slate-600">Rute:</span>
+                    <span class="ml-1 font-semibold text-[#142B4F]">
+                        {{ $mutationRequest->originOffice->name }}
+                        <span class="mx-1.5 text-[#0F766E]">&rarr;</span>
+                        {{ $mutationRequest->helperOffice->name }}
+                        <span class="mx-1.5 text-[#0F766E]">&rarr;</span>
+                        {{ $mutationRequest->destOffice->name }}
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+                    <div class="space-y-3 rounded-xl border border-slate-200 bg-[#F7F9FB] p-5 text-sm">
+                        <h2 class="border-b border-slate-200 pb-2 text-base font-bold text-[#142B4F]">
+                            Identitas Kendaraan &amp; Pemilik
+                        </h2>
+                        <dl class="space-y-2 pt-1">
+                            <div class="flex justify-between gap-2">
+                                <dt class="text-slate-600">Nomor Polisi</dt>
+                                <dd class="font-mono font-bold text-[#142B4F]">{{ $mutationRequest->vehicle->plate_number }}</dd>
+                            </div>
+                            @if ($mutationRequest->vehicle->new_plate_number)
+                                <div class="flex justify-between gap-2">
+                                    <dt class="text-slate-600">Pelat Baru</dt>
+                                    <dd class="font-mono font-extrabold text-[#0F5132]">{{ $mutationRequest->vehicle->new_plate_number }}</dd>
+                                </div>
+                            @endif
+                            <div class="flex justify-between gap-2">
+                                <dt class="text-slate-600">Merk / Model</dt>
+                                <dd class="text-right font-semibold text-[#142B4F]">{{ $mutationRequest->vehicle->brand_model }} ({{ $mutationRequest->vehicle->manufacture_year }})</dd>
+                            </div>
+                            <div class="flex justify-between gap-2">
+                                <dt class="text-slate-600">Warna</dt>
+                                <dd class="font-medium text-slate-700">{{ $mutationRequest->vehicle->color }}</dd>
+                            </div>
+                            <div class="flex justify-between gap-2">
+                                <dt class="text-slate-600">Pemilik</dt>
+                                <dd class="text-right font-semibold text-[#142B4F]">{{ $mutationRequest->user->name }}</dd>
+                            </div>
+                            <div class="flex justify-between gap-2">
+                                <dt class="text-slate-600">NIK Tersamar</dt>
+                                <dd class="font-mono font-bold text-[#142B4F]">{{ $maskedNik }}</dd>
+                            </div>
+                        </dl>
+                    </div>
+
+                    <div class="space-y-3 rounded-xl border border-slate-200 bg-[#F7F9FB] p-5 text-sm">
+                        <h2 class="border-b border-slate-200 pb-2 text-base font-bold text-[#142B4F]">
+                            Keabsahan e-Fiskal &amp; Cek Fisik
+                        </h2>
+                        <dl class="space-y-2.5 pt-1">
+                            <div>
+                                <dt class="text-xs font-medium text-slate-600">Nomor e-Fiskal</dt>
+                                <dd class="mt-0.5 font-mono font-bold text-[#0F766E]">{{ $mutationRequest->fiscal_number ?? 'Belum Diterbitkan' }}</dd>
+                            </div>
+                            <div>
+                                <dt class="text-xs font-medium text-slate-600">Masa Berlaku Surat Jalan</dt>
+                                <dd class="mt-0.5 font-semibold text-[#0F5132]">{{ $mutationRequest->temp_permit_expires_at ? $mutationRequest->temp_permit_expires_at->format('d M Y') : 'Belum Diterbitkan' }}</dd>
+                            </div>
+                            <div>
+                                <dt class="text-xs font-medium text-slate-600">Hash Cek Fisik (SHA-256)</dt>
+                                <dd class="mt-1 rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono text-xs break-all text-slate-700">{{ $mutationRequest->physical_check_hash ?? 'Belum Tersedia' }}</dd>
+                            </div>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        {{-- Riwayat Progres Mutasi --}}
+        <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
+            <h2 class="border-b border-slate-200 pb-4 text-lg font-extrabold text-[#142B4F]">Riwayat Progres Mutasi</h2>
+            <ol class="mt-5 space-y-5 border-l-2 border-slate-200 pl-5">
                 @forelse ($mutationRequest->logs as $log)
-                    <li class="border-l-2 border-slate-300 pl-4">
-                        <p class="text-sm font-semibold text-slate-900">{{ $log->title }}</p>
-                        <p class="text-sm text-slate-600">{{ $log->description }}</p>
-                        <p class="text-xs text-slate-600 mt-1">{{ $log->created_at?->format('d M Y H:i') }} WIB</p>
+                    <li class="relative">
+                        <span
+                            class="absolute -left-[27px] top-1.5 h-3 w-3 rounded-full border-2 border-white {{ $log->is_sla_overdue ? 'bg-[#991B1B]' : 'bg-[#0F766E]' }}"
+                            aria-hidden="true"
+                        ></span>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <p class="text-sm font-bold text-[#142B4F]">{{ $log->title }}</p>
+                            @if ($log->is_sla_overdue)
+                                <span class="inline-flex rounded-full border border-[#F3C6C6] bg-[#FDF2F2] px-2 py-0.5 text-[11px] font-bold text-[#991B1B]">
+                                    SLA Overdue
+                                </span>
+                            @endif
+                        </div>
+                        <p class="mt-1 text-sm leading-relaxed text-slate-700">{{ $log->description }}</p>
+                        <p class="mt-1 text-xs font-medium text-slate-600">{{ $log->created_at?->format('d M Y H:i') }} WIB</p>
                     </li>
                 @empty
                     <li class="text-sm text-slate-600">Belum ada riwayat log.</li>
                 @endforelse
             </ol>
-        </div>
+        </section>
     </div>
 </x-selaras-layout>

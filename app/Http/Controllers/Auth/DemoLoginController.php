@@ -33,10 +33,6 @@ class DemoLoginController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->intended(
-            $user->role === 'petugas_samsat'
-                ? route('petugas.dashboard', absolute: false)
-                : route('pemohon.dashboard', absolute: false)
-        );
+        return redirect()->intended(route('welcome', absolute: false));
     }
 }

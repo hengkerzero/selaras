@@ -26,6 +26,8 @@ Route::get('/dashboard', function () {
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/welcome', \App\Http\Controllers\WelcomeController::class)
+        ->name('welcome');
     Route::get('/dokumen/{docId}/lihat', [DocumentController::class, 'show'])
         ->name('documents.show');
     Route::get('/dokumen/{code}/pdf/{kind}', [PdfDocumentController::class, 'download'])
