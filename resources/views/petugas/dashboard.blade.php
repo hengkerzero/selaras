@@ -69,13 +69,52 @@
             </div>
         </div>
 
+        {{-- Bar Pencarian Cepat (FR-07.6) --}}
+        <form
+            method="GET"
+            action="{{ route('petugas.dashboard') }}"
+            class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center"
+        >
+            <input type="hidden" name="tab" value="{{ $activeTab }}" />
+            <div class="relative flex-1">
+                <label for="petugas-queue-search" class="sr-only">
+                    Cari kode tracking, nomor polisi, atau nama pemohon
+                </label>
+                <input
+                    id="petugas-queue-search"
+                    name="q"
+                    type="search"
+                    value="{{ $search }}"
+                    placeholder="Cari kode tracking, nomor polisi (lama/baru), atau nama pemohon..."
+                    class="block w-full rounded-lg border-slate-300 text-sm text-slate-900 shadow-sm focus:border-selaras-navy focus:ring-2 focus:ring-selaras-navy"
+                />
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button
+                    type="submit"
+                    class="inline-flex items-center justify-center rounded-lg bg-selaras-navy px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-selaras-navy-light focus:outline-none focus:ring-2 focus:ring-selaras-navy focus:ring-offset-2"
+                >
+                    Cari
+                </button>
+                @if ($search !== '')
+                    <a
+                        href="{{ route('petugas.dashboard', ['tab' => $activeTab]) }}"
+                        class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-selaras-navy"
+                    >
+                        Reset Filter
+                    </a>
+                @endif
+            </div>
+        </form>
+
         {{-- Navigasi 3 Tab Antrean --}}
         <div class="border-b border-slate-200">
             <nav aria-label="Kategori antrean petugas" class="-mb-px flex flex-wrap gap-2 sm:gap-6">
                 @foreach ($tabs as $tabKey => $tabMeta)
                     @php $isActive = $activeTab === $tabKey; @endphp
                     <a
-                        href="{{ route('petugas.dashboard', ['tab' => $tabKey]) }}"
+                        href="{{ route('petugas.dashboard', array_filter(['tab' => $tabKey, 'q' => $search !== '' ? $search : null])) }}"
                         @if ($isActive) aria-current="page" @endif
                         class="inline-flex items-center gap-2 border-b-2 px-2 py-3 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-selaras-navy {{ $isActive ? 'border-selaras-navy text-selaras-navy' : 'border-transparent text-slate-600 hover:border-slate-300 hover:text-slate-900' }}"
                     >
@@ -89,11 +128,21 @@
         </div>
 
         @if ($activeQueue->isEmpty())
-            <x-empty-state
-                :title="$currentTabMeta['emptyTitle']"
-                :description="$currentTabMeta['emptyDesc']"
-                icon="inbox"
-            />
+            @if ($search !== '')
+                <x-empty-state
+                    :title="'Tidak ada hasil untuk: ' . $search"
+                    :description="'Tidak ditemukan pengajuan yang cocok di tab ' . $currentTabMeta['label'] . '. Coba kata kunci lain atau reset filter pencarian.'"
+                    action-label="Reset Pencarian"
+                    :action-href="route('petugas.dashboard', ['tab' => $activeTab])"
+                    icon="inbox"
+                />
+            @else
+                <x-empty-state
+                    :title="$currentTabMeta['emptyTitle']"
+                    :description="$currentTabMeta['emptyDesc']"
+                    icon="inbox"
+                />
+            @endif
         @else
             {{-- Daftar Kartu Mobile (< md) --}}
             <div class="space-y-4 md:hidden">

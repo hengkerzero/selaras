@@ -19,6 +19,7 @@ class DashboardController extends Controller
 
         $requestedTab = (string) $request->query('tab', 'keluar');
         $activeTab = in_array($requestedTab, ['keluar', 'bantuan', 'masuk'], true) ? $requestedTab : 'keluar';
+        $search = trim((string) $request->query('q', ''));
 
         if ($officeId === null) {
             $queues = [
@@ -45,6 +46,21 @@ class DashboardController extends Controller
                                 MutationStatus::DEST_REGISTRATION->value,
                                 MutationStatus::PAYMENT_VERIFICATION->value,
                             ]);
+                    });
+                })
+                ->when($search !== '', function ($query) use ($search): void {
+                    $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search);
+                    $like = "%{$escaped}%";
+
+                    $query->where(function ($sub) use ($like): void {
+                        $sub->where('tracking_code', 'like', $like)
+                            ->orWhereHas('vehicle', function ($vehicleQuery) use ($like): void {
+                                $vehicleQuery->where('plate_number', 'like', $like)
+                                    ->orWhere('new_plate_number', 'like', $like);
+                            })
+                            ->orWhereHas('user', function ($userQuery) use ($like): void {
+                                $userQuery->where('name', 'like', $like);
+                            });
                     });
                 })
                 ->orderByRaw('CASE WHEN sla_deadline IS NULL THEN 1 ELSE 0 END')
@@ -80,6 +96,6 @@ class DashboardController extends Controller
             ->filter(fn (MutationRequest $item): bool => SelarasFormatter::isSlaOverdue($item->sla_deadline))
             ->count();
 
-        return view('petugas.dashboard', compact('office', 'activeTab', 'queues', 'counts', 'overdueCount'));
+        return view('petugas.dashboard', compact('office', 'activeTab', 'search', 'queues', 'counts', 'overdueCount'));
     }
 }
