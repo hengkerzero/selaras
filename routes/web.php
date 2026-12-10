@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\DemoLoginController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\LandingController;
+use App\Http\Controllers\PdfDocumentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicVerificationController;
 use Illuminate\Support\Facades\Route;
@@ -27,6 +28,8 @@ Route::get('/dashboard', function () {
 Route::middleware('auth')->group(function () {
     Route::get('/dokumen/{docId}/lihat', [DocumentController::class, 'show'])
         ->name('documents.show');
+    Route::get('/dokumen/{code}/pdf/{kind}', [PdfDocumentController::class, 'download'])
+        ->name('documents.pdf');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
