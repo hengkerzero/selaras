@@ -80,13 +80,13 @@ Prioritas menggunakan metode **MoSCoW**: **M** (*Must-have*), **S** (*Should-hav
 | Kode | Spesifikasi Fitur | Prioritas |
 | :--- | :--- | :---: |
 | **FR-01.1** | Registrasi khusus peran `pemohon` (Nama lengkap, NIK 16 digit unik, No. HP, Email unik, Password minimal 8 karakter) menggunakan `laravel/breeze`. | **M** |
-| **FR-01.2** | Login standar berbasis `email` dan `password` dengan pengalihan otomatis (`pemohon` -> `/pemohon/dashboard`; `petugas_samsat` -> `/petugas/dashboard`). | **M** |
+| **FR-01.2** | Login standar berbasis `email` dan `password` dengan pengalihan ke halaman selamat datang terpadu (`/welcome`), yang menampilkan ringkasan serta CTA langsung ke portal peran (`pemohon` -> `/pemohon/dashboard`; `petugas_samsat` -> `/petugas/dashboard`) sesuai ADR-007. | **M** |
 | **FR-01.3** | Middleware RBAC + *Office Scoping* memastikan `petugas_samsat` hanya dapat melihat dan mengeksekusi aksi pada pengajuan di mana `samsat_office_id` miliknya cocok dengan tahap aktif (`origin_office_id` pada tahap asal, `helper_office_id` pada tahap cek fisik, `dest_office_id` pada tahap tujuan). | **M** |
 | **FR-01.4** | Dashboard `/petugas/dashboard` menyediakan **3 Tab Antrean Dinamis**: (1) *Mutasi Keluar*, (2) *Cek Fisik Bantuan*, dan (3) *Mutasi Masuk*, lengkap dengan lencana jumlah antrean aktif di tiap tab. | **M** |
 | **FR-01.5** | Panel **Quick Login Demo (1-Klik)** pada halaman `/login` berisi 4 tombol masuk otomatis untuk akun *seeder*: *Pemohon*, *Petugas Samsat Surabaya Selatan*, *Petugas Samsat Sleman*, dan *Petugas Samsat Kota Yogyakarta*. | **S** |
 
 **Acceptance Criteria (`FR-01`):**
-* **Given** pengguna belum login dan membuka `/login`, **When** pengguna mengklik tombol demo "Petugas Samsat Sleman", **Then** sesi autentikasi aktif sebagai `petugas.sleman@demo.id` (`role: petugas_samsat`, `samsat_office_id` Samsat Sleman) dan diarahkan ke `/petugas/dashboard`.
+* **Given** pengguna belum login dan membuka `/login`, **When** pengguna mengklik tombol demo "Petugas Samsat Sleman", **Then** sesi autentikasi aktif sebagai `petugas.sleman@demo.id` (`role: petugas_samsat`, `samsat_office_id` Samsat Sleman), diarahkan ke `/welcome` dengan ringkasan kantor Samsat Sleman dan tombol menuju `/petugas/dashboard`.
 * **Given** pengguna login sebagai Petugas Samsat Surabaya Selatan, **When** pengguna mencoba mengakses URL `/petugas/pengajuan/{code}` milik koridor Malang -> Jogja (yang tidak melibatkan Surabaya Selatan di `origin`, `helper`, maupun `dest`), **Then** sistem menolak akses dengan HTTP status `403 Forbidden`.
 
 ---

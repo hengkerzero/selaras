@@ -15,16 +15,25 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                sans: ['Inter', 'Figtree', ...defaultTheme.fontFamily.sans],
             },
-            // Palet warna resmi Smart Governance SELARAS (DESIGN.md)
+            // Palet terbatas Smart Governance SELARAS (anti_slop.md: rasio 60-30-10)
             colors: {
                 selaras: {
-                    navy: '#0F2744',
-                    'navy-dark': '#091A30',
-                    'navy-light': '#1D3B63',
-                    slate: '#1E3A5F',
+                    paper: '#F7F9FB',
+                    surface: '#FFFFFF',
+                    border: '#E2E8F0',
+                    navy: '#142B4F',
+                    'navy-dark': '#0F223F',
+                    'navy-light': '#1E3A5F',
+                    slate: '#334155',
+                    teal: '#0F766E',
+                    'teal-dark': '#115E59',
                 },
+            },
+            boxShadow: {
+                xs: '0 1px 2px 0 rgba(20, 43, 79, 0.05)',
+                sm: '0 1px 3px 0 rgba(20, 43, 79, 0.08), 0 1px 2px -1px rgba(20, 43, 79, 0.04)',
             },
         },
     },

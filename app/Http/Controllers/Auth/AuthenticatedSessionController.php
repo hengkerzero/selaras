@@ -28,13 +28,7 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        $user = $request->user();
-
-        return redirect()->intended(
-            $user?->role === 'petugas_samsat'
-                ? route('petugas.dashboard', absolute: false)
-                : route('pemohon.dashboard', absolute: false)
-        );
+        return redirect()->intended(route('welcome', absolute: false));
     }
 
     /**

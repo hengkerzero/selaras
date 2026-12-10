@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\SamsatOffice;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
@@ -16,9 +18,17 @@ class LandingController extends Controller
      */
     public function index(): View
     {
+        $offices = Schema::hasTable('samsat_offices')
+            ? SamsatOffice::query()
+                ->orderBy('office_code')
+                ->get(['id', 'office_code', 'name', 'province', 'city'])
+            : new Collection;
+
         return view('landing', [
             'slaStats' => $this->buildSlaStats(),
             'pnbpTariffs' => $this->pnbpTariffs(),
+            'offices' => $offices,
+            'demoMode' => (bool) config('app.demo_mode'),
         ]);
     }
 

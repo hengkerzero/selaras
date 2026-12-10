@@ -34,6 +34,11 @@
 - **Keputusan:** Nomor pelat baru diinput manual oleh Petugas Samsat Tujuan (pola `^[A-Z]{1,2}\s[0-9]{1,4}\s[A-Z]{1,3}$`), dan sistem memblokir pengajuan ganda selama `plate_number`/`chassis_no` masih pada status aktif.
 - **Alasan:** Mencegah konflik registrasi ganda sekaligus mempertahankan kepraktisan implementasi MVP.
 
+### ADR-007: Halaman Selamat Datang Pasca-Login Terpadu (`/welcome`) untuk Semua Peran
+- **Status:** Accepted (10 Des 2026)
+- **Keputusan:** Setelah autentikasi berhasil (`POST /login`, `POST /register`, dan `POST /demo-login/{accountKey}`), seluruh peran (`pemohon` dan `petugas_samsat`) diarahkan terlebih dahulu ke rute `GET /welcome` (`WelcomeController`), yang merender ringkasan status kontekstual sesuai peran beserta CTA langsung menuju portal operasional masing-masing (`/pemohon/dashboard` atau `/petugas/dashboard`). Rute `GET /dashboard` tetap melakukan pengalihan langsung berdasarkan peran untuk kompatibilitas verifikasi email.
+- **Alasan:** Memberikan pengalaman sambutan terpadu pasca-login dengan visibilitas ringkas atas aksi mendesak atau antrean kantor sebelum masuk ke daftar kerja terperinci, tanpa mengubah aturan *RBAC* maupun *office-scoping*.
+
 ---
 
 ## 2. Open Gates (Wajib Ditutup Sebelum Pilot Produksi / Pasca-Kompetisi)

@@ -56,21 +56,21 @@
                 this.fileInfo = file.name + ' (' + Math.max(1, Math.round(file.size / 1024)) + ' KB)';
             },
         }"
-        class="rounded-xl border border-amber-300 bg-white p-6 shadow-sm"
+        class="rounded-xl border border-[#E6D3A3] bg-white p-6 shadow-xs"
     >
         <div class="border-b border-slate-200 pb-4">
-            <h2 class="text-lg font-bold text-slate-900">Tagihan Virtual Account Single-Billing &amp; Pembayaran PNBP</h2>
+            <h2 class="text-lg font-extrabold text-[#142B4F]">Tagihan Virtual Account Single-Billing &amp; Pembayaran PNBP</h2>
             <p class="mt-1 text-sm text-slate-600">
                 Bayar 1 kode Virtual Account terpadu untuk PNBP Samsat Asal dan Tujuan, lalu unggah bukti transaksi Anda.
             </p>
         </div>
 
-        <div class="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div class="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-2">
             {{-- Kartu Nomor Virtual Account --}}
-            <div class="space-y-4 rounded-xl border border-amber-200 bg-amber-50 p-5">
+            <div class="space-y-4 rounded-xl border border-slate-200 bg-[#F7F9FB] p-5">
                 <div>
-                    <p class="text-xs font-semibold uppercase tracking-wide text-amber-900">Nomor Virtual Account Single-Billing</p>
-                    <p class="mt-1 font-mono text-2xl font-bold tracking-wider text-slate-900">
+                    <p class="text-xs font-bold uppercase tracking-wider text-[#92400E]">Nomor Virtual Account Single-Billing</p>
+                    <p class="mt-1 font-mono text-2xl font-extrabold tracking-wider text-[#142B4F]">
                         {{ $mutationRequest->virtual_account_no ?? '-' }}
                     </p>
                 </div>
@@ -79,41 +79,41 @@
                     <button
                         type="button"
                         @click="copyVa()"
-                        class="inline-flex items-center rounded-lg bg-selaras-navy px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-selaras-navy-light focus:outline-none focus:ring-2 focus:ring-selaras-navy focus:ring-offset-2"
+                        class="inline-flex items-center rounded-lg bg-[#142B4F] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#0F223F] focus:outline-none focus:ring-2 focus:ring-[#0F766E] focus:ring-offset-2"
                     >
                         <span x-text="copied ? 'Tersalin!' : 'Salin Nomor VA'">Salin Nomor VA</span>
                     </button>
-                    <span class="text-sm font-bold text-slate-900">
+                    <span class="font-mono text-sm font-extrabold text-[#142B4F]">
                         Total: {{ \App\Support\SelarasFormatter::rupiah($mutationRequest->pnbp_total) }}
                     </span>
                 </div>
 
-                <dl class="space-y-1.5 border-t border-amber-200 pt-3 text-xs text-slate-800">
+                <dl class="space-y-2 border-t border-slate-200 pt-3.5 text-xs text-slate-700">
                     <div class="flex justify-between">
                         <dt>Kas Samsat Asal ({{ $mutationRequest->originOffice->office_code }})</dt>
-                        <dd class="font-semibold">{{ \App\Support\SelarasFormatter::rupiah($pnbpBreakdown['origin_fee']) }}</dd>
+                        <dd class="font-mono font-bold text-[#142B4F]">{{ \App\Support\SelarasFormatter::rupiah($pnbpBreakdown['origin_fee']) }}</dd>
                     </div>
                     <div class="flex justify-between">
                         <dt>Kas Samsat Tujuan — STNK Baru</dt>
-                        <dd class="font-semibold">{{ \App\Support\SelarasFormatter::rupiah($pnbpBreakdown['dest_stnk']) }}</dd>
+                        <dd class="font-mono font-bold text-[#142B4F]">{{ \App\Support\SelarasFormatter::rupiah($pnbpBreakdown['dest_stnk']) }}</dd>
                     </div>
                     <div class="flex justify-between">
                         <dt>Kas Samsat Tujuan — TNKB (Pelat Nomor)</dt>
-                        <dd class="font-semibold">{{ \App\Support\SelarasFormatter::rupiah($pnbpBreakdown['dest_tnkb']) }}</dd>
+                        <dd class="font-mono font-bold text-[#142B4F]">{{ \App\Support\SelarasFormatter::rupiah($pnbpBreakdown['dest_tnkb']) }}</dd>
                     </div>
                     <div class="flex justify-between">
                         <dt>Kas Samsat Tujuan — BPKB Baru</dt>
-                        <dd class="font-semibold">{{ \App\Support\SelarasFormatter::rupiah($pnbpBreakdown['dest_bpkb']) }}</dd>
+                        <dd class="font-mono font-bold text-[#142B4F]">{{ \App\Support\SelarasFormatter::rupiah($pnbpBreakdown['dest_bpkb']) }}</dd>
                     </div>
-                    <div class="flex justify-between text-emerald-800">
+                    <div class="flex justify-between text-[#0F5132]">
                         <dt>BBNKB Penyerahan II (UU HKPD)</dt>
-                        <dd class="font-bold">{{ \App\Support\SelarasFormatter::rupiah($pnbpBreakdown['bbnkb_ii']) }}</dd>
+                        <dd class="font-mono font-bold">{{ \App\Support\SelarasFormatter::rupiah($pnbpBreakdown['bbnkb_ii']) }}</dd>
                     </div>
                 </dl>
 
-                <p class="text-[11px] leading-relaxed text-amber-900">
-                    <strong>Catatan:</strong> PKB, opsen PKB daerah tujuan, SWDKLLJ, dan denda (jika ada) dibayarkan terpisah sesuai penetapan Bapenda/Samsat Tujuan.
-                </p>
+                <div class="rounded-lg border border-[#E6D3A3] border-l-4 border-l-[#92400E] bg-[#FAF4E6] p-3 text-xs leading-relaxed text-[#142B4F]">
+                    <strong class="text-[#92400E]">Catatan:</strong> PKB, opsen PKB daerah tujuan, SWDKLLJ, dan denda (jika ada) dibayarkan terpisah sesuai penetapan Bapenda/Samsat Tujuan.
+                </div>
             </div>
 
             {{-- Form Unggah Bukti Pembayaran --}}
@@ -122,18 +122,18 @@
                 action="{{ route('pemohon.mutations.pay', $mutationRequest->tracking_code) }}"
                 enctype="multipart/form-data"
                 @submit="submitting = true"
-                class="flex flex-col justify-between space-y-4 rounded-xl border border-slate-200 p-5"
+                class="flex flex-col justify-between space-y-4 rounded-xl border border-slate-200 bg-white p-5"
             >
                 @csrf
 
                 <div class="space-y-3">
-                    <h3 class="text-sm font-bold text-slate-900">Konfirmasi Pembayaran VA</h3>
-                    <p class="text-xs text-slate-600">
+                    <h3 class="text-sm font-bold text-[#142B4F]">Konfirmasi Pembayaran VA</h3>
+                    <p class="text-xs leading-relaxed text-slate-600">
                         Setelah melakukan transfer ke Virtual Account di samping, unggah struk atau bukti bayar untuk verifikasi Samsat Tujuan (target SLA 12 jam).
                     </p>
 
                     <div>
-                        <label for="bukti_bayar" class="block text-xs font-semibold text-slate-800">
+                        <label for="bukti_bayar" class="block text-xs font-semibold text-[#142B4F]">
                             Unggah Bukti Pembayaran (JPG/JPEG/PNG/PDF, maks. 2 MB)
                         </label>
                         <input
@@ -143,10 +143,10 @@
                             accept=".jpg,.jpeg,.png,.pdf"
                             required
                             @change="checkPaymentFile($event)"
-                            class="mt-1.5 block w-full text-xs text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-selaras-navy file:px-3.5 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-selaras-navy-light focus:outline-none focus:ring-2 focus:ring-selaras-navy"
+                            class="mt-2 block w-full text-xs text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-[#142B4F] file:px-3.5 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F766E]"
                         />
-                        <p x-show="fileInfo" x-cloak class="mt-1.5 text-xs font-medium text-emerald-700" x-text="fileInfo"></p>
-                        <p x-show="fileError" x-cloak role="alert" class="mt-1.5 text-xs font-medium text-red-700" x-text="fileError"></p>
+                        <p x-show="fileInfo" x-cloak class="mt-1.5 text-xs font-semibold text-[#0F5132]" x-text="fileInfo"></p>
+                        <p x-show="fileError" x-cloak role="alert" class="mt-1.5 text-xs font-semibold text-[#991B1B]" x-text="fileError"></p>
                         <x-input-error :messages="$errors->get('bukti_bayar')" class="mt-1" />
                     </div>
                 </div>
@@ -154,7 +154,7 @@
                 <button
                     type="submit"
                     :disabled="submitting"
-                    class="inline-flex w-full items-center justify-center rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:ring-offset-2"
+                    class="inline-flex w-full items-center justify-center rounded-lg bg-[#0F766E] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[#115E59] disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-[#0F766E] focus:ring-offset-2"
                 >
                     <span x-text="submitting ? 'Mengirim Bukti Bayar...' : 'Kirim Bukti Pembayaran'">Kirim Bukti Pembayaran</span>
                 </button>

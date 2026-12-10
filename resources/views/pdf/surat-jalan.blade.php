@@ -20,19 +20,19 @@
             font-family: "DejaVu Sans", sans-serif;
             font-size: 10.5px;
             line-height: 1.45;
-            color: #0f172a;
+            color: #334155;
             margin: 0;
             padding: 0;
         }
         .header-box {
-            border-bottom: 3px solid #0F2744;
+            border-bottom: 3px solid #142B4F;
             padding-bottom: 10px;
             margin-bottom: 14px;
         }
         .brand-title {
             font-size: 15px;
             font-weight: bold;
-            color: #0F2744;
+            color: #142B4F;
             margin: 0 0 2px 0;
             letter-spacing: 0.4px;
         }
@@ -42,7 +42,8 @@
             margin: 0;
         }
         .doc-banner {
-            background-color: #0F2744;
+            background-color: #142B4F;
+            border-bottom: 3px solid #0F766E;
             color: #ffffff;
             padding: 8px 12px;
             margin-bottom: 14px;
@@ -55,15 +56,15 @@
         }
         .doc-banner-sub {
             font-size: 9px;
-            color: #e2e8f0;
+            color: #E2E8F0;
             margin: 2px 0 0 0;
         }
         .section-title {
             font-size: 10.5px;
             font-weight: bold;
             text-transform: uppercase;
-            color: #0F2744;
-            border-bottom: 1px solid #cbd5e1;
+            color: #142B4F;
+            border-bottom: 1px solid #E2E8F0;
             padding-bottom: 4px;
             margin: 14px 0 8px 0;
         }
@@ -73,14 +74,14 @@
         }
         .meta-table td {
             padding: 5px 8px;
-            border: 1px solid #cbd5e1;
+            border: 1px solid #E2E8F0;
             vertical-align: top;
         }
         .meta-label {
             width: 32%;
-            background-color: #f8fafc;
+            background-color: #F7F9FB;
             font-weight: bold;
-            color: #334155;
+            color: #142B4F;
         }
         .mono {
             font-family: "DejaVu Sans Mono", monospace;
@@ -88,28 +89,29 @@
         .route-table th,
         .route-table td {
             padding: 6px 8px;
-            border: 1px solid #cbd5e1;
+            border: 1px solid #E2E8F0;
             text-align: left;
             vertical-align: top;
         }
         .route-table th {
-            background-color: #f1f5f9;
+            background-color: #F7F9FB;
             font-size: 9.5px;
             text-transform: uppercase;
-            color: #334155;
+            color: #142B4F;
         }
         .notice-box {
-            border: 1px solid #1d4ed8;
-            background-color: #eff6ff;
+            border: 1px solid #CBD5E1;
+            border-left: 4px solid #0F766E;
+            background-color: #EEF3F8;
             padding: 9px 11px;
             margin-top: 14px;
             font-size: 9.5px;
-            color: #1e3a8a;
+            color: #142B4F;
         }
         .verify-table {
             margin-top: 14px;
-            border: 1px solid #cbd5e1;
-            background-color: #f8fafc;
+            border: 1px solid #E2E8F0;
+            background-color: #F7F9FB;
         }
         .verify-table td {
             padding: 10px;
@@ -118,13 +120,14 @@
         .qr-cell {
             width: 138px;
             text-align: center;
-            border-right: 1px solid #cbd5e1;
+            border-right: 1px solid #E2E8F0;
             background-color: #ffffff;
         }
         .stamp-box {
             display: inline-block;
-            border: 1.5px solid #047857;
-            color: #047857;
+            border: 1.5px solid #0F766E;
+            background-color: #ECF6F2;
+            color: #0F766E;
             padding: 3px 8px;
             font-size: 9px;
             font-weight: bold;
@@ -132,10 +135,10 @@
         }
         .footer {
             margin-top: 14px;
-            border-top: 1px solid #cbd5e1;
+            border-top: 1px solid #E2E8F0;
             padding-top: 6px;
             font-size: 8.5px;
-            color: #64748b;
+            color: #475569;
             text-align: center;
         }
     </style>
@@ -241,7 +244,7 @@
                 <img src="{{ $qrDataUri }}" alt="QR Verifikasi SELARAS" width="120" height="120">
             </td>
             <td>
-                <p style="margin: 0 0 4px 0; font-weight: bold; color: #0F2744;">Verifikasi Keabsahan QR Code</p>
+                <p style="margin: 0 0 4px 0; font-weight: bold; color: #142B4F;">Verifikasi Keabsahan QR Code</p>
                 <p style="margin: 0 0 4px 0; font-size: 9px;">Tautan Verifikasi Publik: <span class="mono">{{ $verifyUrl }}</span></p>
                 <p style="margin: 0 0 4px 0; font-size: 9px;">No. e-Fiskal: <span class="mono">{{ $mutationRequest->fiscal_number ?? '-' }}</span></p>
                 <p style="margin: 0 0 4px 0; font-size: 8.5px;">Potongan Hash Cek Fisik: <span class="mono">{{ $hashShort }}</span></p>

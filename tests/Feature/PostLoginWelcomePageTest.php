@@ -1,0 +1,262 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\MutationStatus;
+use App\Models\MutationRequest;
+use App\Models\SamsatOffice;
+use App\Models\User;
+use App\Models\Vehicle;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Tests\TestCase;
+
+class PostLoginWelcomePageTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function seedOffices(): array
+    {
+        $sby = SamsatOffice::create([
+            'office_code' => 'SBY-01',
+            'name' => 'Samsat Surabaya Selatan',
+            'province' => 'Jawa Timur',
+            'city' => 'Surabaya',
+            'address' => 'Jl. Ahmad Yani No. 1',
+        ]);
+
+        $slm = SamsatOffice::create([
+            'office_code' => 'SLM-01',
+            'name' => 'Samsat Sleman',
+            'province' => 'DI Yogyakarta',
+            'city' => 'Sleman',
+            'address' => 'Jl. Magelang KM 10',
+        ]);
+
+        $yk = SamsatOffice::create([
+            'office_code' => 'YK-01',
+            'name' => 'Samsat Kota Yogyakarta',
+            'province' => 'DI Yogyakarta',
+            'city' => 'Yogyakarta',
+            'address' => 'Jl. Tentara Pelajar No. 1',
+        ]);
+
+        return [$sby, $slm, $yk];
+    }
+
+    private function createVehicle(User $owner, string $plate, int $seed): Vehicle
+    {
+        return Vehicle::create([
+            'user_id' => $owner->id,
+            'plate_number' => $plate,
+            'vehicle_category' => 'roda_2_3',
+            'brand_model' => 'Honda Vario 160',
+            'manufacture_year' => 2023,
+            'color' => 'Hitam',
+            'chassis_no' => sprintf('MH1WLM%011d', $seed),
+            'engine_no' => sprintf('ENGWLM%06d', $seed),
+            'registered_owner_name' => $owner->name,
+        ]);
+    }
+
+    public function test_guest_cannot_access_welcome_page_and_is_redirected_to_login(): void
+    {
+        $response = $this->get('/welcome');
+
+        $response->assertRedirect(route('login'));
+    }
+
+    public function test_pemohon_login_redirects_to_welcome_and_renders_own_summary_without_n_plus_one(): void
+    {
+        [$sby, $slm, $yk] = $this->seedOffices();
+
+        $pemohon = User::factory()->create([
+            'role' => 'pemohon',
+            'name' => 'Andi Pratama',
+        ]);
+        $otherPemohon = User::factory()->create([
+            'role' => 'pemohon',
+            'name' => 'Citra Dewi',
+        ]);
+
+        $v1 = $this->createVehicle($pemohon, 'L 1234 AA', 1);
+        $v2 = $this->createVehicle($pemohon, 'L 2345 BB', 2);
+        $vOther = $this->createVehicle($otherPemohon, 'AB 9999 XX', 3);
+
+        MutationRequest::create([
+            'tracking_code' => 'MUT-2026-00201',
+            'user_id' => $pemohon->id,
+            'vehicle_id' => $v1->id,
+            'mutation_type' => 'pindah_domisili',
+            'origin_office_id' => $sby->id,
+            'helper_office_id' => $slm->id,
+            'dest_office_id' => $yk->id,
+            'status' => MutationStatus::REVISION_NEEDED->value,
+            'pnbp_total' => 535000,
+            'sla_deadline' => null,
+        ]);
+
+        MutationRequest::create([
+            'tracking_code' => 'MUT-2026-00202',
+            'user_id' => $pemohon->id,
+            'vehicle_id' => $v2->id,
+            'mutation_type' => 'balik_nama',
+            'origin_office_id' => $sby->id,
+            'helper_office_id' => $slm->id,
+            'dest_office_id' => $yk->id,
+            'status' => MutationStatus::COMPLETED->value,
+            'pnbp_total' => 760000,
+            'sla_deadline' => null,
+        ]);
+
+        MutationRequest::create([
+            'tracking_code' => 'MUT-2026-99901',
+            'user_id' => $otherPemohon->id,
+            'vehicle_id' => $vOther->id,
+            'mutation_type' => 'pindah_domisili',
+            'origin_office_id' => $sby->id,
+            'helper_office_id' => $slm->id,
+            'dest_office_id' => $yk->id,
+            'status' => MutationStatus::PENDING_DOC_CHECK->value,
+            'pnbp_total' => 535000,
+            'sla_deadline' => now()->addHours(12),
+        ]);
+
+        $loginResponse = $this->post('/login', [
+            'email' => $pemohon->email,
+            'password' => 'password',
+        ]);
+
+        $loginResponse->assertRedirect(route('welcome', absolute: false));
+
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+
+        $welcomeResponse = $this->get(route('welcome'));
+        $queryCount = count(DB::getQueryLog());
+
+        DB::disableQueryLog();
+
+        $welcomeResponse->assertOk();
+        $welcomeResponse->assertSee('Selamat datang kembali, Andi Pratama');
+        $welcomeResponse->assertSee('Portal Pemohon Layanan');
+        $welcomeResponse->assertSee('Buka Dashboard Pemohon');
+        $welcomeResponse->assertSee('Ajukan Mutasi Baru');
+        $welcomeResponse->assertSee('Beranda');
+        $welcomeResponse->assertSee(route('pemohon.dashboard'));
+        $welcomeResponse->assertSee(route('pemohon.mutations.create'));
+        $welcomeResponse->assertSee('MUT-2026-00201');
+        $welcomeResponse->assertSee('memerlukan tindakan Anda');
+        $welcomeResponse->assertDontSee('MUT-2026-99901');
+        $this->assertLessThanOrEqual(8, $queryCount);
+    }
+
+    public function test_petugas_login_redirects_to_welcome_with_office_scoped_queues_and_no_n_plus_one(): void
+    {
+        [$sby, $slm, $yk] = $this->seedOffices();
+
+        $pemohon = User::factory()->create(['role' => 'pemohon', 'name' => 'Budi Santoso']);
+        $petugasSby = User::factory()->create([
+            'role' => 'petugas_samsat',
+            'name' => 'Petugas Surabaya',
+            'samsat_office_id' => $sby->id,
+        ]);
+
+        $vInScope = $this->createVehicle($pemohon, 'L 5555 DD', 10);
+        $vOutScope = $this->createVehicle($pemohon, 'AB 6666 EE', 11);
+
+        MutationRequest::create([
+            'tracking_code' => 'MUT-2026-00301',
+            'user_id' => $pemohon->id,
+            'vehicle_id' => $vInScope->id,
+            'mutation_type' => 'pindah_domisili',
+            'origin_office_id' => $sby->id,
+            'helper_office_id' => $slm->id,
+            'dest_office_id' => $yk->id,
+            'status' => MutationStatus::PENDING_DOC_CHECK->value,
+            'pnbp_total' => 535000,
+            'sla_deadline' => now()->subHours(2),
+        ]);
+
+        MutationRequest::create([
+            'tracking_code' => 'MUT-2026-00302',
+            'user_id' => $pemohon->id,
+            'vehicle_id' => $vOutScope->id,
+            'mutation_type' => 'pindah_domisili',
+            'origin_office_id' => $yk->id,
+            'helper_office_id' => $slm->id,
+            'dest_office_id' => $slm->id,
+            'status' => MutationStatus::PENDING_DOC_CHECK->value,
+            'pnbp_total' => 535000,
+            'sla_deadline' => now()->addHours(10),
+        ]);
+
+        $loginResponse = $this->post('/login', [
+            'email' => $petugasSby->email,
+            'password' => 'password',
+        ]);
+
+        $loginResponse->assertRedirect(route('welcome', absolute: false));
+
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+
+        $welcomeResponse = $this->get(route('welcome'));
+        $queryCount = count(DB::getQueryLog());
+
+        DB::disableQueryLog();
+
+        $welcomeResponse->assertOk();
+        $welcomeResponse->assertSee('Selamat datang kembali, Petugas Surabaya');
+        $welcomeResponse->assertSee('Portal Petugas Samsat');
+        $welcomeResponse->assertSee('[SBY-01] Samsat Surabaya Selatan');
+        $welcomeResponse->assertSee('Buka Antrean Petugas');
+        $welcomeResponse->assertSee('Log Kinerja SLA');
+        $welcomeResponse->assertSee(route('petugas.dashboard'));
+        $welcomeResponse->assertSee(route('petugas.sla-log'));
+        $welcomeResponse->assertSee('MUT-2026-00301');
+        $welcomeResponse->assertSee('melewati batas SLA');
+        $welcomeResponse->assertDontSee('MUT-2026-00302');
+        $this->assertLessThanOrEqual(8, $queryCount);
+    }
+
+    public function test_welcome_page_meets_anti_slop_and_accessibility_invariants_for_all_roles(): void
+    {
+        [$sby] = $this->seedOffices();
+
+        $pemohon = User::factory()->create(['role' => 'pemohon']);
+        $petugas = User::factory()->create([
+            'role' => 'petugas_samsat',
+            'samsat_office_id' => $sby->id,
+        ]);
+
+        $forbiddenTokens = [
+            'bg-gradient-',
+            'backdrop-blur',
+            'indigo-',
+            'purple-',
+            'violet-',
+            'text-slate-400',
+            'window.alert(',
+            'window.confirm(',
+        ];
+
+        foreach ([$pemohon, $petugas] as $user) {
+            $response = $this->actingAs($user)->get(route('welcome'));
+            $response->assertOk();
+
+            $html = $response->getContent();
+            $this->assertIsString($html);
+            $this->assertStringContainsString('id="main-content"', $html);
+            $this->assertStringContainsString('<header', $html);
+            $this->assertStringContainsString('<nav', $html);
+            $this->assertStringContainsString('<footer', $html);
+            $this->assertStringContainsString('mascot-welcome.webp', $html);
+            $this->assertStringContainsString('mascot-welcome.png', $html);
+
+            foreach ($forbiddenTokens as $token) {
+                $this->assertStringNotContainsString($token, $html);
+            }
+        }
+    }
+}

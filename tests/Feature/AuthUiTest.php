@@ -70,4 +70,42 @@ class AuthUiTest extends TestCase
         $response->assertSee('YK-01');
         $response->assertSee('/demo-login/jogja');
     }
+
+    public function test_login_page_renders_split_mascot_layout_and_anti_slop_invariants(): void
+    {
+        config(['app.demo_mode' => true]);
+
+        $response = $this->get('/login');
+
+        $response->assertOk();
+        $response->assertSee('mascot-login.webp');
+        $response->assertSee('mascot-login.png');
+        $response->assertSee('favicon.ico');
+        $response->assertSee('Tampilkan kata sandi');
+        $response->assertSee('id="main-content"', false);
+
+        $html = (string) $response->getContent();
+        foreach (['bg-gradient-', 'backdrop-blur', 'indigo-', 'purple-', 'violet-', 'text-slate-400', 'bg-black', 'window.alert(', 'window.confirm('] as $forbidden) {
+            $this->assertStringNotContainsString($forbidden, $html);
+        }
+    }
+
+    public function test_register_page_renders_split_mascot_layout_and_anti_slop_invariants(): void
+    {
+        $response = $this->get('/register');
+
+        $response->assertOk();
+        $response->assertSee('mascot-register.webp');
+        $response->assertSee('mascot-register.png');
+        $response->assertSee('Registrasi Akun Pemohon');
+        $response->assertSee('favicon.ico');
+        $response->assertSee('Tampilkan kata sandi');
+        $response->assertSee('Tampilkan konfirmasi kata sandi');
+        $response->assertSee('id="main-content"', false);
+
+        $html = (string) $response->getContent();
+        foreach (['bg-gradient-', 'backdrop-blur', 'indigo-', 'purple-', 'violet-', 'text-slate-400', 'bg-black', 'window.alert(', 'window.confirm('] as $forbidden) {
+            $this->assertStringNotContainsString($forbidden, $html);
+        }
+    }
 }

@@ -1,16 +1,14 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+        <h1 class="text-2xl font-extrabold tracking-tight text-[#142B4F]">
             {{ __('Dashboard') }}
-        </h2>
+        </h1>
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 text-gray-900">
-                    {{ __("You're logged in!") }}
-                </div>
+    <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+            <div class="p-6 text-sm font-medium text-[#142B4F]">
+                {{ __("You're logged in!") }}
             </div>
         </div>
     </div>
