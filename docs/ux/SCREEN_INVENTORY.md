@@ -15,7 +15,7 @@
 | 7 | `GET /pemohon/pengajuan/{code}` | Detail & Progres Pengajuan | `pemohon` (pemilik) | *Timeline* resi + sisa SLA, blok revisi parsial (dokumen `approved` terkunci, `rejected` buka form unggah ulang), tombol unduh PDF (mulai `dest_registration`), panel VA Single-Billing & unggah bukti bayar, tiket jadwal ambil + syarat serah fisik lama. |
 | 8 | `GET /petugas/dashboard` | Dashboard Antrean Petugas | `petugas_samsat` | 3 tab dinamis (*Mutasi Keluar*, *Cek Fisik Bantuan*, *Mutasi Masuk*) + *badge* jumlah aktif, pencarian/filter kode/nopol/nama, penanda merah `SLA Overdue`. |
 | 9 | `GET /petugas/pengajuan/{code}` | Workspace Eksekusi Petugas | `petugas_samsat` (kantor tahap aktif) | Panel aksi kontekstual sesuai tahap: review per dokumen, input nomor rangka/mesin + foto gesek, sahkan e-Fiskal, terbitkan VA Single-Billing, finalisasi pelat baru + jadwal ambil, atau tolak permanen. |
-| 10 | `GET /petugas/sla-log` | Log Transparansi & Kinerja SLA | `petugas_samsat` | Metrik kepatuhan *On-Time* vs *Overdue* kantor petugas terkait + riwayat log audit transisi. |
+| 10 | `GET /petugas/sla-log` (+ `GET /petugas/sla-log/export`) | Log Transparansi & Kinerja SLA | `petugas_samsat` | Metrik kepatuhan *On-Time* vs *Overdue* kantor petugas terkait, riwayat log audit transisi, serta tombol **Ekspor CSV**. |
 
 ## 2. Rute Dokumen Privat & Generator PDF On-The-Fly
 

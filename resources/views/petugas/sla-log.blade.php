@@ -12,7 +12,7 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
             <div class="bg-white border border-slate-200 rounded-xl p-4">
-                <p class="text-xs font-medium text-slate-500 uppercase">Total Log</p>
+                <p class="text-xs font-medium text-slate-600 uppercase">Total Log</p>
                 <p class="text-2xl font-bold text-slate-900 mt-1">{{ $total }}</p>
             </div>
             <div class="bg-white border border-slate-200 rounded-xl p-4">
@@ -33,11 +33,11 @@
             <table class="min-w-full divide-y divide-slate-200 text-sm">
                 <thead class="bg-slate-50 text-left text-xs font-semibold uppercase text-slate-600">
                     <tr>
-                        <th class="px-4 py-3">Kode Tracking</th>
-                        <th class="px-4 py-3">Aktivitas</th>
-                        <th class="px-4 py-3">Aktor</th>
-                        <th class="px-4 py-3">Waktu</th>
-                        <th class="px-4 py-3">SLA</th>
+                        <th scope="col" class="px-4 py-3">Kode Tracking</th>
+                        <th scope="col" class="px-4 py-3">Aktivitas</th>
+                        <th scope="col" class="px-4 py-3">Aktor</th>
+                        <th scope="col" class="px-4 py-3">Waktu</th>
+                        <th scope="col" class="px-4 py-3">SLA</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-200">
@@ -46,7 +46,7 @@
                             <td class="px-4 py-3 font-mono font-medium text-slate-900">{{ $log->mutationRequest?->tracking_code ?? '-' }}</td>
                             <td class="px-4 py-3 text-slate-700">{{ $log->title }}</td>
                             <td class="px-4 py-3 text-slate-600">{{ $log->actor?->name ?? 'Sistem' }}</td>
-                            <td class="px-4 py-3 text-slate-500">{{ $log->created_at?->format('d M Y H:i') }}</td>
+                            <td class="px-4 py-3 text-slate-600">{{ $log->created_at?->format('d M Y H:i') }}</td>
                             <td class="px-4 py-3">
                                 @if ($log->is_sla_overdue)
                                     <span class="inline-flex px-2 py-0.5 text-xs font-semibold rounded-full bg-red-50 text-red-700 border border-red-200">Overdue</span>
@@ -57,7 +57,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="px-4 py-8 text-center text-slate-500">Belum ada log aktivitas SLA untuk kantor ini.</td>
+                            <td colspan="5" class="px-4 py-8 text-center text-slate-600">Belum ada log aktivitas SLA untuk kantor ini.</td>
                         </tr>
                     @endforelse
                 </tbody>
