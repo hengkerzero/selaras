@@ -58,10 +58,10 @@
                             >
                                 Dashboard
                             </a>
-                            @if (\Illuminate\Support\Facades\Route::has('pemohon.pengajuan.create'))
+                            @if (\Illuminate\Support\Facades\Route::has('pemohon.mutations.create'))
                                 <a
-                                    href="{{ route('pemohon.pengajuan.create') }}"
-                                    class="rounded-md px-3 py-2 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-white {{ request()->routeIs('pemohon.pengajuan.create') ? 'bg-selaras-navy-light text-white' : 'text-slate-200 hover:bg-selaras-navy-light/70 hover:text-white' }}"
+                                    href="{{ route('pemohon.mutations.create') }}"
+                                    class="rounded-md px-3 py-2 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-white {{ request()->routeIs('pemohon.mutations.create') ? 'bg-selaras-navy-light text-white' : 'text-slate-200 hover:bg-selaras-navy-light/70 hover:text-white' }}"
                                 >
                                     Ajukan Mutasi
                                 </a>
@@ -181,9 +181,9 @@
                     >
                         Log SLA
                     </a>
-                @elseif (! $isPetugas && \Illuminate\Support\Facades\Route::has('pemohon.pengajuan.create'))
+                @elseif (! $isPetugas && \Illuminate\Support\Facades\Route::has('pemohon.mutations.create'))
                     <a
-                        href="{{ route('pemohon.pengajuan.create') }}"
+                        href="{{ route('pemohon.mutations.create') }}"
                         class="block rounded-md px-3 py-2 text-base font-medium text-slate-200 hover:bg-selaras-navy-light hover:text-white focus:outline-none focus:ring-2 focus:ring-white"
                     >
                         Ajukan Mutasi

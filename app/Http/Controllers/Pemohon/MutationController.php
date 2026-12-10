@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Pemohon\StoreMutationRequest;
 use App\Models\MutationDocument;
 use App\Models\MutationRequest;
+use App\Models\SamsatOffice;
 use App\Models\Vehicle;
 use App\Services\MutationWorkflowService;
 use Illuminate\Http\RedirectResponse;
@@ -16,6 +17,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\View\View;
 use Throwable;
 
 class MutationController extends Controller
@@ -24,6 +26,42 @@ class MutationController extends Controller
         private readonly MutationWorkflowService $workflowService,
         private readonly PaymentGatewayInterface $paymentGateway,
     ) {}
+
+    public function index(Request $request): View
+    {
+        $mutations = MutationRequest::query()
+            ->with(['vehicle', 'originOffice', 'helperOffice', 'destOffice'])
+            ->where('user_id', $request->user()->id)
+            ->latest()
+            ->get();
+
+        $stats = [
+            'total' => $mutations->count(),
+            'active' => $mutations->filter(fn (MutationRequest $item): bool => MutationStatus::from($item->status)->isActive())->count(),
+            'urgent' => $mutations->whereIn('status', [
+                MutationStatus::REVISION_NEEDED->value,
+                MutationStatus::AWAITING_PAYMENT->value,
+            ])->count(),
+            'completed' => $mutations->where('status', MutationStatus::COMPLETED->value)->count(),
+        ];
+
+        return view('pemohon.dashboard', compact('mutations', 'stats'));
+    }
+
+    public function create(): View
+    {
+        $offices = SamsatOffice::query()
+            ->orderBy('province')
+            ->orderBy('name')
+            ->get(['id', 'office_code', 'name', 'province', 'city']);
+
+        $tariffs = [
+            'roda_2_3' => $this->paymentGateway->calculatePnbp('roda_2_3'),
+            'roda_4_plus' => $this->paymentGateway->calculatePnbp('roda_4_plus'),
+        ];
+
+        return view('pemohon.create', compact('offices', 'tariffs'));
+    }
 
     public function store(StoreMutationRequest $request): RedirectResponse
     {
