@@ -12,6 +12,7 @@ use App\Models\MutationRequest;
 use App\Models\SamsatOffice;
 use App\Models\Vehicle;
 use App\Services\MutationWorkflowService;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -22,6 +23,8 @@ use Throwable;
 
 class MutationController extends Controller
 {
+    use AuthorizesRequests;
+
     public function __construct(
         private readonly MutationWorkflowService $workflowService,
         private readonly PaymentGatewayInterface $paymentGateway,
@@ -61,6 +64,20 @@ class MutationController extends Controller
         ];
 
         return view('pemohon.create', compact('offices', 'tariffs'));
+    }
+
+    public function show(string $code): View
+    {
+        $mutationRequest = MutationRequest::query()
+            ->with(['vehicle', 'originOffice', 'helperOffice', 'destOffice', 'documents.verifier', 'logs.actor'])
+            ->where('tracking_code', $code)
+            ->firstOrFail();
+
+        $this->authorize('view', $mutationRequest);
+
+        $pnbpBreakdown = $this->paymentGateway->calculatePnbp($mutationRequest->vehicle->vehicle_category);
+
+        return view('pemohon.show', compact('mutationRequest', 'pnbpBreakdown'));
     }
 
     public function store(StoreMutationRequest $request): RedirectResponse

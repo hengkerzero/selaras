@@ -11,6 +11,8 @@ Route::middleware(['auth', 'role:pemohon'])
             ->name('dashboard');
         Route::get('/pengajuan/baru', [PemohonMutationController::class, 'create'])
             ->name('mutations.create');
+        Route::get('/pengajuan/{code}', [PemohonMutationController::class, 'show'])
+            ->name('mutations.show');
 
         Route::post('/pengajuan', [PemohonMutationController::class, 'store'])
             ->name('mutations.store');
