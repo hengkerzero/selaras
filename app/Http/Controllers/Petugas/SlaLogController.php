@@ -11,14 +11,22 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class SlaLogController extends Controller
 {
+    private const AUDITED_STAGES = [
+        'pending_doc_check',
+        'origin_clearance',
+        'dest_registration',
+        'payment_verification',
+    ];
+
     public function index(Request $request): View
     {
         $officeId = (int) $request->user()->samsat_office_id;
 
         $baseQuery = $this->officeLogsQuery($officeId);
+        $auditedQuery = (clone $baseQuery)->whereIn('status_from', self::AUDITED_STAGES);
 
-        $total = (clone $baseQuery)->count();
-        $overdue = (clone $baseQuery)->where('is_sla_overdue', true)->count();
+        $total = (clone $auditedQuery)->count();
+        $overdue = (clone $auditedQuery)->where('is_sla_overdue', true)->count();
         $onTime = $total - $overdue;
         $complianceRate = $total > 0 ? (int) round(($onTime / $total) * 100) : 100;
 
@@ -27,7 +35,9 @@ class SlaLogController extends Controller
             ->latest('created_at')
             ->paginate(15);
 
-        return view('petugas.sla-log', compact('total', 'onTime', 'overdue', 'complianceRate', 'logs'));
+        $auditedStages = self::AUDITED_STAGES;
+
+        return view('petugas.sla-log', compact('total', 'onTime', 'overdue', 'complianceRate', 'logs', 'auditedStages'));
     }
 
     public function exportCsv(Request $request): StreamedResponse
@@ -50,6 +60,9 @@ class SlaLogController extends Controller
             fputcsv($handle, ['Kode Tracking', 'Nopol', 'Status Dari', 'Status Ke', 'Petugas', 'Waktu', 'Status SLA']);
 
             foreach ($logs as $log) {
+                $isAudited = in_array($log->status_from, self::AUDITED_STAGES, true);
+                $slaStatus = $isAudited ? ($log->is_sla_overdue ? 'Overdue' : 'On-Time') : 'Non-SLA';
+
                 fputcsv($handle, [
                     $log->mutationRequest?->tracking_code ?? '-',
                     $log->mutationRequest?->vehicle?->plate_number ?? '-',
@@ -57,7 +70,7 @@ class SlaLogController extends Controller
                     $log->status_to,
                     $log->actor?->name ?? 'Sistem',
                     $log->created_at?->format('Y-m-d H:i:s') ?? '-',
-                    $log->is_sla_overdue ? 'Overdue' : 'On-Time',
+                    $slaStatus,
                 ]);
             }
 

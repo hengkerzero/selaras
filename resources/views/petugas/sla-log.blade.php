@@ -27,7 +27,7 @@
     <div class="mx-auto max-w-6xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
         <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
             <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-                <p class="text-xs font-bold uppercase tracking-wider text-slate-600">Total Log</p>
+                <p class="text-xs font-bold uppercase tracking-wider text-slate-600">Tahap Diaudit SLA</p>
                 <p class="mt-1.5 font-mono text-3xl font-extrabold text-[#142B4F]">{{ $total }}</p>
             </div>
             <div class="rounded-xl border border-[#B8DDD0] bg-white p-5 shadow-xs">
@@ -64,7 +64,9 @@
                                 <td class="px-5 py-4 text-slate-600">{{ $log->actor?->name ?? 'Sistem' }}</td>
                                 <td class="px-5 py-4 text-slate-600">{{ $log->created_at?->format('d M Y H:i') }}</td>
                                 <td class="px-5 py-4">
-                                    @if ($log->is_sla_overdue)
+                                    @if (! in_array($log->status_from, $auditedStages, true))
+                                        <span class="inline-flex rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-700">Non-SLA</span>
+                                    @elseif ($log->is_sla_overdue)
                                         <span class="inline-flex rounded-full border border-[#F3C6C6] bg-[#FDF2F2] px-2.5 py-0.5 text-xs font-bold text-[#991B1B]">Overdue</span>
                                     @else
                                         <span class="inline-flex rounded-full border border-[#B8DDD0] bg-[#ECF6F2] px-2.5 py-0.5 text-xs font-bold text-[#0F5132]">On-Time</span>

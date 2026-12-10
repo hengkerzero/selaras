@@ -52,7 +52,23 @@ class MutationController extends Controller
 
         $decisions = (array) $request->input('decisions', []);
         $notes = (array) $request->input('notes', []);
-        $hasRejected = in_array('rejected', $decisions, true);
+        $reviewableDocs = $mutationRequest->documents->filter(
+            fn (MutationDocument $doc): bool => $doc->status !== 'approved'
+        );
+
+        $missingIds = $reviewableDocs
+            ->filter(fn (MutationDocument $doc): bool => ! array_key_exists($doc->id, $decisions))
+            ->pluck('id');
+
+        if ($missingIds->isNotEmpty()) {
+            return back()
+                ->withInput()
+                ->withErrors(['decisions' => 'Semua berkas yang menunggu verifikasi wajib diberi keputusan.']);
+        }
+
+        $hasRejected = $reviewableDocs->contains(
+            fn (MutationDocument $doc): bool => ($decisions[$doc->id] ?? null) === 'rejected'
+        );
         $targetStatus = $hasRejected ? MutationStatus::REVISION_NEEDED : MutationStatus::AWAITING_HELPER_CHECK;
 
         try {
@@ -68,7 +84,7 @@ class MutationController extends Controller
                 [],
                 function (MutationRequest $locked) use ($decisions, $notes, $request): void {
                     foreach ($locked->documents as $doc) {
-                        if (! array_key_exists($doc->id, $decisions)) {
+                        if ($doc->status === 'approved' || ! array_key_exists($doc->id, $decisions)) {
                             continue;
                         }
                         $decision = $decisions[$doc->id];
@@ -224,7 +240,7 @@ class MutationController extends Controller
         return back()->with('success', "Cabut berkas disahkan. e-Fiskal {$fiscalNumber} telah diterbitkan.");
     }
 
-    public function issueVa(string $code): RedirectResponse
+    public function issueVa(string $code, PaymentGatewayInterface $paymentGateway): RedirectResponse
     {
         $mutationRequest = MutationRequest::query()
             ->where('tracking_code', $code)
@@ -232,11 +248,7 @@ class MutationController extends Controller
 
         $this->authorize('issueVa', $mutationRequest);
 
-        $vaNumber = sprintf(
-            '8810 %s %s',
-            now()->format('Y'),
-            str_pad((string) $mutationRequest->id, 5, '0', STR_PAD_LEFT)
-        );
+        $vaNumber = $paymentGateway->createVirtualAccount($mutationRequest);
 
         try {
             $this->workflowService->transition(

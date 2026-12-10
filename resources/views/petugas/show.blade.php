@@ -117,19 +117,22 @@
                             @foreach ($mutationRequest->documents as $doc)
                                 @php
                                     $docTitle = $docLabels[$doc->doc_type] ?? strtoupper($doc->doc_type);
+                                    $isApprovedLocked = $doc->status === 'approved';
                                     $initialDecision = old("decisions.{$doc->id}", $doc->status === 'rejected' ? 'rejected' : 'approved');
                                 @endphp
                                 <div
-                                    x-data="{ decision: @js($initialDecision) }"
-                                    class="rounded-xl border border-slate-200 bg-[#F7F9FB] p-4"
+                                    @if (! $isApprovedLocked)
+                                        x-data="{ decision: @js($initialDecision) }"
+                                    @endif
+                                    class="rounded-xl border p-4 {{ $isApprovedLocked ? 'border-[#B8DDD0] bg-[#ECF6F2]/40' : 'border-slate-200 bg-[#F7F9FB]' }}"
                                 >
                                     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                         <div>
                                             <h3 class="text-sm font-bold text-[#142B4F]">{{ $docTitle }}</h3>
                                             <div class="mt-1 flex flex-wrap items-center gap-2">
-                                                @if ($doc->status === 'approved')
-                                                    <span class="inline-flex rounded-full border border-[#B8DDD0] bg-[#ECF6F2] px-2.5 py-0.5 text-[11px] font-bold text-[#0F5132]">
-                                                        Sebelumnya Disetujui
+                                                @if ($isApprovedLocked)
+                                                    <span class="inline-flex items-center gap-1 rounded-full border border-[#B8DDD0] bg-[#ECF6F2] px-2.5 py-0.5 text-[11px] font-bold text-[#0F5132]">
+                                                        Disetujui &amp; Terkunci
                                                     </span>
                                                 @elseif ($doc->status === 'rejected')
                                                     <span class="inline-flex rounded-full border border-[#F3C6C6] bg-[#FDF2F2] px-2.5 py-0.5 text-[11px] font-bold text-[#991B1B]">
@@ -153,44 +156,51 @@
                                         </a>
                                     </div>
 
-                                    <div class="mt-4 flex flex-wrap gap-4">
-                                        <label class="inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-[#0F5132]">
-                                            <input
-                                                type="radio"
-                                                name="decisions[{{ $doc->id }}]"
-                                                value="approved"
-                                                x-model="decision"
-                                                class="h-4 w-4 border-slate-300 text-[#0F766E] focus:ring-2 focus:ring-[#0F766E]"
-                                            />
-                                            <span>Setujui</span>
-                                        </label>
+                                    @if ($isApprovedLocked)
+                                        <input type="hidden" name="decisions[{{ $doc->id }}]" value="approved" />
+                                        <p class="mt-3 text-xs text-slate-600">
+                                            Dokumen ini sudah disetujui pada review sebelumnya dan terkunci.
+                                        </p>
+                                    @else
+                                        <div class="mt-4 flex flex-wrap gap-4">
+                                            <label class="inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-[#0F5132]">
+                                                <input
+                                                    type="radio"
+                                                    name="decisions[{{ $doc->id }}]"
+                                                    value="approved"
+                                                    x-model="decision"
+                                                    class="h-4 w-4 border-slate-300 text-[#0F766E] focus:ring-2 focus:ring-[#0F766E]"
+                                                />
+                                                <span>Setujui</span>
+                                            </label>
 
-                                        <label class="inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-[#991B1B]">
-                                            <input
-                                                type="radio"
-                                                name="decisions[{{ $doc->id }}]"
-                                                value="rejected"
-                                                x-model="decision"
-                                                class="h-4 w-4 border-slate-300 text-[#991B1B] focus:ring-2 focus:ring-[#991B1B]"
-                                            />
-                                            <span>Tolak / Minta Revisi</span>
-                                        </label>
-                                    </div>
+                                            <label class="inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-[#991B1B]">
+                                                <input
+                                                    type="radio"
+                                                    name="decisions[{{ $doc->id }}]"
+                                                    value="rejected"
+                                                    x-model="decision"
+                                                    class="h-4 w-4 border-slate-300 text-[#991B1B] focus:ring-2 focus:ring-[#991B1B]"
+                                                />
+                                                <span>Tolak / Minta Revisi</span>
+                                            </label>
+                                        </div>
 
-                                    <div x-show="decision === 'rejected'" x-cloak class="mt-3">
-                                        <label for="note_{{ $doc->id }}" class="block text-xs font-bold text-[#142B4F]">
-                                            Catatan Penolakan (Wajib)
-                                        </label>
-                                        <textarea
-                                            id="note_{{ $doc->id }}"
-                                            name="notes[{{ $doc->id }}]"
-                                            rows="2"
-                                            :required="decision === 'rejected'"
-                                            placeholder="Contoh: Foto BPKB buram, silakan unggah ulang lebih jelas."
-                                            class="mt-1.5 block w-full rounded-lg border-slate-200 bg-white text-sm text-[#142B4F] shadow-xs focus:border-[#991B1B] focus:ring-2 focus:ring-[#991B1B]"
-                                        >{{ old("notes.{$doc->id}", $doc->review_notes) }}</textarea>
-                                        <x-input-error :messages="$errors->get('notes.' . $doc->id)" class="mt-1" />
-                                    </div>
+                                        <div x-show="decision === 'rejected'" x-cloak class="mt-3">
+                                            <label for="note_{{ $doc->id }}" class="block text-xs font-bold text-[#142B4F]">
+                                                Catatan Penolakan (Wajib)
+                                            </label>
+                                            <textarea
+                                                id="note_{{ $doc->id }}"
+                                                name="notes[{{ $doc->id }}]"
+                                                rows="2"
+                                                :required="decision === 'rejected'"
+                                                placeholder="Contoh: Foto BPKB buram, silakan unggah ulang lebih jelas."
+                                                class="mt-1.5 block w-full rounded-lg border-slate-200 bg-white text-sm text-[#142B4F] shadow-xs focus:border-[#991B1B] focus:ring-2 focus:ring-[#991B1B]"
+                                            >{{ old("notes.{$doc->id}", $doc->review_notes) }}</textarea>
+                                            <x-input-error :messages="$errors->get('notes.' . $doc->id)" class="mt-1" />
+                                        </div>
+                                    @endif
                                 </div>
                             @endforeach
 

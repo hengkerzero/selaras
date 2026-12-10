@@ -32,7 +32,8 @@ class DemoLoginController extends Controller
 
         Auth::login($user);
         $request->session()->regenerate();
+        $request->session()->forget('url.intended');
 
-        return redirect()->intended(route('welcome', absolute: false));
+        return redirect()->to(route('welcome', absolute: false));
     }
 }

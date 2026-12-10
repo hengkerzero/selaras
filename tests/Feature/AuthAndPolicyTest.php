@@ -149,4 +149,44 @@ class AuthAndPolicyTest extends TestCase
         $this->assertFalse($helperOfficer->can('reviewDocuments', $mutation));
         $this->assertFalse($owner->can('downloadPdf', $mutation));
     }
+
+    public function test_demo_login_and_standard_login_clear_stale_cross_role_intended_url(): void
+    {
+        $sleman = SamsatOffice::create([
+            'office_code' => 'SLM-01',
+            'name' => 'Samsat Sleman',
+            'province' => 'DI Yogyakarta',
+            'city' => 'Sleman',
+            'address' => 'Jl. Magelang KM 10',
+        ]);
+
+        $officer = User::factory()->create([
+            'email' => 'petugas.sleman@demo.id',
+            'role' => 'petugas_samsat',
+            'samsat_office_id' => $sleman->id,
+        ]);
+
+        config(['app.demo_mode' => true]);
+
+        // Guest visits /pemohon/dashboard -> sets url.intended to /pemohon/dashboard
+        $this->get('/pemohon/dashboard')->assertRedirect('/login');
+
+        // Quick login as petugas must redirect to /welcome (not stale cross-role /pemohon/dashboard)
+        $demoResponse = $this->post('/demo-login/sleman');
+        $demoResponse->assertRedirect(route('welcome', absolute: false));
+        $this->get('/welcome')->assertOk();
+        $this->get('/petugas/dashboard')->assertOk();
+
+        $this->post('/logout');
+
+        // Guest visits /pemohon/dashboard again, then logs in via standard /login as petugas
+        $this->get('/pemohon/dashboard')->assertRedirect('/login');
+        $standardResponse = $this->post('/login', [
+            'email' => 'petugas.sleman@demo.id',
+            'password' => 'password',
+        ]);
+        $standardResponse->assertRedirect(route('welcome', absolute: false));
+        $this->get('/welcome')->assertOk();
+        $this->get('/petugas/dashboard')->assertOk();
+    }
 }

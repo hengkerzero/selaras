@@ -28,6 +28,16 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
+        $user = $request->user();
+        $intended = (string) $request->session()->get('url.intended', '');
+
+        if (
+            ($user?->role === 'petugas_samsat' && str_contains($intended, '/pemohon'))
+            || ($user?->role !== 'petugas_samsat' && str_contains($intended, '/petugas'))
+        ) {
+            $request->session()->forget('url.intended');
+        }
+
         return redirect()->intended(route('welcome', absolute: false));
     }
 

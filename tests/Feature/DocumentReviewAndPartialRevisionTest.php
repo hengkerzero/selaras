@@ -97,4 +97,60 @@ class DocumentReviewAndPartialRevisionTest extends TestCase
         $this->assertSame(MutationStatus::PENDING_DOC_CHECK->value, $mutation->status);
         $this->assertNotNull($mutation->sla_deadline);
     }
+
+    public function test_review_documents_requires_all_pending_decisions_and_keeps_approved_docs_locked(): void
+    {
+        Storage::fake('local');
+        [$mutation, $pemohon, $originOfficer, $ktp, $bpkb] = $this->seedPendingCase();
+
+        // Partial submission omitting pending $bpkb must fail validation
+        $this->actingAs($originOfficer)->post("/petugas/pengajuan/{$mutation->tracking_code}/review-berkas", [
+            'decisions' => [
+                $ktp->id => 'approved',
+            ],
+        ])->assertSessionHasErrors('decisions');
+
+        $mutation->refresh();
+        $this->assertSame(MutationStatus::PENDING_DOC_CHECK->value, $mutation->status);
+
+        // Approve KTP, reject BPKB
+        $this->actingAs($originOfficer)->post("/petugas/pengajuan/{$mutation->tracking_code}/review-berkas", [
+            'decisions' => [
+                $ktp->id => 'approved',
+                $bpkb->id => 'rejected',
+            ],
+            'notes' => [
+                $bpkb->id => 'Foto BPKB buram',
+            ],
+        ])->assertSessionHas('success');
+
+        // Pemohon revises BPKB -> returns to pending_doc_check
+        $this->actingAs($pemohon)->post("/pemohon/pengajuan/{$mutation->tracking_code}/revisi/{$bpkb->id}", [
+            'file' => UploadedFile::fake()->create('bpkb-jelas.pdf', 100, 'application/pdf'),
+        ])->assertSessionHas('success');
+
+        // Officer page hides reject radio for locked KTP and still submits approved hidden decision
+        $workspace = $this->actingAs($originOfficer)->get("/petugas/pengajuan/{$mutation->tracking_code}");
+        $workspace->assertOk();
+        $workspace->assertSee('Disetujui &amp; Terkunci', false);
+
+        // Tampered request attempting to downgrade locked KTP to rejected must keep KTP approved
+        $this->actingAs($originOfficer)->post("/petugas/pengajuan/{$mutation->tracking_code}/review-berkas", [
+            'decisions' => [
+                $ktp->id => 'rejected',
+                $bpkb->id => 'approved',
+            ],
+            'notes' => [
+                $ktp->id => 'Coba tolak ulang',
+            ],
+        ])->assertSessionHas('success');
+
+        $ktp->refresh();
+        $bpkb->refresh();
+        $mutation->refresh();
+
+        $this->assertSame('approved', $ktp->status);
+        $this->assertSame('approved', $bpkb->status);
+        $this->assertSame(MutationStatus::AWAITING_HELPER_CHECK->value, $mutation->status);
+    }
 }
