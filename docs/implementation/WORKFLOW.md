@@ -25,8 +25,8 @@
   - *Assignee* pada *GitHub Issue* menjadi satu-satunya sumber kebenaran kepemilikan tugas.
 
 ## 3. Definition of Done (Checklist Siap Demo)
-- [ ] Seluruh 5 kasus *seeder* (`MUT-2026-00142`, `MUT-2026-00138`, `MUT-2026-00119`, `MUT-2026-00145`, `MUT-2026-00130`) berjalan lancar dari awal hingga akhir tanpa galat `500`.
-- [ ] Tidak ada URL berkas privat yang bocor pada respons HTML `/verifikasi/{tracking_code}` dan NIK tampil tersamar (`3578********0002`).
-- [ ] Uji akses ilegal lintas pemohon maupun lintas `samsat_office_id` mengembalikan HTTP `403`.
-- [ ] Kedua PDF (`surat_jalan` dan `efiskal`) terunduh rapi dengan QR SVG aktif mengarah ke `/verifikasi/{tracking_code}`.
-- [ ] `git diff --check` dan `php artisan test` lulus tanpa kegagalan, serta dokumen yang terdampak sudah disinkronkan sesuai matriks di `README.md`.
+- [x] Seluruh 5 kasus *seeder* (`MUT-2026-00142`, `MUT-2026-00138`, `MUT-2026-00119`, `MUT-2026-00145`, `MUT-2026-00130`) berjalan lancar dari awal hingga akhir tanpa galat `500`.
+- [x] Tidak ada URL berkas privat yang bocor pada respons HTML `/verifikasi/{tracking_code}` dan NIK tampil tersamar (`3578********0002`).
+- [x] Uji akses ilegal lintas pemohon maupun lintas `samsat_office_id` mengembalikan HTTP `403`.
+- [x] Kedua PDF (`surat_jalan` dan `efiskal`) terunduh rapi dengan QR SVG aktif mengarah ke `/verifikasi/{tracking_code}`.
+- [x] `git diff --check` dan `php artisan test` lulus tanpa kegagalan, serta dokumen yang terdampak sudah disinkronkan sesuai matriks di `README.md`.
