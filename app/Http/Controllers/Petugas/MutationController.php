@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Petugas;
 
+use App\Contracts\PaymentGatewayInterface;
 use App\Enums\MutationStatus;
 use App\Exceptions\WorkflowConflictException;
 use App\Http\Controllers\Controller;
@@ -15,6 +16,7 @@ use App\Services\MutationWorkflowService;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\View\View;
 use Throwable;
 
 class MutationController extends Controller
@@ -24,6 +26,20 @@ class MutationController extends Controller
     public function __construct(
         private readonly MutationWorkflowService $workflowService,
     ) {}
+
+    public function show(string $code, PaymentGatewayInterface $paymentGateway): View
+    {
+        $mutationRequest = MutationRequest::query()
+            ->with(['user', 'vehicle', 'originOffice', 'helperOffice', 'destOffice', 'documents.verifier', 'logs.actor'])
+            ->where('tracking_code', $code)
+            ->firstOrFail();
+
+        $this->authorize('view', $mutationRequest);
+
+        $pnbpBreakdown = $paymentGateway->calculatePnbp($mutationRequest->vehicle->vehicle_category);
+
+        return view('petugas.show', compact('mutationRequest', 'pnbpBreakdown'));
+    }
 
     public function reviewDocuments(ReviewDocumentsRequest $request, string $code): RedirectResponse
     {
