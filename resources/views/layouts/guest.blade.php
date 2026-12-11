@@ -28,11 +28,11 @@
             Lewati ke konten utama
         </a>
 
-        <header class="sticky top-0 z-30 border-b border-slate-200 bg-white">
+        <header class="sticky top-0 z-30 border-b border-white/15 bg-[#142B4F]">
             <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
                 <a
                     href="{{ url('/') }}"
-                    class="flex items-center gap-2.5 rounded-lg p-1 focus:outline-none focus:ring-2 focus:ring-[#0F766E] focus:ring-offset-2"
+                    class="flex items-center gap-2.5 rounded-lg p-1 focus:outline-none focus:ring-2 focus:ring-[#5EEAD4] focus:ring-offset-2 focus:ring-offset-[#142B4F]"
                 >
                     <picture class="shrink-0">
                         <source srcset="{{ asset('images/logo-selaras.webp') }}" type="image/webp">
@@ -43,33 +43,35 @@
                         >
                     </picture>
                     <div class="leading-none">
-                        <span class="text-lg font-extrabold tracking-wide text-[#142B4F]">SELARAS</span>
-                        <span class="mt-0.5 block text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-600">Sentral Layanan Mutasi</span>
+                        <span class="text-lg font-extrabold tracking-wide text-white">SELARAS</span>
+                        <span class="mt-0.5 block text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-200">Sentral Layanan Mutasi</span>
                     </div>
                 </a>
 
                 <a
                     href="{{ url('/') }}"
-                    class="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#142B4F] transition hover:bg-[#F7F9FB] focus:outline-none focus:ring-2 focus:ring-[#0F766E] focus:ring-offset-2 sm:text-sm"
+                    class="rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold text-white transition hover:border-[#0F766E] hover:bg-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#5EEAD4] focus:ring-offset-2 focus:ring-offset-[#142B4F] sm:text-sm"
                 >
                     &larr; Kembali ke Beranda
                 </a>
             </div>
         </header>
 
-        <main id="main-content" class="flex flex-1 flex-col items-center justify-center px-4 py-10 sm:px-6 lg:px-8">
+        <main id="main-content" class="relative flex flex-1 flex-col items-center justify-center overflow-x-clip bg-[#F7F9FB] px-4 pt-10 pb-16 sm:px-6 lg:px-8">
+            <x-selaras-page-backdrop top-height="h-[320px] sm:h-[360px]" :show-mid-curve="false" />
+
             @if ($split)
-                <div class="w-full max-w-[920px] overflow-hidden rounded-2xl border border-slate-200 border-t-4 border-t-[#142B4F] bg-white shadow-sm">
+                <div class="relative z-10 w-full max-w-[920px] overflow-hidden rounded-2xl border border-slate-200 border-t-4 border-t-[#0F766E] bg-white shadow-sm">
                     {{ $slot }}
                 </div>
             @else
-                <div class="w-full max-w-lg rounded-xl border border-slate-200 border-t-4 border-t-[#142B4F] bg-white px-7 py-8 shadow-sm sm:px-9">
+                <div class="relative z-10 w-full max-w-lg rounded-xl border border-slate-200 border-t-4 border-t-[#0F766E] bg-white px-7 py-8 shadow-sm sm:px-9">
                     {{ $slot }}
                 </div>
             @endif
         </main>
 
-        <footer class="border-t border-slate-200 bg-white px-4 py-3 text-center text-[11px] text-slate-600">
+        <footer class="border-t-2 border-[#0F766E] bg-[#09162B] px-4 py-3 text-center text-[11px] text-slate-200">
             &copy; 2026 SELARAS — Sentral Layanan Registrasi &amp; Mutasi Antar Samsat • Transparansi PNBP PP No. 76/2020 &amp; UU HKPD
         </footer>
 

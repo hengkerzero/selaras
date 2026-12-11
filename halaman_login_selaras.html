@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Masuk — SELARAS (Sentral Layanan Registrasi & Mutasi Antar Samsat)</title>
+
+    <!-- Google Fonts: Inter (Standar Tipografi SELARAS) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        /* Palet Terbatas Anti-Slop SELARAS (60-30-10) */
+                        selaras: {
+                            paper: '#F7F9FB',      /* Background Utama 60% */
+                            surface: '#FFFFFF',    /* Surface/Card 30% */
+                            border: '#E2E8F0',     /* Garis pemisah halus 1px */
+                            navy: '#142B4F',       /* Teks & struktur utama */
+                            navyHover: '#0F223F',
+                            slate: '#334155',      /* Teks isi utama */
+                            muted: '#475569',      /* Teks sekunder (>= 4.5:1 AA) */
+                            teal: '#0F766E',       /* Aksen Primer 10% */
+                            tealHover: '#115E59',  /* Hover aksen */
+                            tealSoft: '#ECF6F2',   /* Latar aksen teredam */
+                            tealBorder: '#B8DDD0',
+                        }
+                    },
+                    boxShadow: {
+                        'login-card': '0 22px 50px -16px rgba(20, 43, 79, 0.12), 0 4px 14px -4px rgba(20, 43, 79, 0.05)',
+                        'cta-teal': '0 10px 22px -8px rgba(15, 118, 110, 0.42)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Alpine.js CDN (Interaktivitas Client-Side sesuai Stack PRD.md) -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body
+    x-data="selarasLoginApp()"
+    @keydown.escape.window="closeModals()"
+    class="font-sans bg-selaras-paper text-selaras-slate antialiased min-h-screen relative overflow-x-hidden flex flex-col justify-between selection:bg-selaras-teal selection:text-white"
+>
+    <!-- ===================================================================== -->
+    <!-- DEKORASI LATAR ABSTRAK LEMBUT (Mengadaptasi Geometri Lingkaran Foto)  -->
+    <!-- ===================================================================== -->
+    <div class="pointer-events-none fixed inset-0 overflow-hidden -z-10" aria-hidden="true">
+        <!-- Lingkaran besar kanan atas -->
+        <div class="absolute -top-28 -right-24 w-96 h-96 rounded-full bg-[#EDF2F7]/80"></div>
+        <!-- Lingkaran sedang kiri tengah -->
+        <div class="absolute top-1/4 -left-24 w-80 h-80 rounded-full bg-[#EEF3F8]/90"></div>
+        <!-- Bentuk gelombang lembut kanan bawah -->
+        <div class="absolute -bottom-32 right-8 w-[28rem] h-[28rem] rounded-full bg-[#EDF2F7]/85"></div>
+        <!-- Aksen titik kecil halus (tanpa neon) -->
+        <div class="absolute bottom-14 left-1/2 w-3.5 h-3.5 rounded-full bg-white shadow-sm"></div>
+        <div class="absolute top-20 left-1/3 w-2.5 h-2.5 rounded-full bg-white shadow-sm"></div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TOAST NOTIFICATION (Pengganti alert() sesuai AGENTS.md)               -->
+    <!-- ===================================================================== -->
+    <div
+        x-show="toast.show"
+        x-transition:enter="transition ease-out duration-200"
+        x-transition:enter-start="opacity-0 translate-y-2"
+        x-transition:enter-end="opacity-100 translate-y-0"
+        x-transition:leave="transition ease-in duration-150"
+        x-transition:leave-start="opacity-100 translate-y-0"
+        x-transition:leave-end="opacity-0 translate-y-2"
+        style="display: none;"
+        class="fixed bottom-5 right-5 z-50 max-w-md w-[calc(100%-2.5rem)] sm:w-auto"
+        role="status"
+        aria-live="polite"
+    >
+        <div
+            class="flex items-start gap-3 px-4 py-3.5 rounded-2xl shadow-login-card border"
+            :class="{
+                'bg-[#ECF6F2] text-[#0F5132] border-[#B8DDD0]': toast.type === 'success',
+                'bg-[#EEF3F8] text-[#142B4F] border-[#CBD5E1]': toast.type === 'info',
+                'bg-[#FDF2F2] text-[#991B1B] border-[#F3C6C6]': toast.type === 'error'
+            }"
+        >
+            <div class="mt-0.5 shrink-0">
+                <template x-if="toast.type === 'success'">
+                    <svg class="w-5 h-5 text-selaras-teal" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </template>
+                <template x-if="toast.type === 'info'">
+                    <svg class="w-5 h-5 text-selaras-navy" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </template>
+                <template x-if="toast.type === 'error'">
+                    <svg class="w-5 h-5 text-[#991B1B]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </template>
+            </div>
+            <div class="text-sm leading-snug pr-2">
+                <p class="font-bold" x-text="toast.title"></p>
+                <p class="text-xs mt-0.5 opacity-95" x-text="toast.message"></p>
+            </div>
+            <button
+                type="button"
+                @click="toast.show = false"
+                class="ml-auto p-1 rounded-lg hover:bg-black/5 focus:outline-none focus:ring-2 focus:ring-selaras-teal"
+                aria-label="Tutup notifikasi"
+            >
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TOP BAR MINIMALIS (Navigasi Balik ke Beranda & Verifikasi Publik)     -->
+    <!-- ===================================================================== -->
+    <header class="w-full max-w-5xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7 flex items-center justify-between gap-4">
+        <a
+            href="index.html"
+            class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-selaras-muted hover:text-selaras-navy transition-colors rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-selaras-teal"
+        >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+            </svg>
+            <span>Kembali ke Beranda</span>
+        </a>
+
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-selaras-border text-xs font-semibold text-selaras-navy shadow-xs">
+            <span class="w-2 h-2 rounded-full bg-selaras-teal"></span>
+            <span>Portal Autentikasi SELARAS</span>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- MAIN CARD: SPLIT LAYOUT DENGAN MASKOT MENONJOL KELUAR KARTU           -->
+    <!-- ===================================================================== -->
+    <main class="flex-1 flex items-center justify-center px-4 sm:px-6 py-10 sm:py-16">
+        <div class="w-full max-w-[900px] relative">
+            <!-- Kartu Putih Melayang (Surface 30% + Border 1px #E2E8F0) -->
+            <section
+                aria-labelledby="login-heading"
+                class="bg-selaras-surface rounded-3xl border border-selaras-border shadow-login-card grid grid-cols-1 md:grid-cols-12 items-center relative"
+            >
+                <!-- ========================================================= -->
+                <!-- KOLOM KIRI: MASKOT SELARAS OVERFLOWING CARD EDGE          -->
+                <!-- ========================================================= -->
+                <div class="md:col-span-5 relative flex flex-col items-center justify-center px-6 pt-8 pb-2 md:py-0 md:px-4">
+                    <!--
+                        CATATAN INTEGRASI LARAVEL BLADE:
+                        Jika ingin menggunakan gambar PNG maskot 3D hasil render:
+                        <img
+                            src="{{ asset('images/maskot-selaras.png') }}"
+                            alt="Maskot Folder Resmi SELARAS"
+                            class="w-56 sm:w-64 md:w-[320px] max-w-none md:-my-14 drop-shadow-xl select-none"
+                        >
+                    -->
+                    <div class="relative w-52 sm:w-60 md:w-[310px] md:-my-12 lg:-ml-4 transition-transform duration-300">
+                        <!-- Ilustrasi Vektor 3D-Style Maskot Folder SELARAS + Mini Badge Mutasi -->
+                        <svg
+                            viewBox="0 0 360 440"
+                            class="w-full h-auto drop-shadow-[0_22px_22px_rgba(20,43,79,0.16)]"
+                            fill="none"
+                            xmlns="http://www.w3.org/2000/svg"
+                            role="img"
+                            aria-label="Maskot Folder Resmi SELARAS menyapa pemohon dan petugas Samsat"
+                        >
+                            <defs>
+                                <linearGradient id="slrNavyBody" x1="88" y1="68" x2="275" y2="336" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#1E3A63"/>
+                                    <stop offset="55%" stop-color="#142B4F"/>
+                                    <stop offset="100%" stop-color="#0E1F3A"/>
+                                </linearGradient>
+                                <linearGradient id="slrSpine" x1="82" y1="78" x2="112" y2="330" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#284B7E"/>
+                                    <stop offset="100%" stop-color="#142B4F"/>
+                                </linearGradient>
+                                <linearGradient id="slrTealSeal" x1="150" y1="220" x2="224" y2="296" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#148F85"/>
+                                    <stop offset="100%" stop-color="#0F766E"/>
+                                </linearGradient>
+                                <linearGradient id="slrTealAccent" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0%" stop-color="#0F766E"/>
+                                    <stop offset="100%" stop-color="#1E3A5F"/>
+                                </linearGradient>
+                                <linearGradient id="slrPaper" x1="120" y1="45" x2="290" y2="310" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#FFFFFF"/>
+                                    <stop offset="100%" stop-color="#EDF2F7"/>
+                                </linearGradient>
+                            </defs>
+
+                            <!-- Bayangan Kontak di Bawah Sepatu (Menempel Halus ke Dasar Kartu) -->
+                            <ellipse cx="184" cy="412" rx="88" ry="15" fill="#142B4F" fill-opacity="0.14"/>
+
+                            <!-- Kaki & Sepatu Rapi Institusi -->
+                            <path d="M150 330V378" stroke="#142B4F" stroke-width="18" stroke-linecap="round"/>
+                            <path d="M222 330V378" stroke="#142B4F" stroke-width="18" stroke-linecap="round"/>
+                            <!-- Sepatu Kiri -->
+                            <rect x="116" y="374" width="54" height="26" rx="13" fill="#1E3A5F"/>
+                            <path d="M122 396H164" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/>
+                            <path d="M132 379H150" stroke="#0F766E" stroke-width="3.5" stroke-linecap="round"/>
+                            <!-- Sepatu Kanan -->
+                            <rect x="200" y="374" width="54" height="26" rx="13" fill="#1E3A5F"/>
+                            <path d="M206 396H248" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/>
+                            <path d="M216 379H234" stroke="#0F766E" stroke-width="3.5" stroke-linecap="round"/>
+
+                            <!-- Lengan Kiri Melambai Ramah -->
+                            <path d="M92 212 C 50 202, 42 168, 44 142" stroke="#142B4F" stroke-width="19" stroke-linecap="round"/>
+                            <circle cx="44" cy="134" r="15" fill="#1B355C"/>
+                            <path d="M34 123L29 110M43 119L43 105M52 122L57 110M29 134L19 130" stroke="#1B355C" stroke-width="6" stroke-linecap="round"/>
+
+                            <!-- Lengan Kanan Memegang Mini Pelat TNKB / Kartu Akses -->
+                            <path d="M276 226 C 308 242, 316 270, 306 294" stroke="#142B4F" stroke-width="18" stroke-linecap="round"/>
+                            <circle cx="304" cy="298" r="13" fill="#1B355C"/>
+
+                            <!-- Sampul Belakang Folder + Tab Atas -->
+                            <path d="M108 58C108 46 118 36 130 36H196C205 36 212 41 217 49L226 62H284C296 62 306 72 306 84V318C306 330 296 340 284 340H130C118 340 108 330 108 318V58Z" fill="#0D1E38"/>
+
+                            <!-- Lembaran Kertas Dokumen Putih Bersih di Dalam Folder -->
+                            <rect x="122" y="54" width="166" height="262" rx="12" fill="#E2E8F0" transform="rotate(3.5 205 185)"/>
+                            <rect x="116" y="62" width="166" height="256" rx="12" fill="url(#slrPaper)" transform="rotate(1.5 199 190)"/>
+
+                            <!-- Garis Halus Teks di Kertas Terlihat -->
+                            <rect x="256" y="88" width="12" height="4" rx="2" fill="#CBD5E1" transform="rotate(1.5 256 88)"/>
+                            <rect x="256" y="102" width="14" height="4" rx="2" fill="#CBD5E1" transform="rotate(1.5 256 102)"/>
+
+                            <!-- Sampul Depan Folder Navy Membulat -->
+                            <rect x="86" y="82" width="194" height="254" rx="28" fill="url(#slrNavyBody)"/>
+                            <!-- Highlight Tulang Kiri Folder -->
+                            <path d="M86 110C86 94.5 98.5 82 114 82H122V336H114C98.5 336 86 323.5 86 308V110Z" fill="url(#slrSpine)" fill-opacity="0.55"/>
+
+                            <!-- Aksen Pita Lengkung Deep Teal (Teredam, Elegan, Anti-Slop) -->
+                            <path d="M86 126C114 98 148 87 186 82H114C98.5 82 86 94.5 86 110V126Z" fill="#0F766E"/>
+                            <path d="M188 336C228 326 258 300 280 264V308C280 323.5 267.5 336 252 336H188Z" fill="url(#slrTealAccent)"/>
+
+                            <!-- Alis & Mata Ekspresif Ramah -->
+                            <path d="M134 140C142 133 156 133 163 139" stroke="#091529" stroke-width="4.5" stroke-linecap="round"/>
+                            <path d="M207 139C214 133 228 133 236 140" stroke="#091529" stroke-width="4.5" stroke-linecap="round"/>
+
+                            <!-- Mata Kiri -->
+                            <circle cx="148" cy="166" r="18" fill="#FFFFFF"/>
+                            <circle cx="151" cy="166" r="10.5" fill="#142B4F"/>
+                            <circle cx="155" cy="161" r="3.8" fill="#FFFFFF"/>
+                            <circle cx="146" cy="171" r="1.8" fill="#FFFFFF" fill-opacity="0.7"/>
+
+                            <!-- Mata Kanan -->
+                            <circle cx="222" cy="166" r="18" fill="#FFFFFF"/>
+                            <circle cx="219" cy="166" r="10.5" fill="#142B4F"/>
+                            <circle cx="223" cy="161" r="3.8" fill="#FFFFFF"/>
+                            <circle cx="214" cy="171" r="1.8" fill="#FFFFFF" fill-opacity="0.7"/>
+
+                            <!-- Senyum Ramah & Pipi Halus -->
+                            <ellipse cx="126" cy="188" rx="9" ry="5" fill="#64748B" fill-opacity="0.28"/>
+                            <ellipse cx="244" cy="188" rx="9" ry="5" fill="#64748B" fill-opacity="0.28"/>
+                            <path d="M162 194C174 209 196 209 208 194" stroke="#091529" stroke-width="4.5" stroke-linecap="round"/>
+
+                            <!-- Segel Verifikasi Centang Deep Teal di Dada -->
+                            <circle cx="185" cy="260" r="32" fill="#0B534D"/>
+                            <circle cx="185" cy="257" r="29" fill="url(#slrTealSeal)" stroke="#B8DDD0" stroke-width="3.5"/>
+                            <path d="M172 257.5L181.5 267L199 248.5" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+                            <!-- Mini Kartu TNKB Mutasi Melayang Rapi di Kanan Bawah -->
+                            <g transform="translate(226, 294) rotate(-5)">
+                                <rect x="0" y="0" width="94" height="44" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+                                <rect x="8" y="8" width="12" height="28" rx="4" fill="#0F766E"/>
+                                <path d="M11 22L13.5 24.5L17.5 20" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                <text x="27" y="21" fill="#142B4F" font-family="Inter, monospace" font-size="10.5" font-weight="800">AB 1945 XY</text>
+                                <text x="27" y="33" fill="#475569" font-family="Inter, sans-serif" font-size="7.5" font-weight="700">e-FISKAL SAH</text>
+                            </g>
+                        </svg>
+                    </div>
+
+                    <!-- Keterangan Kecil di Bawah Maskot (Hanya Mobile) -->
+                    <p class="md:hidden text-xs font-medium text-selaras-muted text-center mt-1 mb-2">
+                        Sentral Layanan Registrasi &amp; Mutasi Antar Samsat
+                    </p>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- KOLOM KANAN: FORM LOGIN + QUICK LOGIN DEMO (4 AKUN)       -->
+                <!-- ========================================================= -->
+                <div class="md:col-span-7 px-6 sm:px-10 md:pl-6 md:pr-12 py-8 sm:py-11">
+                    <!-- Header Dua Baris Persis Struktur Referensi ("Welcome to / SELARAS") -->
+                    <div class="mb-7">
+                        <p class="text-sm sm:text-base font-semibold text-selaras-teal tracking-tight">
+                            Selamat datang di
+                        </p>
+                        <h1 id="login-heading" class="text-3xl sm:text-4xl font-black text-selaras-navy tracking-tight leading-tight mt-0.5">
+                            SEL<span class="text-selaras-teal">A</span>RAS
+                        </h1>
+                        <p class="text-xs sm:text-sm text-selaras-muted mt-1.5">
+                            Masuk sebagai Pemohon atau Petugas Samsat untuk mengelola mutasi kendaraan lintas provinsi.
+                        </p>
+                    </div>
+
+                    <!-- Banner Error Validasi Login -->
+                    <div
+                        x-show="loginError"
+                        x-transition
+                        style="display: none;"
+                        class="mb-4 px-3.5 py-2.5 rounded-xl bg-[#FDF2F2] border border-[#F3C6C6] border-l-4 border-l-[#991B1B] text-xs font-medium text-[#991B1B]"
+                        role="alert"
+                    >
+                        <span x-text="loginError"></span>
+                    </div>
+
+                    <!-- Form Login Utama (Input Bertumpuk Rapi Seperti Gambar Referensi) -->
+                    <form @submit.prevent="submitLogin()" novalidate class="space-y-5">
+                        <!-- Stacked Input Box (Shared Outer Border + Internal Divider) -->
+                        <div class="rounded-xl border border-selaras-border bg-white overflow-hidden focus-within:border-selaras-teal focus-within:ring-2 focus-within:ring-selaras-teal/20 transition-all">
+                            <!-- Field Email -->
+                            <div class="relative border-b border-selaras-border">
+                                <label for="login-email" class="sr-only">Alamat Email</label>
+                                <input
+                                    id="login-email"
+                                    name="email"
+                                    type="email"
+                                    autocomplete="email"
+                                    required
+                                    x-model.trim="form.email"
+                                    @input="loginError = ''"
+                                    placeholder="Masukkan Alamat Email (cth: pemohon@demo.id)"
+                                    class="w-full px-4 py-3.5 text-sm text-selaras-navy placeholder:text-selaras-muted/80 bg-transparent focus:outline-none"
+                                >
+                            </div>
+
+                            <!-- Field Password + Toggle Visibilitas -->
+                            <div class="relative flex items-center">
+                                <label for="login-password" class="sr-only">Kata Sandi</label>
+                                <input
+                                    id="login-password"
+                                    name="password"
+                                    :type="showPassword ? 'text' : 'password'"
+                                    autocomplete="current-password"
+                                    required
+                                    x-model="form.password"
+                                    @input="loginError = ''"
+                                    placeholder="Masukkan Kata Sandi"
+                                    class="w-full pl-4 pr-12 py-3.5 text-sm text-selaras-navy placeholder:text-selaras-muted/80 bg-transparent focus:outline-none"
+                                >
+                                <button
+                                    type="button"
+                                    @click="showPassword = !showPassword"
+                                    class="absolute right-2.5 p-2 rounded-lg text-selaras-muted hover:text-selaras-navy hover:bg-selaras-paper transition-colors focus:outline-none focus:ring-2 focus:ring-selaras-teal"
+                                    :aria-label="showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'"
+                                >
+                                    <!-- Icon Mata Terbuka -->
+                                    <svg x-show="!showPassword" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                    </svg>
+                                    <!-- Icon Mata Tertutup -->
+                                    <svg x-show="showPassword" style="display: none;" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Baris Aksi: Tombol MASUK (Kiri) + Lupa Kata Sandi (Kanan) — Identik Referensi -->
+                        <div class="flex flex-wrap items-center justify-between gap-4">
+                            <button
+                                type="submit"
+                                :disabled="isSubmitting"
+                                class="px-7 py-3 rounded-xl bg-selaras-teal hover:bg-selaras-tealHover disabled:opacity-60 text-white text-xs sm:text-sm font-bold tracking-wider uppercase shadow-cta-teal transition-all duration-200 hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-selaras-teal focus:ring-offset-2 inline-flex items-center gap-2"
+                            >
+                                <svg x-show="isSubmitting" style="display: none;" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                                </svg>
+                                <span x-text="isSubmitting ? 'MEMPROSES...' : 'MASUK'"></span>
+                            </button>
+
+                            <div class="flex items-center gap-4">
+                                <label class="inline-flex items-center gap-2 text-xs text-selaras-muted cursor-pointer select-none">
+                                    <input
+                                        type="checkbox"
+                                        x-model="form.remember"
+                                        class="w-4 h-4 rounded border-selaras-border text-selaras-teal focus:ring-selaras-teal"
+                                    >
+                                    <span>Ingat saya</span>
+                                </label>
+
+                                <button
+                                    type="button"
+                                    @click="forgotModalOpen = true"
+                                    class="text-xs sm:text-sm font-medium text-selaras-muted hover:text-selaras-navy hover:underline focus:outline-none focus:ring-2 focus:ring-selaras-teal rounded px-1 py-0.5"
+                                >
+                                    Lupa kata sandi?
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <!-- Divider Horizontal Persis Referensi ("or Log In with") -> Quick Login Demo 1-Klik (FR-01.5) -->
+                    <div class="relative my-6">
+                        <div class="absolute inset-0 flex items-center" aria-hidden="true">
+                            <div class="w-full border-t border-selaras-border"></div>
+                        </div>
+                        <div class="relative flex justify-center">
+                            <span class="bg-selaras-surface px-3 text-xs font-medium text-selaras-muted">
+                                atau Masuk Cepat (Demo Juri 1-Klik)
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Grid 2x2 Tombol Quick Login Demo Berbingkai Halus (Adaptasi 2 Tombol OAuth Referensi) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <template x-for="acc in demoAccounts" :key="acc.key">
+                            <button
+                                type="button"
+                                @click="quickLogin(acc)"
+                                class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-white border border-selaras-border hover:border-selaras-teal hover:bg-selaras-tealSoft/50 transition-all text-left group focus:outline-none focus:ring-2 focus:ring-selaras-teal"
+                            >
+                                <!-- Ikon Ringkas Peran -->
+                                <span
+                                    class="w-8 h-8 shrink-0 rounded-lg flex items-center justify-center text-[11px] font-extrabold border transition-colors"
+                                    :class="acc.key === 'pemohon'
+                                        ? 'bg-selaras-tealSoft text-selaras-teal border-selaras-tealBorder'
+                                        : 'bg-[#EEF3F8] text-selaras-navy border-[#CBD5E1]'"
+                                    x-text="acc.shortCode"
+                                ></span>
+
+                                <span class="min-w-0 flex-1">
+                                    <span class="block text-xs font-bold text-selaras-navy truncate group-hover:text-selaras-teal transition-colors" x-text="acc.label"></span>
+                                    <span class="block text-[11px] text-selaras-muted truncate" x-text="acc.sublabel"></span>
+                                </span>
+                            </button>
+                        </template>
+                    </div>
+
+                    <!-- Tautan Bawah Registrasi (Mengadaptasi "Create my ONN Bikes account!") -->
+                    <div class="mt-6 pt-4 border-t border-selaras-border/70 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+                        <button
+                            type="button"
+                            @click="registerModalOpen = true"
+                            class="font-semibold text-selaras-muted hover:text-selaras-teal transition-colors focus:outline-none focus:ring-2 focus:ring-selaras-teal rounded py-1"
+                        >
+                            Belum punya akun? <span class="text-selaras-navy underline decoration-selaras-teal/60 underline-offset-4">Daftar akun Pemohon SELARAS</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- FOOTER RINGKAS KEPATUHAN KEAMANAN                                     -->
+    <!-- ===================================================================== -->
+    <footer class="w-full max-w-5xl mx-auto px-4 sm:px-6 pb-6 text-center text-xs text-selaras-muted">
+        <p>
+            &copy; 2026 <strong>SELARAS</strong> — Sentral Layanan Registrasi &amp; Mutasi Antar Samsat.
+            Dilindungi proteksi CSRF, enkripsi sandi, &amp; pembatasan laju akses (<code class="font-mono text-selaras-navy">throttle:30,1</code>).
+        </p>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: REGISTRASI PEMOHON (FR-01.1 — NIK 16 Digit & Validasi)       -->
+    <!-- ===================================================================== -->
+    <div
+        x-show="registerModalOpen"
+        x-transition:enter="transition ease-out duration-200"
+        x-transition:enter-start="opacity-0"
+        x-transition:enter-end="opacity-100"
+        x-transition:leave="transition ease-in duration-150"
+        x-transition:leave-start="opacity-100"
+        x-transition:leave-end="opacity-0"
+        style="display: none;"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-selaras-navy/50 backdrop-blur-[2px]"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="register-modal-title"
+        @click.self="registerModalOpen = false"
+    >
+        <div class="bg-white rounded-3xl border border-selaras-border shadow-login-card max-w-md w-full overflow-hidden">
+            <div class="px-6 py-4 border-b border-selaras-border flex items-center justify-between bg-selaras-paper">
+                <div>
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-selaras-teal">Registrasi Khusus Pemohon</p>
+                    <h2 id="register-modal-title" class="text-lg font-extrabold text-selaras-navy">Buat Akun SELARAS</h2>
+                </div>
+                <button
+                    type="button"
+                    @click="registerModalOpen = false"
+                    class="p-2 rounded-xl text-selaras-muted hover:text-selaras-navy hover:bg-white focus:outline-none focus:ring-2 focus:ring-selaras-teal"
+                    aria-label="Tutup modal pendaftaran"
+                >
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <form @submit.prevent="submitRegister()" novalidate class="p-6 space-y-3.5">
+                <div
+                    x-show="registerError"
+                    style="display: none;"
+                    class="px-3.5 py-2.5 rounded-xl bg-[#FDF2F2] border border-[#F3C6C6] text-xs font-medium text-[#991B1B]"
+                    role="alert"
+                    x-text="registerError"
+                ></div>
+
+                <div>
+                    <label for="reg-name" class="block text-xs font-bold text-selaras-navy mb-1">Nama Lengkap (Sesuai KTP)</label>
+                    <input id="reg-name" type="text" required x-model.trim="regForm.name" placeholder="Contoh: Dimas Pratama" class="w-full px-3.5 py-2.5 rounded-xl border border-selaras-border text-sm text-selaras-navy focus:outline-none focus:border-selaras-teal focus:ring-2 focus:ring-selaras-teal/20">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="reg-nik" class="block text-xs font-bold text-selaras-navy mb-1">NIK (16 Digit)</label>
+                        <input id="reg-nik" type="text" inputmode="numeric" maxlength="16" required x-model.trim="regForm.nik" placeholder="3578xxxxxxxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl border border-selaras-border font-mono text-sm text-selaras-navy focus:outline-none focus:border-selaras-teal focus:ring-2 focus:ring-selaras-teal/20">
+                    </div>
+                    <div>
+                        <label for="reg-phone" class="block text-xs font-bold text-selaras-navy mb-1">No. HP Aktif</label>
+                        <input id="reg-phone" type="tel" required x-model.trim="regForm.phone" placeholder="0812xxxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl border border-selaras-border text-sm text-selaras-navy focus:outline-none focus:border-selaras-teal focus:ring-2 focus:ring-selaras-teal/20">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="reg-email" class="block text-xs font-bold text-selaras-navy mb-1">Alamat Email</label>
+                    <input id="reg-email" type="email" required x-model.trim="regForm.email" placeholder="nama@email.com" class="w-full px-3.5 py-2.5 rounded-xl border border-selaras-border text-sm text-selaras-navy focus:outline-none focus:border-selaras-teal focus:ring-2 focus:ring-selaras-teal/20">
+                </div>
+
+                <div>
+                    <label for="reg-password" class="block text-xs font-bold text-selaras-navy mb-1">Kata Sandi (Minimal 8 Karakter)</label>
+                    <input id="reg-password" type="password" minlength="8" required x-model="regForm.password" placeholder="Minimal 8 karakter" class="w-full px-3.5 py-2.5 rounded-xl border border-selaras-border text-sm text-selaras-navy focus:outline-none focus:border-selaras-teal focus:ring-2 focus:ring-selaras-teal/20">
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-2.5">
+                    <button type="button" @click="registerModalOpen = false" class="px-4 py-2.5 rounded-xl border border-selaras-border text-xs font-bold text-selaras-muted hover:bg-selaras-paper focus:outline-none focus:ring-2 focus:ring-selaras-teal">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-selaras-teal hover:bg-selaras-tealHover text-white text-xs font-bold shadow-cta-teal focus:outline-none focus:ring-2 focus:ring-selaras-teal focus:ring-offset-2">
+                        Daftar Pemohon
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: LUPA KATA SANDI                                              -->
+    <!-- ===================================================================== -->
+    <div
+        x-show="forgotModalOpen"
+        x-transition:enter="transition ease-out duration-200"
+        x-transition:enter-start="opacity-0"
+        x-transition:enter-end="opacity-100"
+        x-transition:leave="transition ease-in duration-150"
+        x-transition:leave-start="opacity-100"
+        x-transition:leave-end="opacity-0"
+        style="display: none;"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-selaras-navy/50 backdrop-blur-[2px]"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="forgot-modal-title"
+        @click.self="forgotModalOpen = false"
+    >
+        <div class="bg-white rounded-3xl border border-selaras-border shadow-login-card max-w-md w-full overflow-hidden">
+            <div class="px-6 py-4 border-b border-selaras-border flex items-center justify-between bg-selaras-paper">
+                <h2 id="forgot-modal-title" class="text-base font-extrabold text-selaras-navy">Reset Kata Sandi</h2>
+                <button
+                    type="button"
+                    @click="forgotModalOpen = false"
+                    class="p-2 rounded-xl text-selaras-muted hover:text-selaras-navy hover:bg-white focus:outline-none focus:ring-2 focus:ring-selaras-teal"
+                    aria-label="Tutup modal reset sandi"
+                >
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <form @submit.prevent="submitForgotPassword()" class="p-6 space-y-4">
+                <p class="text-xs text-selaras-muted leading-relaxed">
+                    Masukkan email akun terdaftar Anda. Pada lingkungan MVP demo, Anda juga dapat langsung menggunakan panel <strong>Masuk Cepat (Demo Juri 1-Klik)</strong> di halaman login.
+                </p>
+                <div>
+                    <label for="forgot-email" class="block text-xs font-bold text-selaras-navy mb-1">Alamat Email Terdaftar</label>
+                    <input id="forgot-email" type="email" required x-model.trim="forgotEmail" placeholder="pemohon@demo.id" class="w-full px-3.5 py-2.5 rounded-xl border border-selaras-border text-sm text-selaras-navy focus:outline-none focus:border-selaras-teal focus:ring-2 focus:ring-selaras-teal/20">
+                </div>
+                <div class="flex items-center justify-end gap-2.5">
+                    <button type="button" @click="forgotModalOpen = false" class="px-4 py-2.5 rounded-xl border border-selaras-border text-xs font-bold text-selaras-muted hover:bg-selaras-paper">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-selaras-navy hover:bg-selaras-navyHover text-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-selaras-teal">
+                        Kirim Instruksi Reset
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- ALPINE.JS STATE & VALIDATION LOGIC (Sesuai PRD.md FR-01)              -->
+    <!-- ===================================================================== -->
+    <script>
+        function selarasLoginApp() {
+            return {
+                showPassword: false,
+                isSubmitting: false,
+                loginError: '',
+                registerModalOpen: false,
+                registerError: '',
+                forgotModalOpen: false,
+                forgotEmail: '',
+
+                form: {
+                    email: '',
+                    password: '',
+                    remember: false
+                },
+
+                regForm: {
+                    name: '',
+                    nik: '',
+                    phone: '',
+                    email: '',
+                    password: ''
+                },
+
+                toast: {
+                    show: false,
+                    type: 'info',
+                    title: '',
+                    message: '',
+                    timer: null
+                },
+
+                // 4 Akun Seeder Resmi (PRD.md FR-01.5 & Bagian 9)
+                demoAccounts: [
+                    {
+                        key: 'pemohon',
+                        shortCode: 'PMH',
+                        label: 'Pemohon Mutasi',
+                        sublabel: 'pemohon@demo.id',
+                        role: 'pemohon',
+                        redirectPath: '/pemohon/dashboard'
+                    },
+                    {
+                        key: 'surabaya',
+                        shortCode: 'SBY',
+                        label: 'Samsat Surabaya Sel.',
+                        sublabel: 'SBY-01 • Mutasi Keluar',
+                        email: 'petugas.surabaya@demo.id',
+                        role: 'petugas_samsat',
+                        redirectPath: '/petugas/dashboard'
+                    },
+                    {
+                        key: 'sleman',
+                        shortCode: 'SLM',
+                        label: 'Samsat Sleman',
+                        sublabel: 'SLM-01 • Cek Fisik',
+                        email: 'petugas.sleman@demo.id',
+                        role: 'petugas_samsat',
+                        redirectPath: '/petugas/dashboard'
+                    },
+                    {
+                        key: 'jogja',
+                        shortCode: 'YK',
+                        label: 'Samsat Kota Jogja',
+                        sublabel: 'YK-01 • Mutasi Masuk',
+                        email: 'petugas.jogja@demo.id',
+                        role: 'petugas_samsat',
+                        redirectPath: '/petugas/dashboard'
+                    }
+                ],
+
+                showToast(type, title, message) {
+                    this.toast.type = type;
+                    this.toast.title = title;
+                    this.toast.message = message;
+                    this.toast.show = true;
+
+                    if (this.toast.timer) clearTimeout(this.toast.timer);
+                    this.toast.timer = setTimeout(() => {
+                        this.toast.show = false;
+                    }, 4500);
+                },
+
+                submitLogin() {
+                    this.loginError = '';
+
+                    // Validasi dasar sisi klien sebelum dikirim ke Laravel Breeze POST /login
+                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                    if (!this.form.email || !emailRegex.test(this.form.email)) {
+                        this.loginError = 'Masukkan alamat email yang valid (contoh: pemohon@demo.id).';
+                        return;
+                    }
+                    if (!this.form.password || this.form.password.length < 8) {
+                        this.loginError = 'Kata sandi minimal 8 karakter.';
+                        return;
+                    }
+
+                    this.isSubmitting = true;
+                    setTimeout(() => {
+                        this.isSubmitting = false;
+                        const isOfficer = this.form.email.toLowerCase().includes('petugas');
+                        const target = isOfficer ? '/petugas/dashboard' : '/pemohon/dashboard';
+                        this.showToast(
+                            'success',
+                            'Autentikasi Berhasil',
+                            `Sesi aktif untuk ${this.form.email}. Mengarahkan ke ${target}.`
+                        );
+                    }, 450);
+                },
+
+                quickLogin(acc) {
+                    const emailDisplay = acc.email || acc.sublabel;
+                    this.form.email = emailDisplay;
+                    this.form.password = 'password123';
+                    this.loginError = '';
+
+                    this.showToast(
+                        'success',
+                        `Quick Login: ${acc.label}`,
+                        `POST /demo-login/${acc.key} berhasil. Mengarahkan ke ${acc.redirectPath}.`
+                    );
+                },
+
+                submitRegister() {
+                    this.registerError = '';
+
+                    if (!this.regForm.name) {
+                        this.registerError = 'Nama lengkap wajib diisi.';
+                        return;
+                    }
+                    if (!/^\d{16}$/.test(this.regForm.nik)) {
+                        this.registerError = 'NIK wajib terdiri dari tepat 16 digit angka.';
+                        return;
+                    }
+                    if (!this.regForm.phone || this.regForm.phone.length < 10) {
+                        this.registerError = 'Nomor HP aktif minimal 10 digit.';
+                        return;
+                    }
+                    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.regForm.email)) {
+                        this.registerError = 'Format alamat email tidak valid.';
+                        return;
+                    }
+                    if (!this.regForm.password || this.regForm.password.length < 8) {
+                        this.registerError = 'Kata sandi minimal 8 karakter.';
+                        return;
+                    }
+
+                    this.form.email = this.regForm.email;
+                    this.registerModalOpen = false;
+                    this.showToast(
+                        'success',
+                        'Akun Pemohon Terdaftar',
+                        `Selamat datang, ${this.regForm.name}. Akun pemohon siap masuk ke /pemohon/dashboard.`
+                    );
+                },
+
+                submitForgotPassword() {
+                    if (!this.forgotEmail) return;
+                    const email = this.forgotEmail;
+                    this.forgotEmail = '';
+                    this.forgotModalOpen = false;
+                    this.showToast(
+                        'info',
+                        'Permintaan Reset Dicatat',
+                        `Tautan pemulihan untuk ${email} diproses (simulasi lokal MVP).`
+                    );
+                },
+
+                closeModals() {
+                    this.registerModalOpen = false;
+                    this.forgotModalOpen = false;
+                }
+            };
+        }
+    </script>
+</body>
+</html>

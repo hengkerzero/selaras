@@ -1,0 +1,1655 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SELARAS — Sentral Layanan Registrasi & Mutasi Antar Samsat</title>
+
+    <!-- Google Fonts: Inter (Standar SELARAS) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        selaras: {
+                            navy: '#142B4F',
+                            royal: '#2563EB',
+                            royalDark: '#1D4ED8',
+                            tint: '#EFF6FF',
+                            tintSoft: '#F5F9FF',
+                            emerald: '#047857',
+                            turquoise: '#2DD4BF',
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 10px 30px -10px rgba(20, 43, 79, 0.09)',
+                        'card': '0 14px 36px -12px rgba(20, 43, 79, 0.12)',
+                        'card-active': '0 22px 46px -12px rgba(37, 99, 235, 0.20)',
+                        'btn': '0 10px 22px -6px rgba(37, 99, 235, 0.42)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Alpine.js CDN (Interaktivitas Real-Time sesuai Stack PRD.md) -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body
+    x-data="selarasMinimalLanding()"
+    @keydown.escape.window="closeAllModals()"
+    class="font-sans bg-white text-slate-700 antialiased overflow-x-hidden selection:bg-selaras-royal selection:text-white"
+>
+    <!-- ===================================================================== -->
+    <!-- TOAST NOTIFICATION (Pengganti alert() sesuai aturan AGENTS.md)        -->
+    <!-- ===================================================================== -->
+    <div
+        x-show="toast.show"
+        x-transition:enter="transition ease-out duration-300"
+        x-transition:enter-start="opacity-0 translate-y-3"
+        x-transition:enter-end="opacity-100 translate-y-0"
+        x-transition:leave="transition ease-in duration-200"
+        x-transition:leave-start="opacity-100 translate-y-0"
+        x-transition:leave-end="opacity-0 translate-y-3"
+        style="display: none;"
+        class="fixed bottom-5 right-5 z-50 max-w-md w-[calc(100%-2.5rem)] sm:w-auto"
+        role="status"
+        aria-live="polite"
+    >
+        <div
+            class="flex items-start gap-3 px-4 py-3.5 rounded-2xl shadow-card-active border backdrop-blur-md"
+            :class="{
+                'bg-emerald-950/95 text-white border-emerald-500/40': toast.type === 'success',
+                'bg-selaras-navy/95 text-white border-blue-400/40': toast.type === 'info',
+                'bg-rose-950/95 text-white border-rose-500/40': toast.type === 'error'
+            }"
+        >
+            <div class="mt-0.5 shrink-0">
+                <template x-if="toast.type === 'success'">
+                    <svg class="w-5 h-5 text-selaras-turquoise" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </template>
+                <template x-if="toast.type === 'info'">
+                    <svg class="w-5 h-5 text-sky-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </template>
+                <template x-if="toast.type === 'error'">
+                    <svg class="w-5 h-5 text-rose-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </template>
+            </div>
+            <div class="text-sm leading-snug pr-2">
+                <p class="font-semibold" x-text="toast.title"></p>
+                <p class="text-xs opacity-90 mt-0.5" x-text="toast.message"></p>
+            </div>
+            <button
+                type="button"
+                @click="toast.show = false"
+                class="ml-auto text-white/70 hover:text-white p-1 rounded-lg focus:outline-none focus:ring-2 focus:ring-white/60"
+                aria-label="Tutup notifikasi"
+            >
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- NAVBAR BERSIH & MINIMALIS (Mengikuti Struktur Referensi)              -->
+    <!-- ===================================================================== -->
+    <nav class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-100">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="h-18 sm:h-20 flex items-center justify-between gap-4 py-3">
+                <!-- Logo Brand SELARAS -->
+                <a href="#beranda" class="flex items-center gap-2.5 group focus:outline-none focus:ring-2 focus:ring-selaras-royal rounded-xl p-1">
+                    <!-- Mini Badge Maskot Folder SELARAS -->
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-selaras-navy to-selaras-royal flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+                            <path d="M4 6.5C4 5.4 4.9 4.5 6 4.5H10.2L12 6.5H18C19.1 6.5 20 7.4 20 8.5V17.5C20 18.6 19.1 19.5 18 19.5H6C4.9 19.5 4 18.6 4 17.5V6.5Z" fill="#FFFFFF" fill-opacity="0.18" stroke="#FFFFFF" stroke-width="1.8"/>
+                            <path d="M8.5 13.2L10.8 15.5L15.6 10.6" stroke="#2DD4BF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div class="leading-none">
+                        <span class="font-black italic tracking-wider text-xl text-selaras-navy">SEL<span class="text-selaras-emerald">A</span>RAS</span>
+                        <span class="block text-[9px] font-bold tracking-[0.14em] text-slate-400 uppercase mt-0.5">Antar Samsat</span>
+                    </div>
+                </a>
+
+                <!-- Menu Tengah Desktop -->
+                <div class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
+                    <a href="#beranda" class="text-selaras-royal font-semibold">Beranda</a>
+                    <a href="#layanan" class="hover:text-selaras-royal transition-colors">Layanan</a>
+                    <a href="#alur-mutasi" class="hover:text-selaras-royal transition-colors">Alur Mutasi</a>
+                    <a href="#transparansi-pnbp" class="hover:text-selaras-royal transition-colors">Kalkulator PNBP</a>
+                    <a href="#verifikasi-publik" class="hover:text-selaras-royal transition-colors">Verifikasi QR</a>
+                </div>
+
+                <!-- Tombol Aksi Kanan (Seperti "Sign Up" di Referensi) -->
+                <div class="flex items-center gap-2.5">
+                    <button
+                        type="button"
+                        @click="openDemoModal()"
+                        class="px-5 py-2.5 rounded-xl bg-selaras-royal hover:bg-selaras-royalDark text-white text-xs sm:text-sm font-bold shadow-btn transition-all duration-200 hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-selaras-royal focus:ring-offset-2"
+                    >
+                        Masuk / Demo
+                    </button>
+
+                    <!-- Mobile Menu Toggle -->
+                    <button
+                        type="button"
+                        @click="mobileMenuOpen = !mobileMenuOpen"
+                        class="md:hidden p-2.5 rounded-xl border border-slate-200 text-selaras-navy hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-selaras-royal"
+                        aria-label="Buka menu navigasi"
+                        :aria-expanded="mobileMenuOpen"
+                    >
+                        <svg x-show="!mobileMenuOpen" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                        <svg x-show="mobileMenuOpen" style="display: none;" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Nav Dropdown -->
+            <div x-show="mobileMenuOpen" x-transition style="display: none;" class="md:hidden pb-4 space-y-1.5 border-t border-slate-100 pt-3">
+                <a @click="mobileMenuOpen = false" href="#beranda" class="block px-3.5 py-2.5 rounded-xl bg-selaras-tint text-selaras-royal font-semibold text-sm">Beranda</a>
+                <a @click="mobileMenuOpen = false" href="#layanan" class="block px-3.5 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 text-sm">Layanan Unggulan</a>
+                <a @click="mobileMenuOpen = false" href="#alur-mutasi" class="block px-3.5 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 text-sm">Alur 4 Langkah</a>
+                <a @click="mobileMenuOpen = false" href="#transparansi-pnbp" class="block px-3.5 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 text-sm">Kalkulator PNBP &amp; SLA</a>
+                <a @click="mobileMenuOpen = false" href="#verifikasi-publik" class="block px-3.5 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 text-sm">Verifikasi Publik &amp; Sampel</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: HERO (Putih Bersih + Dekorasi Titik + Maskot SELARAS 3D)   -->
+    <!-- ===================================================================== -->
+    <header id="beranda" class="relative overflow-hidden bg-white pt-10 pb-16 sm:pt-14 sm:pb-20 lg:pt-16 lg:pb-24">
+        <!-- Aksen Gugus Titik Dekoratif Kiri Atas & Kanan Bawah (Ciri Khas Referensi) -->
+        <div class="pointer-events-none absolute top-6 left-4 sm:left-8 opacity-80" aria-hidden="true">
+            <span class="block w-2.5 h-2.5 rounded-full bg-selaras-royal/80"></span>
+            <span class="block w-1.5 h-1.5 rounded-full bg-selaras-turquoise mt-3 ml-5"></span>
+            <span class="block w-2 h-2 rounded-full bg-sky-300 mt-2 -ml-1"></span>
+            <span class="block w-1.5 h-1.5 rounded-full bg-selaras-royal/40 mt-4 ml-3"></span>
+        </div>
+        <div class="pointer-events-none absolute bottom-8 right-6 sm:right-12 opacity-80" aria-hidden="true">
+            <span class="block w-2 h-2 rounded-full bg-selaras-turquoise"></span>
+            <span class="block w-3 h-3 rounded-full bg-selaras-royal/70 mt-2.5 ml-4"></span>
+            <span class="block w-1.5 h-1.5 rounded-full bg-emerald-400 mt-2 -ml-2"></span>
+        </div>
+
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+                <!-- Kolom Kiri: Headline Bold + Aksen Warna + Deskripsi + CTA + Quick Track -->
+                <div class="lg:col-span-6 space-y-5">
+                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-selaras-tint border border-blue-100 text-selaras-royal text-xs font-bold">
+                        <span class="w-2 h-2 rounded-full bg-selaras-emerald animate-pulse"></span>
+                        <span>Sentral Layanan Registrasi &amp; Mutasi Antar Samsat</span>
+                    </div>
+
+                    <h1 class="text-3xl sm:text-4xl lg:text-[2.85rem] font-black text-selaras-navy leading-[1.14] tracking-tight">
+                        Mutasi kendaraan
+                        <span class="text-selaras-royal">lebih selaras</span>
+                        lintas provinsi
+                    </h1>
+
+                    <p class="text-sm sm:text-base text-slate-500 leading-relaxed max-w-lg">
+                        Urus mutasi pindah domisili maupun balik nama tanpa membawa kendaraan pulang ke provinsi asal. Didukung <strong>Cek Fisik Bantuan</strong>, <strong>Single-Billing PNBP</strong>, serta <strong>e-Fiskal &amp; Surat Jalan 30 Hari ber-QR Code</strong>.
+                    </p>
+
+                    <!-- Kolom Pencarian Cepat Kode Tracking (FR-02.1) terintegrasi ramping -->
+                    <form @submit.prevent="verifyTracking()" class="pt-1 max-w-md">
+                        <label for="hero-tracking" class="sr-only">Masukkan kode tracking untuk verifikasi publik</label>
+                        <div class="flex flex-col sm:flex-row gap-2 p-1.5 rounded-2xl bg-slate-50 border border-slate-200 focus-within:border-selaras-royal focus-within:bg-white focus-within:ring-2 focus-within:ring-selaras-royal/20 transition-all">
+                            <input
+                                id="hero-tracking"
+                                type="text"
+                                x-model.trim="trackingQuery"
+                                placeholder="Lacak / QR: MUT-2026-00119"
+                                class="flex-1 bg-transparent px-3 py-2 text-sm font-semibold text-selaras-navy placeholder:text-slate-400 focus:outline-none uppercase"
+                            >
+                            <button
+                                type="submit"
+                                class="px-5 py-2.5 rounded-xl bg-selaras-royal hover:bg-selaras-royalDark text-white text-xs sm:text-sm font-bold shadow-btn transition-all shrink-0 focus:outline-none focus:ring-2 focus:ring-selaras-royal"
+                            >
+                                Lacak Berkas
+                            </button>
+                        </div>
+                        <div class="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-400">
+                            <span>Uji cepat:</span>
+                            <template x-for="sample in ['MUT-2026-00119', 'MUT-2026-00142', 'MUT-2026-00138']" :key="sample">
+                                <button
+                                    type="button"
+                                    @click="trackingQuery = sample; verifyTracking()"
+                                    class="px-2 py-0.5 rounded-md bg-selaras-tint hover:bg-blue-100 text-selaras-royal font-semibold transition-colors"
+                                    x-text="sample"
+                                ></button>
+                            </template>
+                        </div>
+                    </form>
+
+                    <!-- Tombol CTA Utama + Explore More (Identik dengan "Get Started" & "Explore more" di Referensi) -->
+                    <div class="flex flex-wrap items-center gap-5 pt-2">
+                        <button
+                            type="button"
+                            @click="openDemoModal()"
+                            class="px-6 py-3 rounded-xl bg-selaras-navy hover:bg-slate-800 text-white text-sm font-bold shadow-soft transition-all hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-selaras-navy focus:ring-offset-2"
+                        >
+                            Mulai Pengajuan
+                        </button>
+
+                        <a
+                            href="#layanan"
+                            class="inline-flex items-center gap-2.5 text-sm font-semibold text-slate-600 hover:text-selaras-royal transition-colors group focus:outline-none focus:ring-2 focus:ring-selaras-royal rounded-xl p-1"
+                        >
+                            <span class="w-9 h-9 rounded-full bg-white shadow-soft border border-slate-100 flex items-center justify-center text-selaras-royal group-hover:translate-y-0.5 transition-transform">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                                </svg>
+                            </span>
+                            <span>Jelajahi layanan</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Kolom Kanan: Ilustrasi 3D-Style Bersih (Maskot Folder SELARAS + Kartu e-Fiskal QR) -->
+                <div class="lg:col-span-6 flex justify-center lg:justify-end">
+                    <div class="relative w-full max-w-lg">
+                        <!-- Soft Ambient Aura -->
+                        <div class="pointer-events-none absolute -inset-4 bg-gradient-to-tr from-blue-100/60 via-transparent to-teal-100/60 rounded-full blur-2xl" aria-hidden="true"></div>
+
+                        <svg viewBox="0 0 540 390" class="relative w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustrasi Maskot Folder SELARAS dan Layanan Mutasi Digital">
+                            <defs>
+                                <linearGradient id="folderBody" x1="120" y1="60" x2="290" y2="290" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#1E3F72"/>
+                                    <stop offset="100%" stop-color="#142B4F"/>
+                                </linearGradient>
+                                <linearGradient id="emeraldSeal" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0%" stop-color="#10B981"/>
+                                    <stop offset="100%" stop-color="#047857"/>
+                                </linearGradient>
+                                <linearGradient id="royalRibbon" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0%" stop-color="#2563EB"/>
+                                    <stop offset="100%" stop-color="#2DD4BF"/>
+                                </linearGradient>
+                                <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
+                                    <feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#142B4F" flood-opacity="0.14"/>
+                                </filter>
+                            </defs>
+
+                            <!-- Bayangan Lantai Lembut -->
+                            <ellipse cx="215" cy="346" rx="112" ry="18" fill="#DBEAFE" fill-opacity="0.85"/>
+                            <ellipse cx="410" cy="336" rx="72" ry="13" fill="#E2E8F0" fill-opacity="0.75"/>
+
+                            <!-- Gelembung Ikon Melayang Atas (Mirip Bohlam & Centang di Referensi) -->
+                            <g filter="url(#softShadow)">
+                                <circle cx="318" cy="70" r="24" fill="#FFFFFF"/>
+                                <circle cx="318" cy="70" r="16" fill="#EFF6FF"/>
+                                <path d="M312 70L316 74L325 65" stroke="#047857" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                            </g>
+
+                            <g filter="url(#softShadow)">
+                                <rect x="52" y="72" width="106" height="44" rx="14" fill="#FFFFFF"/>
+                                <circle cx="72" cy="94" r="10" fill="#ECFDF5"/>
+                                <path d="M68 94L71 97L76 91" stroke="#047857" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <text x="89" y="91" fill="#142B4F" font-family="Inter, sans-serif" font-size="9.5" font-weight="800">0 km Pulang</text>
+                                <text x="89" y="103" fill="#64748B" font-family="Inter, sans-serif" font-size="8" font-weight="600">Cek Fisik Lokal</text>
+                            </g>
+
+                            <!-- KARAKTER UTAMA: MASKOT FOLDER ADMINISTRASI SELARAS -->
+                            <g filter="url(#softShadow)">
+                                <!-- Tangan Kiri Melambai Ramah -->
+                                <path d="M138 195 C 102 188, 92 162, 90 142" stroke="#142B4F" stroke-width="15" stroke-linecap="round"/>
+                                <circle cx="88" cy="136" r="12" fill="#1E3F72"/>
+                                <path d="M80 128L76 118M86 125L86 114M93 127L97 118" stroke="#1E3F72" stroke-width="4.5" stroke-linecap="round"/>
+
+                                <!-- Tangan Kanan Menunjuk Kartu e-Fiskal -->
+                                <path d="M292 212 C 318 224, 326 248, 322 268" stroke="#142B4F" stroke-width="14" stroke-linecap="round"/>
+                                <circle cx="321" cy="272" r="10" fill="#1E3F72"/>
+
+                                <!-- Kaki & Sepatu Biru Royal-Turquoise -->
+                                <path d="M188 286V325" stroke="#142B4F" stroke-width="14" stroke-linecap="round"/>
+                                <path d="M242 286V325" stroke="#142B4F" stroke-width="14" stroke-linecap="round"/>
+                                <rect x="166" y="320" width="38" height="19" rx="9.5" fill="#2563EB"/>
+                                <path d="M172 336H198" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+                                <rect x="228" y="320" width="38" height="19" rx="9.5" fill="#2563EB"/>
+                                <path d="M234 336H260" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+                                <path d="M178 323H192M240 323H254" stroke="#2DD4BF" stroke-width="2.5" stroke-linecap="round"/>
+
+                                <!-- Lapisan Belakang Folder + Tab -->
+                                <path d="M150 96C150 86 158 78 168 78H220C227 78 232 82 236 88L244 98H288C298 98 306 106 306 116V278C306 288 298 296 288 296H168C158 296 150 288 150 278V96Z" fill="#0F223F"/>
+
+                                <!-- Lembaran Kertas Dokumen Putih Bersih di Dalam Folder -->
+                                <rect x="162" y="96" width="132" height="186" rx="10" fill="#F8FAFC" transform="rotate(2.5 228 189)"/>
+                                <rect x="158" y="102" width="130" height="182" rx="10" fill="#FFFFFF" transform="rotate(1 223 193)"/>
+
+                                <!-- Sampul Depan Folder Navy Membulat -->
+                                <rect x="136" y="114" width="154" height="180" rx="22" fill="url(#folderBody)"/>
+
+                                <!-- Aksen Garis Lengkung Royal Blue & Turquoise Khas SELARAS -->
+                                <path d="M136 146C158 126 184 118 214 114H158C146 114 136 124 136 136V146Z" fill="url(#royalRibbon)"/>
+                                <path d="M214 294C244 286 270 266 290 238V272C290 284 280 294 268 294H214Z" fill="url(#royalRibbon)" fill-opacity="0.9"/>
+
+                                <!-- Wajah Ramah & Profesional -->
+                                <path d="M174 156C180 151 190 151 195 155" stroke="#0B1930" stroke-width="3.5" stroke-linecap="round"/>
+                                <path d="M231 155C236 151 246 151 252 156" stroke="#0B1930" stroke-width="3.5" stroke-linecap="round"/>
+                                <circle cx="185" cy="176" r="14" fill="#FFFFFF"/>
+                                <circle cx="187" cy="176" r="8.5" fill="#142B4F"/>
+                                <circle cx="190" cy="172" r="3" fill="#FFFFFF"/>
+                                <circle cx="241" cy="176" r="14" fill="#FFFFFF"/>
+                                <circle cx="239" cy="176" r="8.5" fill="#142B4F"/>
+                                <circle cx="242" cy="172" r="3" fill="#FFFFFF"/>
+                                <!-- Pipi Halus & Senyum -->
+                                <ellipse cx="168" cy="193" rx="7" ry="4" fill="#60A5FA" fill-opacity="0.3"/>
+                                <ellipse cx="258" cy="193" rx="7" ry="4" fill="#60A5FA" fill-opacity="0.3"/>
+                                <path d="M196 198C205 210 221 210 230 198" stroke="#0B1930" stroke-width="3.8" stroke-linecap="round"/>
+
+                                <!-- Emblem Segel Centang Emerald di Dada -->
+                                <circle cx="213" cy="247" r="24" fill="url(#emeraldSeal)" stroke="#2DD4BF" stroke-width="3"/>
+                                <path d="M203 247.5L210 254.5L224 240.5" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </g>
+
+                            <!-- KARTU DIGITAL PENDAMPING: e-FISKAL & QR CODE POLANTAS -->
+                            <g filter="url(#softShadow)" transform="translate(332, 132)">
+                                <rect x="0" y="0" width="166" height="190" rx="22" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+                                <rect x="16" y="16" width="134" height="40" rx="12" fill="#EFF6FF"/>
+                                <circle cx="34" cy="36" r="10" fill="#2563EB"/>
+                                <path d="M30 36L33 39L39 33" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <text x="50" y="33" fill="#142B4F" font-family="Inter, sans-serif" font-size="10" font-weight="800">e-Fiskal Digital</text>
+                                <text x="50" y="46" fill="#047857" font-family="Inter, sans-serif" font-size="8.5" font-weight="700">SAH • 30 HARI</text>
+
+                                <!-- Baris Data -->
+                                <rect x="16" y="70" width="84" height="7" rx="3.5" fill="#CBD5E1"/>
+                                <rect x="16" y="84" width="124" height="7" rx="3.5" fill="#E2E8F0"/>
+                                <rect x="16" y="98" width="96" height="7" rx="3.5" fill="#E2E8F0"/>
+
+                                <!-- Mini QR Code Visual -->
+                                <rect x="16" y="120" width="52" height="52" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+                                <rect x="23" y="127" width="14" height="14" rx="2" fill="#142B4F"/>
+                                <rect x="26" y="130" width="8" height="8" rx="1" fill="#FFFFFF"/>
+                                <rect x="28" y="132" width="4" height="4" fill="#142B4F"/>
+                                <rect x="47" y="127" width="14" height="14" rx="2" fill="#142B4F"/>
+                                <rect x="50" y="130" width="8" height="8" rx="1" fill="#FFFFFF"/>
+                                <rect x="52" y="132" width="4" height="4" fill="#142B4F"/>
+                                <rect x="23" y="151" width="14" height="14" rx="2" fill="#142B4F"/>
+                                <rect x="26" y="154" width="8" height="8" rx="1" fill="#FFFFFF"/>
+                                <rect x="28" y="156" width="4" height="4" fill="#142B4F"/>
+                                <rect x="47" y="151" width="6" height="6" rx="1" fill="#2563EB"/>
+                                <rect x="55" y="159" width="6" height="6" rx="1" fill="#047857"/>
+                                <rect x="42" y="144" width="7" height="5" rx="1" fill="#142B4F"/>
+
+                                <!-- Label Single-Billing -->
+                                <text x="78" y="138" fill="#64748B" font-family="Inter, sans-serif" font-size="8.5" font-weight="600">Single-Billing VA</text>
+                                <text x="78" y="153" fill="#2563EB" font-family="Inter, sans-serif" font-size="11.5" font-weight="900">Rp535.000</text>
+                                <rect x="78" y="160" width="72" height="12" rx="6" fill="#ECFDF5"/>
+                                <text x="85" y="169" fill="#047857" font-family="Inter, sans-serif" font-size="7.5" font-weight="800">BBNKB II: Rp0</text>
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: 4 LAYANAN UNGGULAN (Mirip "We Provide The Best Services")  -->
+    <!-- ===================================================================== -->
+    <section id="layanan" class="py-16 sm:py-20 bg-white">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-selaras-navy tracking-tight">
+                    Layanan Terbaik <span class="text-selaras-royal">SELARAS</span>
+                </h2>
+                <p class="text-sm text-slate-500 mt-2.5 leading-relaxed">
+                    Dirancang untuk memangkas biaya perjalanan antar-provinsi, memberantas pungli, dan memastikan transparansi waktu layanan petugas di 6 kantor Samsat terintegrasi.
+                </p>
+            </div>
+
+            <!-- 4 Kartu Layanan dengan Ikon Sudut Kiri Atas Berwarna Kontras (Identik Referensi) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Kartu 1: Cek Fisik Bantuan (Badge Kuning/Amber) -->
+                <article class="group bg-white rounded-2xl border border-slate-100 shadow-card hover:shadow-card-active hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col justify-between">
+                    <div>
+                        <div class="w-16 h-14 rounded-br-2xl bg-amber-400 text-white flex items-center justify-center shadow-sm">
+                            <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                            </svg>
+                        </div>
+                        <div class="p-5 pt-4">
+                            <h3 class="text-base font-extrabold text-selaras-navy">Cek Fisik Bantuan</h3>
+                            <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                                Cek nomor rangka &amp; mesin cukup di Samsat terdekat kota domisili (boleh sama dengan Samsat Tujuan) tervalidasi hash <code class="text-selaras-navy font-semibold">SHA-256</code>.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="px-5 pb-5">
+                        <a href="#alur-mutasi" class="inline-flex items-center gap-1 text-xs font-bold text-slate-500 group-hover:text-selaras-royal transition-colors">
+                            <span>Lihat alur cek fisik</span>
+                            <svg class="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                            </svg>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- Kartu 2: Single-Billing PNBP (Badge Hijau/Emerald) -->
+                <article class="group bg-white rounded-2xl border border-slate-100 shadow-card hover:shadow-card-active hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col justify-between">
+                    <div>
+                        <div class="w-16 h-14 rounded-br-2xl bg-emerald-500 text-white flex items-center justify-center shadow-sm">
+                            <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/>
+                            </svg>
+                        </div>
+                        <div class="p-5 pt-4">
+                            <h3 class="text-base font-extrabold text-selaras-navy">Single-Billing PNBP</h3>
+                            <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                                Cukup 1x bayar via Virtual Account resmi sesuai PP No. 76/2020 dengan pembagian kas Samsat Asal &amp; Tujuan serta BBNKB II <strong>Rp0</strong>.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="px-5 pb-5">
+                        <a href="#transparansi-pnbp" class="inline-flex items-center gap-1 text-xs font-bold text-slate-500 group-hover:text-selaras-royal transition-colors">
+                            <span>Hitung estimasi biaya</span>
+                            <svg class="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                            </svg>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- Kartu 3: Revisi Berkas Parsial (Badge Indigo/Ungu) -->
+                <article class="group bg-white rounded-2xl border border-slate-100 shadow-card hover:shadow-card-active hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col justify-between">
+                    <div>
+                        <div class="w-16 h-14 rounded-br-2xl bg-indigo-500 text-white flex items-center justify-center shadow-sm">
+                            <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                            </svg>
+                        </div>
+                        <div class="p-5 pt-4">
+                            <h3 class="text-base font-extrabold text-selaras-navy">Revisi Berkas Parsial</h3>
+                            <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                                Jika 1 foto BPKB buram, dokumen sah lain tetap terkunci hijau. Pemohon cukup unggah ulang berkas bermasalah tanpa mengulang dari awal.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="px-5 pb-5">
+                        <button type="button" @click="openTrackingByCode('MUT-2026-00138')" class="inline-flex items-center gap-1 text-xs font-bold text-slate-500 group-hover:text-selaras-royal transition-colors focus:outline-none">
+                            <span>Lihat sampel revisi</span>
+                            <svg class="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                            </svg>
+                        </button>
+                    </div>
+                </article>
+
+                <!-- Kartu 4: e-Fiskal & QR Polantas (Badge Biru Royal / Cyan) -->
+                <article class="group bg-white rounded-2xl border border-slate-100 shadow-card hover:shadow-card-active hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col justify-between">
+                    <div>
+                        <div class="w-16 h-14 rounded-br-2xl bg-selaras-royal text-white flex items-center justify-center shadow-sm">
+                            <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>
+                            </svg>
+                        </div>
+                        <div class="p-5 pt-4">
+                            <h3 class="text-base font-extrabold text-selaras-navy">e-Fiskal &amp; QR Polantas</h3>
+                            <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                                Surat Jalan Sementara (berlaku 30 hari) &amp; e-Fiskal ber-QR SVG dapat diverifikasi Polantas tanpa login kurang dari 2 detik dengan NIK tersamar.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="px-5 pb-5">
+                        <button type="button" @click="openTrackingByCode('MUT-2026-00119')" class="inline-flex items-center gap-1 text-xs font-bold text-slate-500 group-hover:text-selaras-royal transition-colors focus:outline-none">
+                            <span>Uji verifikasi QR</span>
+                            <svg class="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                            </svg>
+                        </button>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: ALUR MUTASI SEDERHANA (Blok Tint Lembut seperti Referensi) -->
+    <!-- ===================================================================== -->
+    <section id="alur-mutasi" class="relative bg-selaras-tint py-16 sm:py-20 overflow-hidden">
+        <!-- Aksen Gugus Titik Kanan Bawah -->
+        <div class="pointer-events-none absolute bottom-10 right-8 opacity-75" aria-hidden="true">
+            <span class="block w-2.5 h-2.5 rounded-full bg-selaras-royal/60"></span>
+            <span class="block w-1.5 h-1.5 rounded-full bg-selaras-turquoise mt-3 ml-5"></span>
+            <span class="block w-2 h-2 rounded-full bg-blue-300 mt-2 -ml-1"></span>
+        </div>
+
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+                <!-- Kolom Kiri: Ilustrasi 3D-Style Nyaman Urus dari Rumah (Adaptasi Kursi + Tablet di Referensi) -->
+                <div class="lg:col-span-5 flex justify-center">
+                    <div class="w-full max-w-md">
+                        <svg viewBox="0 0 420 380" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustrasi Pemohon Mengajukan Mutasi Daring dari Domisili">
+                            <defs>
+                                <linearGradient id="chairBlue" x1="60" y1="140" x2="340" y2="320" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#3B82F6"/>
+                                    <stop offset="100%" stop-color="#1D4ED8"/>
+                                </linearGradient>
+                                <linearGradient id="chairDark" x1="80" y1="220" x2="320" y2="330" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#1E3A8A"/>
+                                    <stop offset="100%" stop-color="#142B4F"/>
+                                </linearGradient>
+                                <filter id="softShadow2" x="-15%" y="-15%" width="130%" height="130%">
+                                    <feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#142B4F" flood-opacity="0.14"/>
+                                </filter>
+                            </defs>
+
+                            <!-- Bayangan Lantai -->
+                            <ellipse cx="210" cy="346" rx="135" ry="18" fill="#BFDBFE" fill-opacity="0.75"/>
+
+                            <!-- Gelembung Notifikasi Status Aktif di Atas (Seperti Chat Bubble Referensi) -->
+                            <g filter="url(#softShadow2)">
+                                <rect x="234" y="42" width="128" height="44" rx="14" fill="#047857"/>
+                                <polygon points="256,86 266,86 254,98" fill="#047857"/>
+                                <circle cx="256" cy="64" r="9" fill="#FFFFFF" fill-opacity="0.2"/>
+                                <path d="M252 64L255 67L261 61" stroke="#2DD4BF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                                <text x="272" y="61" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="9.5" font-weight="800">Berkas Disetujui</text>
+                                <text x="272" y="73" fill="#A7F3D0" font-family="Inter, sans-serif" font-size="8" font-weight="600">SLA Petugas On-Time</text>
+                            </g>
+
+                            <!-- Kursi Modern Biru Royal (Adaptasi Kursi Oranye Referensi) -->
+                            <g filter="url(#softShadow2)">
+                                <!-- Kaki Kursi -->
+                                <rect x="108" y="294" width="12" height="44" rx="6" fill="#142B4F"/>
+                                <rect x="300" y="294" width="12" height="44" rx="6" fill="#142B4F"/>
+                                <!-- Sandaran Kursi -->
+                                <rect x="92" y="138" width="236" height="148" rx="34" fill="url(#chairBlue)"/>
+                                <!-- Dudukan Kursi -->
+                                <rect x="82" y="242" width="256" height="62" rx="22" fill="url(#chairDark)"/>
+                                <!-- Sandaran Tangan Kiri & Kanan -->
+                                <rect x="66" y="192" width="44" height="104" rx="20" fill="#2563EB"/>
+                                <rect x="310" y="192" width="44" height="104" rx="20" fill="#2563EB"/>
+                            </g>
+
+                            <!-- Karakter Pemohon / Pengguna Digital Membawa Tablet SELARAS -->
+                            <g>
+                                <!-- Kaki & Sepatu -->
+                                <path d="M188 260L178 322" stroke="#1E293B" stroke-width="18" stroke-linecap="round"/>
+                                <path d="M234 260L256 322" stroke="#1E293B" stroke-width="18" stroke-linecap="round"/>
+                                <rect x="158" y="318" width="38" height="16" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+                                <rect x="244" y="318" width="38" height="16" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+
+                                <!-- Tubuh / Hoodie Navy -->
+                                <rect x="162" y="158" width="96" height="106" rx="34" fill="#142B4F"/>
+                                <path d="M196 158H224L210 184L196 158Z" fill="#2DD4BF" fill-opacity="0.85"/>
+
+                                <!-- Kepala -->
+                                <circle cx="206" cy="122" r="30" fill="#FDE2C8"/>
+                                <!-- Rambut Rapi -->
+                                <path d="M176 118C176 96 192 88 210 88C226 88 238 98 236 116C228 106 218 104 202 104C190 104 182 110 176 118Z" fill="#142B4F"/>
+                                <!-- Ekspresi Fokus Senyum -->
+                                <circle cx="198" cy="122" r="2.6" fill="#142B4F"/>
+                                <circle cx="216" cy="122" r="2.6" fill="#142B4F"/>
+                                <path d="M201 132C205 136 211 136 215 132" stroke="#9A3412" stroke-width="2.4" stroke-linecap="round"/>
+
+                                <!-- Tablet SELARAS di Tangan -->
+                                <g transform="translate(206, 178) rotate(-8)">
+                                    <rect x="0" y="0" width="94" height="68" rx="12" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2.5"/>
+                                    <rect x="8" y="10" width="78" height="12" rx="4" fill="#EFF6FF"/>
+                                    <rect x="12" y="13" width="36" height="6" rx="3" fill="#2563EB"/>
+                                    <rect x="8" y="28" width="44" height="28" rx="6" fill="#ECFDF5"/>
+                                    <path d="M22 42L27 47L37 37" stroke="#047857" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <rect x="58" y="28" width="28" height="8" rx="3" fill="#CBD5E1"/>
+                                    <rect x="58" y="40" width="22" height="8" rx="3" fill="#E2E8F0"/>
+                                </g>
+                            </g>
+
+                            <!-- Badge Mini Bawah Kiri: 3 Tab Fungsi Kantor -->
+                            <g filter="url(#softShadow2)">
+                                <rect x="44" y="274" width="122" height="44" rx="14" fill="#FFFFFF"/>
+                                <circle cx="64" cy="296" r="10" fill="#EFF6FF"/>
+                                <path d="M60 296H68M64 292V300" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round"/>
+                                <text x="80" y="293" fill="#142B4F" font-family="Inter, sans-serif" font-size="9" font-weight="800">9 Status FSM</text>
+                                <text x="80" y="305" fill="#64748B" font-family="Inter, sans-serif" font-size="8" font-weight="600">Terlacak Real-Time</text>
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Kolom Kanan: Judul + Daftar Langkah Bernomor Vertikal 1-4 (Identik "Simple Solutions!") -->
+                <div class="lg:col-span-7">
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-selaras-navy tracking-tight">
+                        Alur Mutasi <span class="text-selaras-royal">Sederhana!</span>
+                    </h2>
+                    <p class="text-sm text-slate-600 mt-2.5 max-w-xl leading-relaxed">
+                        Kami menyederhanakan koordinasi antar-kantor Samsat dalam 4 tahap terukur dengan pengawasan SLA otomatis dan jeda SLA yang adil saat menunggu aksi pemohon.
+                    </p>
+
+                    <!-- Vertical Numbered Stepper -->
+                    <ol class="relative mt-7 space-y-5">
+                        <!-- Garis Penghubung Vertikal -->
+                        <div class="pointer-events-none absolute left-5 top-6 bottom-6 w-0.5 border-l-2 border-dashed border-blue-300" aria-hidden="true"></div>
+
+                        <li class="relative flex items-start gap-4">
+                            <span class="relative z-10 w-10 h-10 shrink-0 rounded-full bg-selaras-royal text-white font-extrabold text-sm flex items-center justify-center shadow-btn">1</span>
+                            <div>
+                                <h3 class="text-sm sm:text-base font-bold text-selaras-navy">Ajukan &amp; Unggah Berkas Daring</h3>
+                                <p class="text-xs sm:text-sm text-slate-600 mt-0.5 leading-relaxed">
+                                    Daftar dengan NIK 16 digit, pilih Samsat Asal, Bantuan &amp; Tujuan, lalu unggah KTP, STNK, BPKB (+ Kuitansi jika balik nama) ke <em>private storage</em>.
+                                </p>
+                            </div>
+                        </li>
+
+                        <li class="relative flex items-start gap-4">
+                            <span class="relative z-10 w-10 h-10 shrink-0 rounded-full bg-selaras-royal text-white font-extrabold text-sm flex items-center justify-center shadow-btn">2</span>
+                            <div>
+                                <h3 class="text-sm sm:text-base font-bold text-selaras-navy">Cek Fisik Bantuan di Kota Domisili</h3>
+                                <p class="text-xs sm:text-sm text-slate-600 mt-0.5 leading-relaxed">
+                                    Setelah berkas disetujui Samsat Asal (SLA 24 jam), bawa kendaraan ke Samsat Bantuan terdekat. Kecocokan rangka &amp; mesin dikunci hash <code>SHA-256</code>.
+                                </p>
+                            </div>
+                        </li>
+
+                        <li class="relative flex items-start gap-4">
+                            <span class="relative z-10 w-10 h-10 shrink-0 rounded-full bg-selaras-royal text-white font-extrabold text-sm flex items-center justify-center shadow-btn">3</span>
+                            <div>
+                                <h3 class="text-sm sm:text-base font-bold text-selaras-navy">e-Fiskal, Surat Jalan 30 Hari &amp; Bayar VA</h3>
+                                <p class="text-xs sm:text-sm text-slate-600 mt-0.5 leading-relaxed">
+                                    Samsat Asal menerbitkan e-Fiskal &amp; Surat Jalan PDF ber-QR Code. Samsat Tujuan menerbitkan 1 nomor Virtual Account Single-Billing PNBP.
+                                </p>
+                            </div>
+                        </li>
+
+                        <li class="relative flex items-start gap-4">
+                            <span class="relative z-10 w-10 h-10 shrink-0 rounded-full bg-selaras-emerald text-white font-extrabold text-sm flex items-center justify-center shadow-md">4</span>
+                            <div>
+                                <h3 class="text-sm sm:text-base font-bold text-selaras-navy">Ambil STNK, BPKB &amp; Pelat Nomor Baru</h3>
+                                <p class="text-xs sm:text-sm text-slate-600 mt-0.5 leading-relaxed">
+                                    Setelah bukti bayar diverifikasi (SLA 12 jam), terima pelat baru &amp; jadwal pengambilan di Samsat Tujuan dengan menyerahkan STNK, BPKB, dan TNKB fisik lama.
+                                </p>
+                            </div>
+                        </li>
+                    </ol>
+
+                    <!-- Dua Tombol Bawah (Identik "Get Started" + "Read more" di Referensi) -->
+                    <div class="mt-8 flex flex-wrap items-center gap-3.5">
+                        <button
+                            type="button"
+                            @click="openDemoModal()"
+                            class="px-6 py-3 rounded-xl bg-selaras-royal hover:bg-selaras-royalDark text-white text-sm font-bold shadow-btn transition-all hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-selaras-royal focus:ring-offset-2"
+                        >
+                            Coba Demo 4 Peran
+                        </button>
+                        <a
+                            href="#transparansi-pnbp"
+                            class="px-6 py-3 rounded-xl border-2 border-selaras-royal text-selaras-royal hover:bg-selaras-royal hover:text-white text-sm font-bold transition-all focus:outline-none focus:ring-2 focus:ring-selaras-royal"
+                        >
+                            Hitung Tarif PNBP
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4: KALKULATOR PNBP & STATISTIK SLA (Mirip "Our Agency")       -->
+    <!-- ===================================================================== -->
+    <section id="transparansi-pnbp" class="relative bg-white py-16 sm:py-20 overflow-hidden">
+        <!-- Gugus Titik Kanan Bawah -->
+        <div class="pointer-events-none absolute bottom-10 right-10 opacity-75" aria-hidden="true">
+            <span class="block w-2 h-2 rounded-full bg-selaras-royal/70"></span>
+            <span class="block w-3 h-3 rounded-full bg-selaras-turquoise mt-2 ml-4"></span>
+            <span class="block w-1.5 h-1.5 rounded-full bg-blue-300 mt-2 -ml-1"></span>
+        </div>
+
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+                <!-- Kolom Kiri: Kalkulator Transparansi PNBP Interaktif (Real-Time Alpine.js) -->
+                <div class="lg:col-span-6 space-y-5">
+                    <div>
+                        <span class="inline-block px-3 py-1 rounded-full bg-emerald-50 text-selaras-emerald text-xs font-bold">
+                            PP No. 76/2020 &amp; UU HKPD
+                        </span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-selaras-navy tracking-tight mt-2.5">
+                            Transparansi <span class="text-selaras-royal">Biaya PNBP</span>
+                        </h2>
+                        <p class="text-sm text-slate-500 mt-2 leading-relaxed">
+                            Hitung estimasi biaya resmi mutasi kendaraan sebelum mengajukan berkas. Seluruh PNBP tetap dibayar sekali melalui <strong>Single-Billing Virtual Account</strong>.
+                        </p>
+                    </div>
+
+                    <!-- Panel Kontrol Kalkulator Bersih -->
+                    <div class="rounded-2xl bg-slate-50/90 border border-slate-200/80 p-5 space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div>
+                                <label for="calc-category" class="block text-xs font-bold text-slate-600 mb-1.5">Kategori Kendaraan</label>
+                                <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-white border border-slate-200">
+                                    <button
+                                        type="button"
+                                        @click="calc.category = 'roda_2_3'"
+                                        class="py-2 px-2.5 rounded-lg text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-selaras-royal"
+                                        :class="calc.category === 'roda_2_3' ? 'bg-selaras-royal text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50'"
+                                    >
+                                        Roda 2 / 3
+                                    </button>
+                                    <button
+                                        type="button"
+                                        @click="calc.category = 'roda_4_plus'"
+                                        class="py-2 px-2.5 rounded-lg text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-selaras-royal"
+                                        :class="calc.category === 'roda_4_plus' ? 'bg-selaras-royal text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50'"
+                                    >
+                                        Roda 4+
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="calc-type" class="block text-xs font-bold text-slate-600 mb-1.5">Jenis Layanan</label>
+                                <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-white border border-slate-200">
+                                    <button
+                                        type="button"
+                                        @click="calc.mutationType = 'pindah_domisili'"
+                                        class="py-2 px-2 rounded-lg text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-selaras-royal"
+                                        :class="calc.mutationType === 'pindah_domisili' ? 'bg-selaras-navy text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50'"
+                                    >
+                                        Pindah Domisili
+                                    </button>
+                                    <button
+                                        type="button"
+                                        @click="calc.mutationType = 'balik_nama'"
+                                        class="py-2 px-2 rounded-lg text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-selaras-royal"
+                                        :class="calc.mutationType === 'balik_nama' ? 'bg-selaras-navy text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50'"
+                                    >
+                                        + Balik Nama
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tabel Rincian Komponen Real-Time -->
+                        <div class="bg-white rounded-xl border border-slate-100 p-4 space-y-2 text-xs">
+                            <div class="flex justify-between text-slate-600">
+                                <span>Surat Mutasi Keluar <span class="text-[11px] text-slate-400">(Kas Asal)</span></span>
+                                <strong class="text-selaras-navy" x-text="formatRupiah(pnbpBreakdown.mutasiKeluar)"></strong>
+                            </div>
+                            <div class="flex justify-between text-slate-600">
+                                <span>Penerbitan STNK Baru <span class="text-[11px] text-slate-400">(Kas Tujuan)</span></span>
+                                <strong class="text-selaras-navy" x-text="formatRupiah(pnbpBreakdown.stnk)"></strong>
+                            </div>
+                            <div class="flex justify-between text-slate-600">
+                                <span>Penerbitan TNKB / Pelat <span class="text-[11px] text-slate-400">(Kas Tujuan)</span></span>
+                                <strong class="text-selaras-navy" x-text="formatRupiah(pnbpBreakdown.tnkb)"></strong>
+                            </div>
+                            <div class="flex justify-between text-slate-600">
+                                <span>Penerbitan BPKB Baru <span class="text-[11px] text-slate-400">(Kas Tujuan)</span></span>
+                                <strong class="text-selaras-navy" x-text="formatRupiah(pnbpBreakdown.bpkb)"></strong>
+                            </div>
+                            <div class="flex justify-between text-selaras-emerald font-semibold">
+                                <span>BBNKB Penyerahan II <span class="text-[11px] opacity-80">(UU HKPD)</span></span>
+                                <strong>Rp0</strong>
+                            </div>
+
+                            <div class="pt-2.5 mt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Total Single-Billing</p>
+                                    <p class="text-xl font-black text-selaras-royal" x-text="formatRupiah(pnbpBreakdown.total)"></p>
+                                </div>
+                                <div class="text-right text-[11px] space-y-0.5">
+                                    <p class="text-slate-500">Alokasi Asal: <strong class="text-selaras-navy" x-text="formatRupiah(pnbpBreakdown.origin)"></strong></p>
+                                    <p class="text-slate-500">Alokasi Tujuan: <strong class="text-selaras-emerald" x-text="formatRupiah(pnbpBreakdown.dest)"></strong></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Info Syarat Balik Nama Dinamis -->
+                        <div
+                            x-show="calc.mutationType === 'balik_nama'"
+                            x-transition
+                            style="display: none;"
+                            class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-selaras-emerald font-semibold"
+                        >
+                            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            <span>Syarat tambahan Mutasi + Balik Nama: <strong>Kuitansi Jual Beli Bermeterai</strong>.</span>
+                        </div>
+
+                        <!-- Disclaimer Transparan Wajib (FR-02.3) -->
+                        <p class="text-[11px] text-slate-500 leading-relaxed">
+                            <strong>Penafian:</strong> Estimasi di atas mencakup PNBP tetap nasional. Biaya variabel daerah tujuan (PKB, opsen PKB, SWDKLLJ, dan denda tunggakan bila ada) dihitung terpisah oleh Bapenda setempat.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Kolom Kanan: Ilustrasi Dashboard Analitik SLA (Mirip "Our Agency" + Charts Referensi) -->
+                <div class="lg:col-span-6 space-y-6">
+                    <div class="flex justify-center">
+                        <svg viewBox="0 0 460 300" class="w-full max-w-md h-auto" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustrasi Pemantauan Kinerja SLA Antar Samsat">
+                            <defs>
+                                <filter id="chartShadow" x="-15%" y="-15%" width="130%" height="130%">
+                                    <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#142B4F" flood-opacity="0.12"/>
+                                </filter>
+                            </defs>
+
+                            <!-- Bayangan Meja -->
+                            <ellipse cx="230" cy="278" rx="150" ry="14" fill="#EFF6FF"/>
+
+                            <!-- Panel Grafik Batang Melayang Kiri (Identik Referensi) -->
+                            <g filter="url(#chartShadow)">
+                                <rect x="44" y="24" width="154" height="96" rx="16" fill="#2563EB"/>
+                                <rect x="64" y="82" width="14" height="24" rx="4" fill="#93C5FD"/>
+                                <rect x="88" y="64" width="14" height="42" rx="4" fill="#2DD4BF"/>
+                                <rect x="112" y="50" width="14" height="56" rx="4" fill="#FFFFFF"/>
+                                <rect x="136" y="70" width="14" height="36" rx="4" fill="#93C5FD"/>
+                                <rect x="160" y="42" width="14" height="64" rx="4" fill="#2DD4BF"/>
+                                <text x="64" y="42" fill="#DBEAFE" font-family="Inter, sans-serif" font-size="9" font-weight="700">Volume Mutasi / Koridor</text>
+                            </g>
+
+                            <!-- Panel Donut SLA Melayang Kanan (Identik Referensi) -->
+                            <g filter="url(#chartShadow)">
+                                <rect x="218" y="24" width="194" height="96" rx="16" fill="#142B4F"/>
+                                <text x="236" y="44" fill="#93C5FD" font-family="Inter, sans-serif" font-size="9" font-weight="700">Audit Kepatuhan SLA</text>
+                                <!-- Donut 1: On-Time 94.8% -->
+                                <circle cx="272" cy="82" r="22" stroke="#1E3A8A" stroke-width="8"/>
+                                <circle cx="272" cy="82" r="22" stroke="#2DD4BF" stroke-width="8" stroke-dasharray="128 140" stroke-linecap="round" transform="rotate(-90 272 82)"/>
+                                <text x="272" y="85" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="9.5" font-weight="800">95%</text>
+                                <!-- Donut 2: 0 Overdue Target -->
+                                <circle cx="354" cy="82" r="22" stroke="#1E3A8A" stroke-width="8"/>
+                                <circle cx="354" cy="82" r="22" stroke="#3B82F6" stroke-width="8" stroke-dasharray="106 140" stroke-linecap="round" transform="rotate(-90 354 82)"/>
+                                <text x="354" y="85" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="9.5" font-weight="800">24j</text>
+                            </g>
+
+                            <!-- Panel Mini List Tengah -->
+                            <g filter="url(#chartShadow)">
+                                <rect x="162" y="132" width="136" height="58" rx="14" fill="#FFFFFF" stroke="#E2E8F0"/>
+                                <rect x="176" y="146" width="66" height="7" rx="3.5" fill="#2563EB"/>
+                                <rect x="176" y="160" width="104" height="6" rx="3" fill="#CBD5E1"/>
+                                <rect x="176" y="172" width="84" height="6" rx="3" fill="#E2E8F0"/>
+                                <circle cx="276" cy="149" r="6" fill="#10B981"/>
+                            </g>
+
+                            <!-- Meja Kerja Petugas Samsat Minimalis -->
+                            <rect x="114" y="218" width="232" height="12" rx="6" fill="#E2E8F0"/>
+                            <rect x="136" y="230" width="8" height="46" rx="4" fill="#CBD5E1"/>
+                            <rect x="316" y="230" width="8" height="46" rx="4" fill="#CBD5E1"/>
+                            <!-- Laptop -->
+                            <rect x="184" y="182" width="64" height="36" rx="6" fill="#142B4F"/>
+                            <rect x="190" y="188" width="52" height="24" rx="3" fill="#60A5FA"/>
+                            <!-- Kursi & Petugas -->
+                            <circle cx="256" cy="180" r="14" fill="#FDE2C8"/>
+                            <path d="M242 178C242 168 249 164 257 164C265 164 270 169 270 177C264 173 250 173 242 178Z" fill="#142B4F"/>
+                            <rect x="236" y="196" width="40" height="44" rx="14" fill="#2563EB"/>
+                            <rect x="236" y="238" width="40" height="10" rx="5" fill="#142B4F"/>
+                            <rect x="252" y="248" width="8" height="28" rx="4" fill="#334155"/>
+                            <rect x="236" y="272" width="40" height="6" rx="3" fill="#334155"/>
+                        </svg>
+                    </div>
+
+                    <!-- 4 Metrik Kunci Publik (Ringkas & Kontras AA) -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div class="p-3.5 rounded-2xl bg-selaras-tint border border-blue-100 text-center">
+                            <p class="text-xl font-black text-selaras-royal">94.8%</p>
+                            <p class="text-[11px] font-semibold text-slate-600 mt-0.5">Kepatuhan SLA</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 text-center">
+                            <p class="text-xl font-black text-selaras-navy">6 Kantor</p>
+                            <p class="text-[11px] font-semibold text-slate-600 mt-0.5">Samsat Aktif</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-100 text-center">
+                            <p class="text-xl font-black text-selaras-emerald">0 km</p>
+                            <p class="text-[11px] font-semibold text-slate-600 mt-0.5">Pulang Provinsi</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 text-center">
+                            <p class="text-xl font-black text-selaras-navy">&lt; 2 dtk</p>
+                            <p class="text-[11px] font-semibold text-slate-600 mt-0.5">Verifikasi QR</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 5: KASUS VERIFIKASI & TESTIMONI (Mirip "What Clients Say!")   -->
+    <!-- ===================================================================== -->
+    <section id="verifikasi-publik" class="bg-white pt-8 pb-24 sm:pb-28">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-selaras-navy tracking-tight">
+                    Sampel <span class="text-selaras-royal">Verifikasi Publik</span> &amp; Cerita Pemohon
+                </h2>
+                <p class="text-sm text-slate-500 mt-2">
+                    Klik salah satu kartu kasus <em>seeder</em> di bawah untuk memeriksa status e-Fiskal, hash <code>SHA-256</code>, dan <em>timeline</em> layaknya pemindaian QR Code Polantas.
+                </p>
+            </div>
+
+            <!-- Carousel Controls + 3 Kartu Terlihat (Kartu Tengah Menonjol seperti Referensi) -->
+            <div class="relative flex items-center gap-3 sm:gap-5">
+                <!-- Tombol Prev -->
+                <button
+                    type="button"
+                    @click="prevCase()"
+                    class="shrink-0 w-10 h-10 rounded-full bg-white border border-slate-200 shadow-soft hover:border-selaras-royal hover:text-selaras-royal text-slate-500 flex items-center justify-center transition-all focus:outline-none focus:ring-2 focus:ring-selaras-royal"
+                    aria-label="Kasus sebelumnya"
+                >
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                    </svg>
+                </button>
+
+                <!-- 3 Kartu Kasus & Testimoni -->
+                <div class="flex-1 grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
+                    <template x-for="(item, idx) in visibleCases" :key="item.code">
+                        <article
+                            @click="openTrackingModal(item)"
+                            class="cursor-pointer rounded-2xl bg-white p-5 border transition-all duration-300 flex flex-col justify-between"
+                            :class="idx === 1
+                                ? 'border-blue-200 shadow-card-active md:-translate-y-2 ring-1 ring-selaras-royal/15'
+                                : 'border-slate-100 shadow-soft hover:shadow-card opacity-95'"
+                        >
+                            <div>
+                                <!-- Header Avatar & Identitas Koridor -->
+                                <div class="flex items-center gap-3">
+                                    <div class="w-11 h-11 shrink-0 rounded-full flex items-center justify-center font-extrabold text-xs text-white shadow-sm" :class="item.avatarBg" x-text="item.initials"></div>
+                                    <div class="min-w-0 flex-1">
+                                        <p class="text-sm font-extrabold text-selaras-navy truncate" x-text="item.ownerAlias"></p>
+                                        <p class="text-[11px] font-semibold text-slate-400 truncate" x-text="item.corridorTitle"></p>
+                                    </div>
+                                    <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold" :class="item.badgeClass" x-text="item.shortStatus"></span>
+                                </div>
+
+                                <!-- Kutipan / Ringkasan Kasus -->
+                                <p class="text-xs text-slate-600 leading-relaxed mt-4" x-text="item.quote"></p>
+                            </div>
+
+                            <!-- Footer Kartu: Kode Tracking, Pelat & Bintang -->
+                            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                                <div>
+                                    <span class="font-mono text-xs font-extrabold text-selaras-royal" x-text="item.code"></span>
+                                    <span class="block text-[10px] font-mono text-slate-400" x-text="item.plate"></span>
+                                </div>
+                                <div class="flex items-center gap-0.5 text-amber-400" aria-label="Status terverifikasi">
+                                    <template x-for="n in 5" :key="n">
+                                        <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                                    </template>
+                                </div>
+                            </div>
+                        </article>
+                    </template>
+                </div>
+
+                <!-- Tombol Next -->
+                <button
+                    type="button"
+                    @click="nextCase()"
+                    class="shrink-0 w-10 h-10 rounded-full bg-white border border-slate-200 shadow-soft hover:border-selaras-royal hover:text-selaras-royal text-slate-500 flex items-center justify-center transition-all focus:outline-none focus:ring-2 focus:ring-selaras-royal"
+                    aria-label="Kasus berikutnya"
+                >
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Indikator 5 Kasus Seeder -->
+            <div class="mt-6 flex items-center justify-center gap-2">
+                <template x-for="(c, i) in trackingCases" :key="c.code">
+                    <button
+                        type="button"
+                        @click="carouselIndex = i"
+                        class="h-2 rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-selaras-royal"
+                        :class="carouselIndex === i ? 'w-7 bg-selaras-royal' : 'w-2 bg-slate-300 hover:bg-slate-400'"
+                        :aria-label="'Tampilkan kasus ' + c.code"
+                    ></button>
+                </template>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 6: FLOATING CTA BANNER + FOOTER TINT + GARIS LENGKUNG BAWAH   -->
+    <!-- ===================================================================== -->
+    <footer class="relative bg-selaras-tint pt-16 sm:pt-20">
+        <!-- Floating CTA Banner Menimpa Perbatasan Atas Footer (Ciri Khas Referensi) -->
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 -mt-28 sm:-mt-32 mb-12">
+            <div class="rounded-2xl bg-gradient-to-r from-selaras-navy via-selaras-royal to-blue-600 px-6 py-6 sm:px-10 sm:py-7 shadow-card-active flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+                <div>
+                    <h2 class="text-lg sm:text-2xl font-extrabold text-white tracking-tight">
+                        Siap mencoba alur mutasi lintas Samsat?
+                    </h2>
+                    <p class="text-xs sm:text-sm text-sky-100 mt-1">
+                        Uji langsung skenario Pemohon &amp; 3 Kantor Samsat tanpa mengetik kata sandi manual.
+                    </p>
+                </div>
+                <button
+                    type="button"
+                    @click="openDemoModal()"
+                    class="shrink-0 px-6 py-3 rounded-xl border-2 border-white text-white hover:bg-white hover:text-selaras-navy text-xs sm:text-sm font-bold transition-all focus:outline-none focus:ring-2 focus:ring-white"
+                >
+                    Masuk Mode Demo
+                </button>
+            </div>
+        </div>
+
+        <!-- Konten 4 Kolom Footer (Identik Struktur BrandBuzz di Referensi) -->
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8">
+                <!-- Kolom 1: Brand & Info -->
+                <div class="lg:col-span-4 space-y-3">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-lg bg-selaras-navy flex items-center justify-center">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">
+                                <path d="M8.5 13.2L10.8 15.5L15.6 10.6" stroke="#2DD4BF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <span class="font-black italic tracking-wider text-xl text-selaras-navy">SEL<span class="text-selaras-emerald">A</span>RAS</span>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed max-w-xs">
+                        <strong>Sentral Layanan Registrasi &amp; Mutasi Antar Samsat</strong> — platform pelayanan publik digital untuk Techcomfest 2027 (<em>Smart Governance &amp; Public Service</em>, SDG 16).
+                    </p>
+                    <div class="flex items-center gap-2 pt-1">
+                        <span class="px-2.5 py-1 rounded-lg bg-white border border-blue-100 text-[11px] font-bold text-selaras-navy">Laravel 11/12</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-white border border-blue-100 text-[11px] font-bold text-selaras-royal">WCAG AA</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-white border border-emerald-100 text-[11px] font-bold text-selaras-emerald">UU HKPD</span>
+                    </div>
+                </div>
+
+                <!-- Kolom 2: Layanan -->
+                <div class="lg:col-span-2 space-y-2.5">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-selaras-navy">Layanan</h3>
+                    <ul class="space-y-2 text-xs text-slate-600">
+                        <li><a href="#layanan" class="hover:text-selaras-royal transition-colors">Cek Fisik Bantuan</a></li>
+                        <li><a href="#transparansi-pnbp" class="hover:text-selaras-royal transition-colors">Kalkulator PNBP</a></li>
+                        <li><a href="#alur-mutasi" class="hover:text-selaras-royal transition-colors">e-Fiskal &amp; Surat Jalan</a></li>
+                        <li><a href="#verifikasi-publik" class="hover:text-selaras-royal transition-colors">Verifikasi QR Publik</a></li>
+                    </ul>
+                </div>
+
+                <!-- Kolom 3: Kantor Samsat Terintegrasi -->
+                <div class="lg:col-span-3 space-y-2.5">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-selaras-navy">6 Kantor Samsat Demo</h3>
+                    <ul class="grid grid-cols-1 gap-1.5 text-xs text-slate-600">
+                        <template x-for="office in offices" :key="office.code">
+                            <li class="flex items-center gap-1.5">
+                                <span class="font-mono text-[10px] font-bold text-selaras-royal" x-text="office.code"></span>
+                                <span x-text="office.name"></span>
+                            </li>
+                        </template>
+                    </ul>
+                </div>
+
+                <!-- Kolom 4: Akses Cepat Demo -->
+                <div class="lg:col-span-3 space-y-2.5">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-selaras-navy">Akses Cepat Juri</h3>
+                    <ul class="space-y-2 text-xs text-slate-600">
+                        <template x-for="acc in demoAccounts" :key="acc.key">
+                            <li>
+                                <button
+                                    type="button"
+                                    @click="simulateDemoLogin(acc)"
+                                    class="hover:text-selaras-royal font-medium text-left transition-colors focus:outline-none"
+                                    x-text="acc.label + ' (' + acc.roleLabel + ')'"
+                                ></button>
+                            </li>
+                        </template>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lengkungan Bawah Biru Tua (Mengadaptasi Lengkungan Oranye di Dasar Referensi) -->
+        <div class="relative overflow-hidden">
+            <svg class="block w-full h-10 sm:h-12 text-selaras-navy" viewBox="0 0 1440 60" preserveAspectRatio="none" fill="currentColor" aria-hidden="true">
+                <path d="M0,60 Q720,-20 1440,60 L1440,60 L0,60 Z"></path>
+            </svg>
+            <div class="bg-selaras-navy text-sky-100 text-center text-[11px] sm:text-xs py-3 px-4">
+                &copy; 2026 SELARAS — Sentral Layanan Registrasi &amp; Mutasi Antar Samsat. Seluruh hak dilindungi.
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: VERIFIKASI PUBLIK (/verifikasi/{tracking_code})              -->
+    <!-- ===================================================================== -->
+    <div
+        x-show="trackingModal.open"
+        x-transition:enter="transition ease-out duration-200"
+        x-transition:enter-start="opacity-0"
+        x-transition:enter-end="opacity-100"
+        x-transition:leave="transition ease-in duration-150"
+        x-transition:leave-start="opacity-100"
+        x-transition:leave-end="opacity-0"
+        style="display: none;"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-selaras-navy/60 backdrop-blur-sm"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-verifikasi-title"
+        @click.self="trackingModal.open = false"
+    >
+        <div class="bg-white rounded-3xl shadow-card-active max-w-xl w-full max-h-[90vh] overflow-y-auto border border-slate-100">
+            <div class="sticky top-0 z-10 bg-gradient-to-r from-selaras-navy to-selaras-royal text-white px-6 py-4 flex items-center justify-between">
+                <div>
+                    <p class="text-[11px] font-semibold text-sky-200 uppercase tracking-wider">Verifikasi Publik Tanpa Login</p>
+                    <h3 id="modal-verifikasi-title" class="text-lg font-extrabold tracking-wide" x-text="trackingModal.data ? trackingModal.data.code : 'Kode Tidak Ditemukan'"></h3>
+                </div>
+                <button
+                    type="button"
+                    @click="trackingModal.open = false"
+                    class="p-2 rounded-xl bg-white/15 hover:bg-white/25 text-white focus:outline-none focus:ring-2 focus:ring-white"
+                    aria-label="Tutup modal verifikasi"
+                >
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- State: Data Ditemukan -->
+            <template x-if="trackingModal.data">
+                <div class="p-6 space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+                        <div>
+                            <p class="text-xs text-slate-500 font-medium">Status Terkini</p>
+                            <span class="inline-flex items-center gap-1.5 mt-1 px-3 py-1 rounded-full text-xs font-bold" :class="trackingModal.data.badgeClass" x-text="trackingModal.data.statusLabel"></span>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-xs text-slate-500 font-medium">Pelat Nomor</p>
+                            <p class="font-mono font-extrabold text-selaras-navy text-sm mt-0.5" x-text="trackingModal.data.plate"></p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                            <p class="text-slate-400 font-medium">NIK Pemohon (Tersamar)</p>
+                            <p class="font-mono font-bold text-selaras-navy mt-0.5" x-text="trackingModal.data.maskedNik"></p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                            <p class="text-slate-400 font-medium">Rute Samsat</p>
+                            <p class="font-bold text-selaras-navy mt-0.5" x-text="trackingModal.data.routeSummary"></p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                            <p class="text-slate-400 font-medium">Nomor e-Fiskal</p>
+                            <p class="font-mono font-bold text-selaras-royal mt-0.5" x-text="trackingModal.data.fiscalNumber || 'Belum diterbitkan'"></p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                            <p class="text-slate-400 font-medium">Masa Berlaku Surat Jalan</p>
+                            <p class="font-bold text-selaras-emerald mt-0.5" x-text="trackingModal.data.tempPermitExpiry || 'Menunggu Cabut Berkas'"></p>
+                        </div>
+                    </div>
+
+                    <div class="p-3.5 rounded-xl bg-selaras-tint border border-blue-200/70 text-xs">
+                        <p class="font-bold text-selaras-navy">Hash Integritas Cek Fisik (SHA-256)</p>
+                        <p class="font-mono text-[11px] text-slate-600 break-all mt-1" x-text="trackingModal.data.physicalHash || 'Menunggu hasil verifikasi Cek Fisik Bantuan'"></p>
+                    </div>
+
+                    <!-- Syarat Wajib Penyerahan Dokumen Fisik Lama (FR-07.2) -->
+                    <template x-if="trackingModal.data.status === 'completed'">
+                        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 space-y-1">
+                            <p class="font-extrabold text-selaras-emerald uppercase tracking-wide">Jadwal Pengambilan &amp; Syarat Wajib</p>
+                            <p class="font-semibold" x-text="'Jadwal: ' + trackingModal.data.pickupSchedule"></p>
+                            <p class="leading-relaxed">
+                                <strong>Wajib membawa &amp; menyerahkan STNK, BPKB, dan TNKB (pelat nomor) fisik lama</strong> untuk penarikan/pemusnahan saat mengambil dokumen baru di Samsat Tujuan.
+                            </p>
+                        </div>
+                    </template>
+
+                    <div>
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Timeline Progres Berkas</p>
+                        <ol class="relative border-l-2 border-blue-200 ml-2.5 space-y-3.5">
+                            <template x-for="(step, idx) in trackingModal.data.timeline" :key="idx">
+                                <li class="ml-5 relative">
+                                    <span class="absolute -left-[27px] top-1 w-3 h-3 rounded-full ring-4 ring-white" :class="step.overdue ? 'bg-rose-600' : 'bg-selaras-royal'"></span>
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <p class="text-xs font-bold text-selaras-navy" x-text="step.title"></p>
+                                        <span class="text-[10px] font-semibold text-slate-400" x-text="step.time"></span>
+                                    </div>
+                                    <p class="text-xs text-slate-600 mt-0.5" x-text="step.desc"></p>
+                                    <span x-show="step.overdue" class="inline-block mt-1 px-2 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">SLA Overdue</span>
+                                </li>
+                            </template>
+                        </ol>
+                    </div>
+
+                    <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+                        <span>Seluruh berkas privat (KTP/STNK/BPKB) disembunyikan sesuai UU PDP.</span>
+                        <button
+                            type="button"
+                            @click="copyTrackingCode(trackingModal.data.code)"
+                            class="text-selaras-royal hover:underline font-semibold focus:outline-none"
+                        >
+                            Salin Kode Tracking
+                        </button>
+                    </div>
+                </div>
+            </template>
+
+            <!-- State: Not Found -->
+            <template x-if="!trackingModal.data">
+                <div class="p-8 text-center space-y-4">
+                    <div class="w-16 h-16 mx-auto rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                        <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h4 class="text-base font-extrabold text-selaras-navy">Kode Tracking Tidak Ditemukan</h4>
+                        <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+                            Kode <strong class="font-mono text-slate-700" x-text="trackingQuery || '(kosong)'"></strong> tidak tercatat di SELARAS. Contoh format valid: <code class="px-1.5 py-0.5 bg-slate-100 rounded">MUT-2026-00119</code>.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap justify-center gap-2 pt-1">
+                        <template x-for="item in trackingCases" :key="item.code">
+                            <button
+                                type="button"
+                                @click="trackingQuery = item.code; openTrackingModal(item)"
+                                class="px-3 py-1.5 rounded-xl bg-selaras-tint hover:bg-blue-100 text-selaras-royal text-xs font-bold transition-colors"
+                                x-text="item.code"
+                            ></button>
+                        </template>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: QUICK LOGIN DEMO JURI (4 AKUN SEEDER PRD.md)                 -->
+    <!-- ===================================================================== -->
+    <div
+        x-show="demoModalOpen"
+        x-transition:enter="transition ease-out duration-200"
+        x-transition:enter-start="opacity-0"
+        x-transition:enter-end="opacity-100"
+        x-transition:leave="transition ease-in duration-150"
+        x-transition:leave-start="opacity-100"
+        x-transition:leave-end="opacity-0"
+        style="display: none;"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-selaras-navy/60 backdrop-blur-sm"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-demo-title"
+        @click.self="demoModalOpen = false"
+    >
+        <div class="bg-white rounded-3xl shadow-card-active max-w-lg w-full overflow-hidden border border-slate-100">
+            <div class="bg-gradient-to-r from-selaras-navy to-selaras-royal text-white px-6 py-4 flex items-center justify-between">
+                <div>
+                    <p class="text-[11px] font-semibold text-sky-200 uppercase tracking-wider">Quick Login Demo (1-Klik)</p>
+                    <h3 id="modal-demo-title" class="text-lg font-extrabold">Masuk ke Portal SELARAS</h3>
+                </div>
+                <button
+                    type="button"
+                    @click="demoModalOpen = false"
+                    class="p-2 rounded-xl bg-white/15 hover:bg-white/25 text-white focus:outline-none focus:ring-2 focus:ring-white"
+                    aria-label="Tutup modal masuk"
+                >
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-3">
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Pilih salah satu akun <em>seeder</em> berikut untuk menguji alur lintas instansi antara <strong>Pemohon</strong> dan <strong>3 Kantor Samsat</strong> (Mutasi Keluar, Cek Fisik Bantuan, &amp; Mutasi Masuk).
+                </p>
+
+                <div class="space-y-2.5 pt-1">
+                    <template x-for="acc in demoAccounts" :key="acc.key">
+                        <button
+                            type="button"
+                            @click="simulateDemoLogin(acc)"
+                            class="w-full flex items-center justify-between gap-3 p-3.5 rounded-2xl border border-slate-200 hover:border-selaras-royal hover:bg-selaras-tint/60 transition-all text-left group focus:outline-none focus:ring-2 focus:ring-selaras-royal"
+                        >
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-bold text-selaras-navy text-sm" x-text="acc.label"></span>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-md" :class="acc.badgeClass" x-text="acc.roleLabel"></span>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-0.5" x-text="acc.email + ' • ' + acc.redirectPath"></p>
+                            </div>
+                            <span class="shrink-0 w-8 h-8 rounded-full bg-slate-100 group-hover:bg-selaras-royal group-hover:text-white text-slate-500 flex items-center justify-center transition-colors">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                                </svg>
+                            </span>
+                        </button>
+                    </template>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- ALPINE.JS STATE & BUSINESS LOGIC (Sesuai PRD.md v2.1)                 -->
+    <!-- ===================================================================== -->
+    <script>
+        function selarasMinimalLanding() {
+            return {
+                mobileMenuOpen: false,
+                demoModalOpen: false,
+                trackingQuery: '',
+                carouselIndex: 0,
+
+                // State Toast Notification
+                toast: {
+                    show: false,
+                    type: 'info',
+                    title: '',
+                    message: '',
+                    timer: null
+                },
+
+                // State Modal Verifikasi Publik
+                trackingModal: {
+                    open: false,
+                    data: null
+                },
+
+                // State Kalkulator PNBP Interaktif (<100ms)
+                calc: {
+                    category: 'roda_2_3',
+                    mutationType: 'pindah_domisili'
+                },
+
+                // 6 Kantor Samsat Seeder (PRD.md Bagian 9)
+                offices: [
+                    { code: 'SBY-01', name: 'Samsat Surabaya Selatan', province: 'Jawa Timur' },
+                    { code: 'MLG-01', name: 'Samsat Malang Kota', province: 'Jawa Timur' },
+                    { code: 'KDR-01', name: 'Samsat Kediri Kota', province: 'Jawa Timur' },
+                    { code: 'SLM-01', name: 'Samsat Sleman', province: 'DI Yogyakarta' },
+                    { code: 'YK-01', name: 'Samsat Kota Yogyakarta', province: 'DI Yogyakarta' },
+                    { code: 'SMG-01', name: 'Samsat Semarang I', province: 'Jawa Tengah' }
+                ],
+
+                // 4 Akun Demo Quick Login (PRD.md Bagian 9)
+                demoAccounts: [
+                    {
+                        key: 'pemohon',
+                        label: 'Pemohon Mutasi',
+                        roleLabel: 'Pemohon',
+                        email: 'pemohon@demo.id',
+                        redirectPath: '/pemohon/dashboard',
+                        badgeClass: 'bg-blue-100 text-selaras-royal'
+                    },
+                    {
+                        key: 'surabaya',
+                        label: 'Petugas Samsat Surabaya Selatan',
+                        roleLabel: 'SBY-01',
+                        email: 'petugas.surabaya@demo.id',
+                        redirectPath: '/petugas/dashboard',
+                        badgeClass: 'bg-indigo-100 text-indigo-800'
+                    },
+                    {
+                        key: 'sleman',
+                        label: 'Petugas Samsat Sleman',
+                        roleLabel: 'SLM-01',
+                        email: 'petugas.sleman@demo.id',
+                        redirectPath: '/petugas/dashboard',
+                        badgeClass: 'bg-emerald-100 text-selaras-emerald'
+                    },
+                    {
+                        key: 'jogja',
+                        label: 'Petugas Samsat Kota Yogyakarta',
+                        roleLabel: 'YK-01',
+                        email: 'petugas.jogja@demo.id',
+                        redirectPath: '/petugas/dashboard',
+                        badgeClass: 'bg-teal-100 text-teal-800'
+                    }
+                ],
+
+                // 5 Kasus Pengajuan Uji Seeder (PRD.md Bagian 9)
+                trackingCases: [
+                    {
+                        code: 'MUT-2026-00142',
+                        ownerAlias: 'Dimas Pratama',
+                        initials: 'DP',
+                        avatarBg: 'bg-selaras-royal',
+                        plate: 'L 4521 XY',
+                        corridorTitle: 'Surabaya → Sleman → Yogyakarta',
+                        routeSummary: 'Surabaya Selatan → Bantuan Sleman → Kota Yogyakarta',
+                        status: 'awaiting_helper_check',
+                        shortStatus: 'Cek Fisik',
+                        statusLabel: 'Menunggu Cek Fisik Bantuan',
+                        badgeClass: 'bg-blue-100 text-selaras-royal',
+                        maskedNik: '3578********0142',
+                        fiscalNumber: null,
+                        tempPermitExpiry: null,
+                        physicalHash: null,
+                        pickupSchedule: null,
+                        quote: '“Berkas KTP, STNK, dan BPKB saya langsung disetujui Samsat Surabaya Selatan secara daring. Sekarang tinggal cek fisik motor di Samsat Sleman tanpa perlu mudik.”',
+                        timeline: [
+                            { title: 'Seluruh Berkas Awal Disetujui Samsat Surabaya Selatan', time: '10 Des 2026, 11:30', desc: 'SLA petugas dijeda; batas kedatangan cek fisik pemohon 7 hari di Samsat Sleman.', overdue: false },
+                            { title: 'Pengajuan Mutasi Diterima Sistem', time: '10 Des 2026, 08:45', desc: 'Dokumen awal tersimpan aman pada private storage.', overdue: false }
+                        ]
+                    },
+                    {
+                        code: 'MUT-2026-00119',
+                        ownerAlias: 'Nadia Kusuma',
+                        initials: 'NK',
+                        avatarBg: 'bg-selaras-emerald',
+                        plate: 'N 1829 AB → AB 1945 XY',
+                        corridorTitle: 'Malang → Kota Yogyakarta',
+                        routeSummary: 'Malang Kota → Bantuan YK-01 → Kota Yogyakarta',
+                        status: 'completed',
+                        shortStatus: 'Selesai',
+                        statusLabel: 'Mutasi Selesai',
+                        badgeClass: 'bg-emerald-100 text-emerald-800',
+                        maskedNik: '3578********0002',
+                        fiscalNumber: 'FISK/MLG-01/2026/12/00119',
+                        tempPermitExpiry: 'Aktif s.d. 08 Januari 2027 (30 Hari)',
+                        physicalHash: '8a9f3e7b1c4d2a60e5f98b31d2c7a4e190b5c8d7f3e21a4b6c8d9e0f1a2b3c4d',
+                        pickupSchedule: 'Kamis, 17 Desember 2026 pukul 09.00–12.00 WIB — Loket Mutasi Masuk Samsat Kota Yogyakarta',
+                        quote: '“Cek fisik mobil langsung di Samsat Tujuan Kota Yogyakarta, bayar PNBP Rp925.000 sekali lewat VA, dan e-Fiskal ber-QR Code langsung bisa diunduh!”',
+                        timeline: [
+                            { title: 'Mutasi Selesai & Pelat Baru Diterbitkan (AB 1945 XY)', time: '10 Des 2026, 14:20', desc: 'Bukti bayar VA Rp925.000 tervalidasi oleh Samsat Kota Yogyakarta.', overdue: false },
+                            { title: 'e-Fiskal & Surat Jalan 30 Hari Terbit', time: '09 Des 2026, 15:10', desc: 'Cabut berkas disahkan Samsat Malang Kota dengan hash SHA-256 tervalidasi.', overdue: false },
+                            { title: 'Cek Fisik Bantuan Selesai di Samsat Kota Yogyakarta', time: '09 Des 2026, 10:05', desc: 'Nomor rangka & mesin cocok 100% dengan data BPKB.', overdue: false }
+                        ]
+                    },
+                    {
+                        code: 'MUT-2026-00138',
+                        ownerAlias: 'Bagas Wijaya',
+                        initials: 'BW',
+                        avatarBg: 'bg-amber-500',
+                        plate: 'AG 3102 KB',
+                        corridorTitle: 'Kediri → Sleman → Yogyakarta',
+                        routeSummary: 'Kediri Kota → Bantuan Sleman → Kota Yogyakarta',
+                        status: 'revision_needed',
+                        shortStatus: 'Revisi 1 File',
+                        statusLabel: 'Perlu Revisi Dokumen',
+                        badgeClass: 'bg-amber-100 text-amber-800',
+                        maskedNik: '3506********0138',
+                        fiscalNumber: null,
+                        tempPermitExpiry: null,
+                        physicalHash: null,
+                        pickupSchedule: null,
+                        quote: '“Foto BPKB saya sempat buram, tapi tidak perlu mengulang pengajuan dari awal. KTP & STNK sudah terkunci disetujui, cukup unggah ulang BPKB saja.”',
+                        timeline: [
+                            { title: 'Revisi Parsial Diminta (BPKB)', time: '10 Des 2026, 10:15', desc: 'KTP & STNK terkunci disetujui. Catatan petugas Kediri: "Foto BPKB buram".', overdue: false },
+                            { title: 'Pengajuan Mutasi Masuk Antrean', time: '09 Des 2026, 16:00', desc: 'Menunggu verifikasi berkas Samsat Kediri Kota.', overdue: false }
+                        ]
+                    },
+                    {
+                        code: 'MUT-2026-00130',
+                        ownerAlias: 'Rina Handayani',
+                        initials: 'RH',
+                        avatarBg: 'bg-indigo-600',
+                        plate: 'L 2910 RT',
+                        corridorTitle: 'Surabaya → Kota Yogyakarta',
+                        routeSummary: 'Surabaya Selatan → Bantuan YK-01 → Kota Yogyakarta',
+                        status: 'payment_verification',
+                        shortStatus: 'Cek Bayar',
+                        statusLabel: 'Verifikasi Pembayaran',
+                        badgeClass: 'bg-indigo-100 text-indigo-800',
+                        maskedNik: '3578********0130',
+                        fiscalNumber: 'FISK/SBY-01/2026/12/00130',
+                        tempPermitExpiry: 'Aktif s.d. 09 Januari 2027 (30 Hari)',
+                        physicalHash: '3f1c7e8d9a2b4c5d6e7f8091a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1',
+                        pickupSchedule: null,
+                        quote: '“Pembayaran Single-Billing VA Rp535.000 jauh lebih tenang karena alokasi kas Asal dan Tujuan terlihat rinci dan tidak ada biaya tambahan tersembunyi.”',
+                        timeline: [
+                            { title: 'Bukti Pembayaran VA 8810 2026 00130 Diunggah', time: '10 Des 2026, 13:10', desc: 'Menunggu verifikasi Samsat Kota Yogyakarta (SLA 12 jam).', overdue: false },
+                            { title: 'e-Fiskal Terbit & Berkas Diterima Tujuan', time: '09 Des 2026, 17:40', desc: 'Tagihan Single-Billing PNBP Rp535.000 diterbitkan.', overdue: false }
+                        ]
+                    },
+                    {
+                        code: 'MUT-2026-00145',
+                        ownerAlias: 'Fajar Santoso',
+                        initials: 'FS',
+                        avatarBg: 'bg-rose-600',
+                        plate: 'L 6093 WQ',
+                        corridorTitle: 'Surabaya → Sleman → Yogyakarta',
+                        routeSummary: 'Surabaya Selatan → Bantuan Sleman → Kota Yogyakarta',
+                        status: 'pending_doc_check',
+                        shortStatus: 'SLA Overdue',
+                        statusLabel: 'Verifikasi Berkas (SLA Overdue)',
+                        badgeClass: 'bg-rose-100 text-rose-800',
+                        maskedNik: '3578********0145',
+                        fiscalNumber: null,
+                        tempPermitExpiry: null,
+                        physicalHash: null,
+                        pickupSchedule: null,
+                        quote: '“Begitu antrean melewati batas SLA 24 jam, sistem langsung memberi penanda merah transparan sehingga kantor Samsat terkait segera memprioritaskan berkas.”',
+                        timeline: [
+                            { title: 'Melewati Batas SLA Pemeriksaan Berkas (+24 Jam)', time: '10 Des 2026, 16:00', desc: 'Antrean di Samsat Surabaya Selatan ditandai merah untuk akuntabilitas SLA.', overdue: true },
+                            { title: 'Pengajuan Mutasi Diterima Sistem', time: '09 Des 2026, 13:00', desc: 'Berkas awal KTP, STNK, BPKB diunggah pemohon.', overdue: false }
+                        ]
+                    }
+                ],
+
+                // Getter 3 Kartu Aktif pada Carousel (Tengah Menonjol)
+                get visibleCases() {
+                    const total = this.trackingCases.length;
+                    const c1 = this.trackingCases[this.carouselIndex % total];
+                    const c2 = this.trackingCases[(this.carouselIndex + 1) % total];
+                    const c3 = this.trackingCases[(this.carouselIndex + 2) % total];
+                    return [c1, c2, c3];
+                },
+
+                // Getter Rincian Tarif PNBP sesuai PRD.md FR-02
+                get pnbpBreakdown() {
+                    if (this.calc.category === 'roda_4_plus') {
+                        return {
+                            mutasiKeluar: 250000,
+                            stnk: 200000,
+                            tnkb: 100000,
+                            bpkb: 375000,
+                            origin: 250000,
+                            dest: 675000,
+                            total: 925000
+                        };
+                    }
+                    return {
+                        mutasiKeluar: 150000,
+                        stnk: 100000,
+                        tnkb: 60000,
+                        bpkb: 225000,
+                        origin: 150000,
+                        dest: 385000,
+                        total: 535000
+                    };
+                },
+
+                formatRupiah(amount) {
+                    return 'Rp' + Number(amount).toLocaleString('id-ID');
+                },
+
+                prevCase() {
+                    const total = this.trackingCases.length;
+                    this.carouselIndex = (this.carouselIndex - 1 + total) % total;
+                },
+
+                nextCase() {
+                    const total = this.trackingCases.length;
+                    this.carouselIndex = (this.carouselIndex + 1) % total;
+                },
+
+                showToast(type, title, message) {
+                    this.toast.type = type;
+                    this.toast.title = title;
+                    this.toast.message = message;
+                    this.toast.show = true;
+                    if (this.toast.timer) clearTimeout(this.toast.timer);
+                    this.toast.timer = setTimeout(() => {
+                        this.toast.show = false;
+                    }, 4200);
+                },
+
+                verifyTracking() {
+                    const cleanCode = (this.trackingQuery || '').trim().toUpperCase();
+                    if (!cleanCode) {
+                        this.showToast('error', 'Kode Tracking Kosong', 'Masukkan kode seperti MUT-2026-00119 untuk verifikasi publik.');
+                        return;
+                    }
+                    const found = this.trackingCases.find(c => c.code === cleanCode) || null;
+                    this.trackingModal.data = found;
+                    this.trackingModal.open = true;
+                },
+
+                openTrackingByCode(code) {
+                    this.trackingQuery = code;
+                    const found = this.trackingCases.find(c => c.code === code) || null;
+                    this.trackingModal.data = found;
+                    this.trackingModal.open = true;
+                },
+
+                openTrackingModal(item) {
+                    this.trackingQuery = item.code;
+                    this.trackingModal.data = item;
+                    this.trackingModal.open = true;
+                },
+
+                // Salin ke clipboard menggunakan execCommand agar aman di dalam iframe preview
+                copyTrackingCode(code) {
+                    try {
+                        const textarea = document.createElement('textarea');
+                        textarea.value = code;
+                        textarea.setAttribute('readonly', '');
+                        textarea.style.position = 'absolute';
+                        textarea.style.left = '-9999px';
+                        document.body.appendChild(textarea);
+                        textarea.select();
+                        document.execCommand('copy');
+                        document.body.removeChild(textarea);
+                        this.showToast('success', 'Kode Disalin', `Kode ${code} berhasil disalin ke papan klip.`);
+                    } catch (err) {
+                        this.showToast('error', 'Gagal Menyalin', 'Silakan salin kode secara manual.');
+                    }
+                },
+
+                openDemoModal() {
+                    this.demoModalOpen = true;
+                },
+
+                simulateDemoLogin(acc) {
+                    this.demoModalOpen = false;
+                    this.showToast(
+                        'success',
+                        `Demo Login: ${acc.label}`,
+                        `Pada aplikasi Laravel SELARAS, tombol ini mengarahkan ke ${acc.redirectPath} (${acc.email}).`
+                    );
+                },
+
+                closeAllModals() {
+                    this.trackingModal.open = false;
+                    this.demoModalOpen = false;
+                    this.mobileMenuOpen = false;
+                }
+            };
+        }
+    </script>
+</body>
+</html>

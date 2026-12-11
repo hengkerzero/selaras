@@ -21,23 +21,34 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="min-h-screen flex flex-col bg-[#F7F9FB] font-sans text-slate-700 antialiased">
+        <a
+            href="#main-content"
+            class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-[#0F766E] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:outline-none focus:ring-2 focus:ring-[#0F766E] focus:ring-offset-2"
+        >
+            Lewati ke konten utama
+        </a>
+
         @include('layouts.navigation')
 
-        <!-- Page Heading -->
-        @isset($header)
-            <header class="border-b border-slate-200 bg-white">
-                <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-                    {{ $header }}
+        <div class="relative flex-1 overflow-x-clip bg-[#F7F9FB]">
+            <x-selaras-page-backdrop />
+
+            <!-- Page Heading -->
+            @isset($header)
+                <div class="relative z-10 mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
+                    <header class="rounded-2xl border border-slate-200 bg-white px-6 py-6 shadow-sm sm:px-8">
+                        {{ $header }}
+                    </header>
                 </div>
-            </header>
-        @endisset
+            @endisset
 
-        <!-- Page Content -->
-        <main class="flex-1">
-            {{ $slot }}
-        </main>
+            <!-- Page Content -->
+            <main id="main-content" class="relative z-10 pb-14">
+                {{ $slot }}
+            </main>
+        </div>
 
-        <footer class="mt-10 border-t-2 border-[#0F766E] bg-[#142B4F] px-4 py-2.5 text-center text-[11px] text-slate-200">
+        <footer class="border-t-2 border-[#0F766E] bg-[#09162B] px-4 py-3 text-center text-[11px] text-slate-200">
             &copy; 2026 SELARAS — Sentral Layanan Registrasi &amp; Mutasi Antar Samsat.
         </footer>
 
