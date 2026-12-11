@@ -102,4 +102,29 @@ class UiComponentsTest extends TestCase
         $authView->assertSee('Budi Santoso');
         $authView->assertSee('Konten Pemohon');
     }
+
+    public function test_all_shared_web_layouts_render_unified_wave_backdrop_and_no_slop_tokens(): void
+    {
+        $user = User::factory()->create(['name' => 'Citra Dewi']);
+
+        $selarasHtml = (string) $this->actingAs($user)->blade(
+            '<x-selaras-layout title="Uji Gelombang"><p>Uji Selaras</p></x-selaras-layout>'
+        );
+        $appHtml = (string) $this->actingAs($user)->blade(
+            '<x-app-layout><x-slot name="header"><h1>Profil</h1></x-slot><p>Uji App</p></x-app-layout>'
+        );
+        $guestHtml = (string) $this->blade(
+            '<x-guest-layout><p>Uji Tamu</p></x-guest-layout>'
+        );
+
+        foreach ([$selarasHtml, $appHtml, $guestHtml] as $html) {
+            $this->assertStringContainsString('viewBox="0 0 1440 320"', $html);
+            $this->assertStringContainsString('viewBox="0 0 1440 180"', $html);
+            $this->assertStringContainsString('bg-[#142B4F]', $html);
+
+            foreach (['bg-gradient-', 'backdrop-blur', 'indigo-', 'purple-', 'violet-', 'text-slate-400', 'bg-black', 'window.alert(', 'window.confirm('] as $forbidden) {
+                $this->assertStringNotContainsString($forbidden, $html);
+            }
+        }
+    }
 }

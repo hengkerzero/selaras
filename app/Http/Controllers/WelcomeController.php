@@ -3,16 +3,19 @@
 namespace App\Http\Controllers;
 
 use App\Enums\MutationStatus;
+use App\Models\MutationLog;
 use App\Models\MutationRequest;
+use App\Models\SamsatOffice;
 use App\Models\User;
 use App\Support\SelarasFormatter;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 
 class WelcomeController extends Controller
 {
     /**
-     * Tampilkan halaman selamat datang pasca-login untuk seluruh peran (pemohon dan petugas_samsat).
+     * Tampilkan halaman beranda pasca-login untuk seluruh peran (pemohon dan petugas_samsat).
      */
     public function __invoke(Request $request): View
     {
@@ -20,11 +23,9 @@ class WelcomeController extends Controller
         $user = $request->user();
         $isPetugas = $user->role === 'petugas_samsat';
 
-        if ($isPetugas) {
-            $summary = $this->buildPetugasSummary($user);
-        } else {
-            $summary = $this->buildPemohonSummary($user);
-        }
+        $summary = $isPetugas
+            ? $this->buildPetugasSummary($user)
+            : $this->buildPemohonSummary($user);
 
         return view('welcome', [
             'user' => $user,
@@ -32,18 +33,41 @@ class WelcomeController extends Controller
             'office' => $summary['office'],
             'stats' => $summary['stats'],
             'featuredMutation' => $summary['featuredMutation'],
+            'recentMutations' => $summary['recentMutations'],
+            'recentLogs' => $summary['recentLogs'],
+            'slaTargets' => [
+                'verifikasi' => '24 Jam',
+                'bayar' => '12 Jam',
+                'jeda' => 'Dijeda saat menunggu Pemohon / Cek Fisik Bantuan',
+            ],
+            'referenceTariffs' => [
+                [
+                    'label' => 'Roda 2 / Roda 3',
+                    'asal' => 150000,
+                    'tujuan' => 385000,
+                    'total' => 535000,
+                ],
+                [
+                    'label' => 'Roda 4 atau Lebih',
+                    'asal' => 250000,
+                    'tujuan' => 675000,
+                    'total' => 925000,
+                ],
+            ],
             'primaryRoute' => $isPetugas ? route('petugas.dashboard') : route('pemohon.dashboard'),
             'primaryLabel' => $isPetugas ? 'Buka Antrean Petugas' : 'Buka Dashboard Pemohon',
         ]);
     }
 
     /**
-     * Susun ringkasan antrean kantor untuk akun petugas Samsat tanpa N+1 query.
+     * Susun ringkasan antrean kantor, 4 berkas teratas, dan log audit terbaru untuk petugas Samsat.
      *
      * @return array{
-     *     office: \App\Models\SamsatOffice|null,
+     *     office: SamsatOffice|null,
      *     stats: array{total: int, keluar: int, bantuan: int, masuk: int, overdue: int},
-     *     featuredMutation: MutationRequest|null
+     *     featuredMutation: MutationRequest|null,
+     *     recentMutations: Collection<int, MutationRequest>,
+     *     recentLogs: Collection<int, MutationLog>
      * }
      */
     private function buildPetugasSummary(User $user): array
@@ -65,6 +89,8 @@ class WelcomeController extends Controller
                     'overdue' => 0,
                 ],
                 'featuredMutation' => null,
+                'recentMutations' => new Collection,
+                'recentLogs' => new Collection,
             ];
         }
 
@@ -128,16 +154,20 @@ class WelcomeController extends Controller
                 'overdue' => $overdue,
             ],
             'featuredMutation' => $featuredMutation,
+            'recentMutations' => $officeQueue->take(4)->values(),
+            'recentLogs' => $this->fetchRecentLogs(officeId: $officeId),
         ];
     }
 
     /**
-     * Susun ringkasan pengajuan mutasi pribadi untuk pemohon tanpa N+1 query.
+     * Susun ringkasan pengajuan pribadi, 4 pengajuan terbaru, dan riwayat log progres pemohon.
      *
      * @return array{
      *     office: null,
      *     stats: array{total: int, active: int, urgent: int, completed: int},
-     *     featuredMutation: MutationRequest|null
+     *     featuredMutation: MutationRequest|null,
+     *     recentMutations: Collection<int, MutationRequest>,
+     *     recentLogs: Collection<int, MutationLog>
      * }
      */
     private function buildPemohonSummary(User $user): array
@@ -159,6 +189,10 @@ class WelcomeController extends Controller
             fn (MutationRequest $item): bool => MutationStatus::from($item->status)->isActive()
         ) ?? $mutations->first();
 
+        $recentLogs = $mutations->isEmpty()
+            ? new Collection
+            : $this->fetchRecentLogs(userId: (int) $user->id);
+
         return [
             'office' => null,
             'stats' => [
@@ -172,6 +206,42 @@ class WelcomeController extends Controller
                 'completed' => $mutations->where('status', MutationStatus::COMPLETED->value)->count(),
             ],
             'featuredMutation' => $featuredMutation,
+            'recentMutations' => $mutations->take(4)->values(),
+            'recentLogs' => $recentLogs,
         ];
+    }
+
+    /**
+     * Ambil maksimal 4 log transisi terbaru secara terisolasi berdasarkan pemilik atau kantor Samsat.
+     *
+     * @return Collection<int, MutationLog>
+     */
+    private function fetchRecentLogs(?int $userId = null, ?int $officeId = null): Collection
+    {
+        return MutationLog::query()
+            ->join('mutation_requests', 'mutation_requests.id', '=', 'mutation_logs.mutation_request_id')
+            ->when($userId !== null, function ($query) use ($userId): void {
+                $query->where('mutation_requests.user_id', $userId);
+            })
+            ->when($officeId !== null, function ($query) use ($officeId): void {
+                $query->where(function ($q) use ($officeId): void {
+                    $q->where('mutation_requests.origin_office_id', $officeId)
+                        ->orWhere('mutation_requests.helper_office_id', $officeId)
+                        ->orWhere('mutation_requests.dest_office_id', $officeId);
+                });
+            })
+            ->latest('mutation_logs.created_at')
+            ->limit(4)
+            ->get([
+                'mutation_logs.id',
+                'mutation_logs.mutation_request_id',
+                'mutation_logs.status_from',
+                'mutation_logs.status_to',
+                'mutation_logs.title',
+                'mutation_logs.description',
+                'mutation_logs.is_sla_overdue',
+                'mutation_logs.created_at',
+                'mutation_requests.tracking_code as tracking_code',
+            ]);
     }
 }

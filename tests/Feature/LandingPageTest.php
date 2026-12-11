@@ -108,4 +108,24 @@ class LandingPageTest extends TestCase
         $response->assertSee('75%');
         $response->assertSee('3/4 tahap selesai tepat waktu');
     }
+
+    public function test_landing_page_renders_layered_wave_backgrounds_mascot_and_anti_slop_invariants(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $response->assertSee('viewBox="0 0 1440 820"', false);
+        $response->assertSee('viewBox="0 0 760 720"', false);
+        $response->assertSee('viewBox="0 0 1440 860"', false);
+        $response->assertSee('mascot-selaras.webp');
+        $response->assertSee('Tanpa Pulang Kampung');
+        $response->assertSee('Mutasi Mudah');
+        $response->assertSee('Cukup 4 Langkah');
+        $response->assertSee('logo-selaras.webp');
+
+        $html = (string) $response->getContent();
+        foreach (['bg-gradient-', 'backdrop-blur', 'indigo-', 'purple-', 'violet-', 'text-slate-400', 'bg-black', 'window.alert(', 'window.confirm('] as $forbidden) {
+            $this->assertStringNotContainsString($forbidden, $html);
+        }
+    }
 }

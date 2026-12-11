@@ -31,30 +31,43 @@
         @include('layouts.navigation')
 
         @isset($header)
-            <header class="border-b border-slate-200 bg-white">
-                <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-                    {{ $header }}
+            <div class="relative flex-1 overflow-x-clip bg-[#F7F9FB]">
+                <x-selaras-page-backdrop />
+
+                <div class="relative z-10 mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
+                    <header class="rounded-2xl border border-slate-200 bg-white px-6 py-6 shadow-sm sm:px-8">
+                        {{ $header }}
+                    </header>
                 </div>
-            </header>
+
+                <main id="main-content" class="relative z-10 pb-14">
+                    {{ $slot ?? '' }}
+                    @yield('content')
+                </main>
+            </div>
+        @else
+            <div class="relative flex-1 overflow-x-clip bg-[#F7F9FB]">
+                <x-selaras-page-backdrop />
+
+                <main id="main-content" class="relative z-10 pb-14">
+                    {{ $slot ?? '' }}
+                    @yield('content')
+                </main>
+            </div>
         @endisset
 
-        <main id="main-content" class="flex-1">
-            {{ $slot ?? '' }}
-            @yield('content')
-        </main>
-
-        <footer class="mt-10 border-t border-slate-200 bg-white">
-            <div class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-5 text-xs text-slate-600 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+        <footer class="border-t border-white/10 bg-[#0E203C] text-slate-200">
+            <div class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-5 text-xs text-slate-300 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
                 <div class="flex items-center gap-2">
-                    <span class="text-sm font-extrabold tracking-wide text-[#142B4F]">SELARAS</span>
-                    <span class="text-slate-600">•</span>
+                    <span class="text-sm font-extrabold tracking-wide text-white">SELARAS</span>
+                    <span class="text-slate-300">•</span>
                     <span>Sentral Layanan Registrasi &amp; Mutasi Antar Samsat</span>
                 </div>
-                <div class="font-medium text-slate-600">
+                <div class="font-medium text-slate-300">
                     <span>Transparansi PNBP PP No. 76/2020 &amp; UU HKPD • Audit SLA Real-Time</span>
                 </div>
             </div>
-            <div class="border-t-2 border-[#0F766E] bg-[#142B4F] px-4 py-2.5 text-center text-[11px] text-slate-200">
+            <div class="border-t-2 border-[#0F766E] bg-[#09162B] px-4 py-2.5 text-center text-[11px] text-slate-200">
                 &copy; 2026 SELARAS — Sentral Layanan Registrasi &amp; Mutasi Antar Samsat.
             </div>
         </footer>

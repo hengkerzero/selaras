@@ -93,11 +93,11 @@
         </div>
     </div>
 
-    {{-- Navbar Ringkas --}}
-    <nav class="sticky top-0 z-30 bg-white border-b border-slate-200" aria-label="Navigasi utama">
+    {{-- Navbar Ringkas (Menyatu dengan Latar Deep Navy Wave Hero) --}}
+    <nav class="sticky top-0 z-30 bg-[#142B4F] border-b border-white/15" aria-label="Navigasi utama">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between gap-4 py-4">
-                <a href="#beranda" class="flex items-center gap-2.5 rounded-lg p-1 focus:outline-none focus:ring-2 focus:ring-[#0F766E] focus:ring-offset-2">
+                <a href="#beranda" class="flex items-center gap-2.5 rounded-lg p-1 focus:outline-none focus:ring-2 focus:ring-[#5EEAD4] focus:ring-offset-2 focus:ring-offset-[#142B4F]">
                     <picture class="shrink-0">
                         <source srcset="{{ asset('images/logo-selaras.webp') }}" type="image/webp">
                         <img
@@ -106,40 +106,40 @@
                             class="w-9 h-9 object-contain"
                         >
                     </picture>
-                    <span class="font-extrabold tracking-wide text-lg text-[#142B4F]">SELARAS</span>
+                    <span class="font-extrabold tracking-wide text-lg text-white">SELARAS</span>
                 </a>
 
-                <div class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-700">
-                    <a href="#layanan" class="hover:text-[#0F766E] transition-colors">Layanan</a>
-                    <a href="#alur-mutasi" class="hover:text-[#0F766E] transition-colors">Alur Mutasi</a>
-                    <a href="#transparansi-pnbp" class="hover:text-[#0F766E] transition-colors">PNBP &amp; SLA</a>
-                    <a href="#verifikasi-publik" class="hover:text-[#0F766E] transition-colors">Verifikasi</a>
+                <div class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-200">
+                    <a href="#layanan" class="hover:text-white transition-colors">Layanan</a>
+                    <a href="#alur-mutasi" class="hover:text-white transition-colors">Alur Mutasi</a>
+                    <a href="#transparansi-pnbp" class="hover:text-white transition-colors">PNBP &amp; SLA</a>
+                    <a href="#verifikasi-publik" class="hover:text-white transition-colors">Verifikasi</a>
                 </div>
 
                 <div class="flex items-center gap-3">
                     @auth
                         <a
                             href="{{ $dashboardUrl }}"
-                            class="px-4 py-2 rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white text-xs sm:text-sm font-semibold shadow-xs transition-colors focus:outline-none focus:ring-2 focus:ring-[#0F766E] focus:ring-offset-2"
+                            class="px-4 py-2 rounded-full bg-[#0F766E] hover:bg-[#115E59] text-white text-xs sm:text-sm font-semibold shadow-xs transition-colors focus:outline-none focus:ring-2 focus:ring-[#5EEAD4] focus:ring-offset-2 focus:ring-offset-[#142B4F]"
                         >
                             Buka Dashboard
                         </a>
                     @else
-                        <a href="{{ route('login') }}" class="hidden sm:inline-flex text-sm font-semibold text-[#142B4F] hover:text-[#0F766E] px-2.5 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0F766E] focus:ring-offset-2">
+                        <a href="{{ route('login') }}" class="hidden sm:inline-flex text-sm font-semibold text-slate-100 hover:text-white px-2.5 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#5EEAD4] focus:ring-offset-2 focus:ring-offset-[#142B4F]">
                             Masuk
                         </a>
                         @if ($demoMode)
                             <button
                                 type="button"
                                 @click="openDemoModal()"
-                                class="px-4 py-2 rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white text-xs sm:text-sm font-semibold shadow-xs transition-colors focus:outline-none focus:ring-2 focus:ring-[#0F766E] focus:ring-offset-2"
+                                class="px-4 py-2 rounded-full bg-[#0F766E] hover:bg-[#115E59] text-white text-xs sm:text-sm font-semibold shadow-xs transition-colors focus:outline-none focus:ring-2 focus:ring-[#5EEAD4] focus:ring-offset-2 focus:ring-offset-[#142B4F]"
                             >
                                 Demo 1-Klik
                             </button>
                         @else
                             <a
                                 href="{{ route('register') }}"
-                                class="px-4 py-2 rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white text-xs sm:text-sm font-semibold shadow-xs transition-colors focus:outline-none focus:ring-2 focus:ring-[#0F766E] focus:ring-offset-2"
+                                class="px-4 py-2 rounded-full bg-[#0F766E] hover:bg-[#115E59] text-white text-xs sm:text-sm font-semibold shadow-xs transition-colors focus:outline-none focus:ring-2 focus:ring-[#5EEAD4] focus:ring-offset-2 focus:ring-offset-[#142B4F]"
                             >
                                 Daftar
                             </a>
@@ -149,7 +149,7 @@
                     <button
                         type="button"
                         @click="mobileMenuOpen = !mobileMenuOpen"
-                        class="md:hidden p-2 rounded-lg border border-slate-200 text-[#142B4F] hover:bg-[#F7F9FB] focus:outline-none focus:ring-2 focus:ring-[#0F766E] focus:ring-offset-2"
+                        class="md:hidden p-2 rounded-lg border border-white/20 text-white hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-[#5EEAD4] focus:ring-offset-2 focus:ring-offset-[#142B4F]"
                         aria-label="Buka menu navigasi"
                         :aria-expanded="mobileMenuOpen"
                     >
@@ -163,36 +163,74 @@
                 </div>
             </div>
 
-            <div x-cloak x-show="mobileMenuOpen" class="md:hidden pb-4 space-y-1.5 border-t border-slate-200 pt-3">
-                <a @click="mobileMenuOpen = false" href="#layanan" class="block px-3.5 py-2 rounded-lg text-slate-700 hover:bg-[#F7F9FB] text-sm">Layanan</a>
-                <a @click="mobileMenuOpen = false" href="#alur-mutasi" class="block px-3.5 py-2 rounded-lg text-slate-700 hover:bg-[#F7F9FB] text-sm">Alur Mutasi</a>
-                <a @click="mobileMenuOpen = false" href="#transparansi-pnbp" class="block px-3.5 py-2 rounded-lg text-slate-700 hover:bg-[#F7F9FB] text-sm">PNBP &amp; SLA</a>
-                <a @click="mobileMenuOpen = false" href="#verifikasi-publik" class="block px-3.5 py-2 rounded-lg text-slate-700 hover:bg-[#F7F9FB] text-sm">Verifikasi</a>
+            <div x-cloak x-show="mobileMenuOpen" class="md:hidden pb-4 space-y-1.5 border-t border-white/10 pt-3">
+                <a @click="mobileMenuOpen = false" href="#layanan" class="block px-3.5 py-2 rounded-lg text-slate-200 hover:bg-white/10 text-sm">Layanan</a>
+                <a @click="mobileMenuOpen = false" href="#alur-mutasi" class="block px-3.5 py-2 rounded-lg text-slate-200 hover:bg-white/10 text-sm">Alur Mutasi</a>
+                <a @click="mobileMenuOpen = false" href="#transparansi-pnbp" class="block px-3.5 py-2 rounded-lg text-slate-200 hover:bg-white/10 text-sm">PNBP &amp; SLA</a>
+                <a @click="mobileMenuOpen = false" href="#verifikasi-publik" class="block px-3.5 py-2 rounded-lg text-slate-200 hover:bg-white/10 text-sm">Verifikasi</a>
             </div>
         </div>
     </nav>
 
-    {{-- SECTION 1: HERO (Lapang, Ringkas, Maskot 3D Tanpa Kotak Berat) --}}
-    <header id="beranda" class="bg-white py-16 sm:py-24 lg:py-28 border-b border-slate-200">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-                <div class="lg:col-span-6 space-y-7">
-                    <p class="text-xs font-bold uppercase tracking-wider text-[#0F766E]">
+    {{-- SECTION 1 + 2: HERO GELOMBANG BERLAPIS + 4 KARTU MELINTASI BATAS GELOMBANG --}}
+    <div id="beranda" class="relative overflow-hidden bg-[#F7F9FB] border-b border-slate-200">
+        {{-- Latar Belakang Gelombang Deep Navy Berlapis & Elemen Geometris Halus --}}
+        <div class="pointer-events-none absolute inset-x-0 top-0 h-[1180px] sm:h-[1020px] lg:h-[820px] overflow-hidden" aria-hidden="true">
+            <svg class="w-full h-full" viewBox="0 0 1440 820" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+                {{-- Kanvas Utama Deep Institutional Navy dengan Potongan Gelombang Bawah --}}
+                <path d="M0,0 L1440,0 L1440,700 C1210,765 900,790 560,745 C290,710 120,685 0,635 Z" fill="#142B4F"/>
+
+                {{-- Sorotan Lapisan Navy Lembut di Belakang Maskot Kanan agar Siluet Tetap Tajam --}}
+                <path d="M740,25 C980,-10 1240,30 1440,110 L1440,470 C1240,515 990,460 820,340 C710,262 640,42 740,25 Z" fill="#21467A" fill-opacity="0.62"/>
+
+                {{-- Lapisan Pita Translucent 1 (Miring Lembut Kiri ke Kanan) --}}
+                <path d="M-40,155 C260,80 510,275 840,225 C1120,182 1290,75 1480,140 L1480,360 C1230,295 1030,435 725,415 C415,395 210,260 -40,340 Z" fill="#FFFFFF" fill-opacity="0.06"/>
+
+                {{-- Lapisan Pita Deep Teal Teredam di Bawah Gelombang --}}
+                <path d="M0,470 C290,575 565,515 880,595 C1120,655 1300,625 1440,565 L1440,700 C1210,765 900,790 560,745 C290,710 120,685 0,635 Z" fill="#0F766E" fill-opacity="0.22"/>
+
+                {{-- Pita Bayangan Tipis di Atas Kanvas Paper (#F7F9FB) --}}
+                <path d="M0,635 C120,685 290,710 560,745 C900,790 1210,765 1440,700 L1440,730 C1195,795 885,815 545,772 C280,738 115,710 0,660 Z" fill="#142B4F" fill-opacity="0.10"/>
+
+                {{-- Kapsul Diagonal & Cincin Geometris Halus --}}
+                <rect x="85" y="138" width="160" height="44" rx="22" transform="rotate(-24 85 138)" fill="#FFFFFF" fill-opacity="0.06"/>
+                <rect x="1190" y="340" width="190" height="48" rx="24" transform="rotate(-28 1190 340)" fill="#5EEAD4" fill-opacity="0.07"/>
+                <rect x="380" y="455" width="120" height="30" rx="15" transform="rotate(-22 380 455)" fill="#FFFFFF" fill-opacity="0.05"/>
+                <circle cx="48" cy="245" r="74" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="2"/>
+                <circle cx="48" cy="245" r="46" fill="#FFFFFF" fill-opacity="0.04"/>
+                <path d="M645 58 Q655 46 665 58 T685 58 T705 58 T725 58 T745 58" stroke="#5EEAD4" stroke-opacity="0.55" stroke-width="2.5" stroke-linecap="round"/>
+                <g stroke="#FBBF24" stroke-opacity="0.65" stroke-width="2.2" stroke-linecap="round">
+                    <path d="M46 68L58 80M58 68L46 80"/>
+                </g>
+                <g stroke="#FFFFFF" stroke-opacity="0.50" stroke-width="2.2" stroke-linecap="round">
+                    <path d="M845 128V142M838 135H852"/>
+                </g>
+                <rect x="1320" y="295" width="18" height="18" rx="3" transform="rotate(45 1320 295)" fill="#5EEAD4" fill-opacity="0.22" stroke="#5EEAD4" stroke-opacity="0.65" stroke-width="1.8"/>
+                <circle cx="1378" cy="230" r="9" stroke="#FFFFFF" stroke-opacity="0.40" stroke-width="2"/>
+                <line x1="1265" y1="620" x2="1365" y2="545" stroke="#5EEAD4" stroke-opacity="0.40" stroke-width="2" stroke-dasharray="6 6" stroke-linecap="round"/>
+            </svg>
+        </div>
+
+        {{-- SECTION 1: HERO --}}
+        <header class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-10 sm:pt-16 lg:pt-20 lg:pb-12">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+                <div class="lg:col-span-6 space-y-6">
+                    <p class="text-xs font-bold uppercase tracking-wider text-[#99F6E4]">
                         SELARAS — Sentral Layanan Registrasi &amp; Mutasi Antar Samsat
                     </p>
 
-                    <h1 class="text-3xl sm:text-4xl lg:text-[2.8rem] font-extrabold text-[#142B4F] leading-[1.15] tracking-tight">
+                    <h1 class="text-3xl sm:text-4xl lg:text-[2.8rem] font-extrabold text-white leading-[1.15] tracking-tight">
                         Mutasi kendaraan lintas provinsi,
-                        <span class="text-[#0F766E]">cukup dari kota domisili</span>
+                        <span class="text-[#FDE68A]">cukup dari kota domisili</span>
                     </h1>
 
-                    <p class="text-base text-slate-600 leading-relaxed max-w-lg">
+                    <p class="text-base text-slate-200 leading-relaxed max-w-lg">
                         Urus pindah domisili atau balik nama tanpa membawa unit pulang. Cek fisik lokal, Single-Billing PNBP, dan e-Fiskal ber-QR Code.
                     </p>
 
                     <form @submit.prevent="verifyTracking()" class="max-w-md pt-1">
                         <label for="tracking_code" class="sr-only">Masukkan kode tracking untuk verifikasi publik</label>
-                        <div class="flex flex-col sm:flex-row gap-2 p-1.5 rounded-xl bg-[#F7F9FB] border border-slate-200 focus-within:border-[#0F766E] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#0F766E]">
+                        <div class="flex flex-col sm:flex-row gap-2 p-1.5 rounded-xl bg-white border border-slate-200 shadow-sm focus-within:border-[#0F766E] focus-within:ring-2 focus-within:ring-[#5EEAD4]">
                             <input
                                 id="tracking_code"
                                 name="tracking_code"
@@ -214,7 +252,7 @@
                         @auth
                             <a
                                 href="{{ $dashboardUrl }}"
-                                class="px-6 py-3 rounded-lg bg-[#142B4F] hover:bg-[#0F223F] text-white text-sm font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-[#0F766E] focus:ring-offset-2"
+                                class="px-6 py-3 rounded-full bg-white hover:bg-[#EEF3F8] text-[#142B4F] text-sm font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-[#5EEAD4] focus:ring-offset-2 focus:ring-offset-[#142B4F]"
                             >
                                 Buka Dashboard
                             </a>
@@ -222,14 +260,14 @@
                             <button
                                 type="button"
                                 @click="openDemoModal()"
-                                class="px-6 py-3 rounded-lg bg-[#142B4F] hover:bg-[#0F223F] text-white text-sm font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-[#0F766E] focus:ring-offset-2"
+                                class="px-6 py-3 rounded-full bg-white hover:bg-[#EEF3F8] text-[#142B4F] text-sm font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-[#5EEAD4] focus:ring-offset-2 focus:ring-offset-[#142B4F]"
                             >
                                 Mulai Pengajuan / Demo
                             </button>
                         @else
                             <a
                                 href="{{ route('register') }}"
-                                class="px-6 py-3 rounded-lg bg-[#142B4F] hover:bg-[#0F223F] text-white text-sm font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-[#0F766E] focus:ring-offset-2"
+                                class="px-6 py-3 rounded-full bg-white hover:bg-[#EEF3F8] text-[#142B4F] text-sm font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-[#5EEAD4] focus:ring-offset-2 focus:ring-offset-[#142B4F]"
                             >
                                 Mulai Pengajuan
                             </a>
@@ -237,7 +275,7 @@
 
                         <a
                             href="#layanan"
-                            class="inline-flex items-center gap-2 text-sm font-semibold text-slate-700 hover:text-[#0F766E] transition-colors px-2 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0F766E] focus:ring-offset-2"
+                            class="inline-flex items-center gap-2 text-sm font-semibold text-slate-100 hover:text-white transition-colors px-3 py-2 rounded-full border border-white/25 hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-[#5EEAD4] focus:ring-offset-2 focus:ring-offset-[#142B4F]"
                         >
                             <span>Jelajahi layanan</span>
                             <span aria-hidden="true">&darr;</span>
@@ -247,7 +285,7 @@
 
                 {{-- Kolom Kanan: Maskot Resmi SELARAS + Informasi Mutasi Mudah Melayang --}}
                 <div class="lg:col-span-6 flex justify-center lg:justify-end">
-                    <div class="relative w-full max-w-lg py-6 sm:py-8">
+                    <div class="relative w-full max-w-lg py-4 sm:py-6">
                         {{-- Callout Melayang Kiri Atas: Tanpa Pulang Kampung --}}
                         <div class="hidden sm:flex items-center gap-2.5 absolute top-3 left-0 z-10 rounded-xl bg-white px-3.5 py-2.5 shadow-sm border border-slate-200">
                             <span class="w-7 h-7 rounded-lg bg-[#ECF6F2] border border-[#B8DDD0] flex items-center justify-center text-[#0F766E] shrink-0" aria-hidden="true">
@@ -297,11 +335,11 @@
 
                         {{-- Ringkasan Mobile (< sm) di bawah Maskot --}}
                         <div class="mt-4 grid grid-cols-2 gap-2.5 sm:hidden">
-                            <div class="rounded-xl bg-[#F7F9FB] border border-slate-200 p-3">
+                            <div class="rounded-xl bg-white border border-slate-200 p-3 shadow-xs">
                                 <p class="text-xs font-bold text-[#142B4F]">Tanpa Pulang Kampung</p>
                                 <p class="text-[11px] text-slate-600 mt-0.5">Cek fisik di domisili</p>
                             </div>
-                            <div class="rounded-xl bg-[#F7F9FB] border border-slate-200 p-3">
+                            <div class="rounded-xl bg-white border border-slate-200 p-3 shadow-xs">
                                 <p class="text-xs font-bold text-[#142B4F]">Cukup 4 Langkah</p>
                                 <p class="text-[11px] text-[#0F5132] font-semibold mt-0.5">1x Bayar VA • Daring</p>
                             </div>
@@ -309,23 +347,21 @@
                     </div>
                 </div>
             </div>
-        </div>
-    </header>
+        </header>
 
-    {{-- SECTION 2: 4 LAYANAN INTI (Ringkas & Lapang) --}}
-    <section id="layanan" class="py-20 sm:py-24 bg-[#F7F9FB] border-b border-slate-200">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="max-w-xl mb-12">
-                <h2 class="text-2xl sm:text-3xl font-extrabold text-[#142B4F] tracking-tight">
+        {{-- SECTION 2: 4 LAYANAN INTI (Melintasi Batas Gelombang Hero) --}}
+        <section id="layanan" class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-20 sm:pt-8 sm:pb-24">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-[#FDE68A] tracking-tight">
                     Layanan Inti SELARAS
                 </h2>
-                <p class="text-sm text-slate-600 mt-2.5 leading-relaxed">
+                <p class="text-sm text-slate-200 mt-2 leading-relaxed">
                     Terhubung di {{ $slaStats['connected_offices'] }} kantor Samsat untuk layanan mutasi yang transparan dan terukur.
                 </p>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-7">
-                <article class="bg-white rounded-xl border border-slate-200 p-6 flex flex-col justify-between">
+                <article class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 flex flex-col justify-between">
                     <div>
                         <div class="w-10 h-10 rounded-lg border border-[#CBD5E1] bg-[#EEF3F8] text-[#142B4F] flex items-center justify-center">
                             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -339,7 +375,7 @@
                     </div>
                 </article>
 
-                <article class="bg-white rounded-xl border border-slate-200 p-6 flex flex-col justify-between">
+                <article class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 flex flex-col justify-between">
                     <div>
                         <div class="w-10 h-10 rounded-lg border border-[#B8DDD0] bg-[#ECF6F2] text-[#0F766E] flex items-center justify-center">
                             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -353,7 +389,7 @@
                     </div>
                 </article>
 
-                <article class="bg-white rounded-xl border border-slate-200 p-6 flex flex-col justify-between">
+                <article class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 flex flex-col justify-between">
                     <div>
                         <div class="w-10 h-10 rounded-lg border border-[#E6D3A3] bg-[#FAF4E6] text-[#92400E] flex items-center justify-center">
                             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -367,7 +403,7 @@
                     </div>
                 </article>
 
-                <article class="bg-white rounded-xl border border-slate-200 p-6 flex flex-col justify-between">
+                <article class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 flex flex-col justify-between">
                     <div>
                         <div class="w-10 h-10 rounded-lg border border-[#CBD5E1] bg-[#EEF3F8] text-[#142B4F] flex items-center justify-center">
                             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -381,12 +417,32 @@
                     </div>
                 </article>
             </div>
-        </div>
-    </section>
+        </section>
+    </div>
 
-    {{-- SECTION 3: ALUR MUTASI 4 LANGKAH (Mempertahankan Ilustrasi SVG Asli dengan Palet Tenang) --}}
-    <section id="alur-mutasi" class="bg-white py-20 sm:py-24 border-b border-slate-200">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    {{-- SECTION 3: ALUR MUTASI 4 LANGKAH — KURVA ASIMETRIS SISI KIRI --}}
+    <section id="alur-mutasi" class="relative bg-white py-20 sm:py-24 border-b border-slate-200 overflow-hidden">
+        {{-- Latar Kurva Organik Asimetris Kiri & Aksen Geometris Halus --}}
+        <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+            <svg class="hidden lg:block absolute inset-y-0 left-0 h-full w-[52%]" viewBox="0 0 760 720" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0,18 C175,45 435,90 595,215 C730,320 715,495 545,595 C380,692 185,710 0,720 Z" fill="#EEF3F8"/>
+                <path d="M0,45 C165,72 415,115 560,235 C685,338 665,495 505,585 C345,675 160,690 0,700 Z" fill="#DDE7F3"/>
+                <path d="M0,190 C190,155 375,260 510,330 C610,382 615,475 490,555 C355,640 165,650 0,670 Z" fill="#FFFFFF" fill-opacity="0.48"/>
+                <circle cx="96" cy="595" r="78" stroke="#142B4F" stroke-opacity="0.09" stroke-width="2"/>
+                <g stroke="#0F766E" stroke-opacity="0.45" stroke-width="2.4" stroke-linecap="round">
+                    <path d="M110 135L124 149M124 135L110 149"/>
+                </g>
+                <path d="M418 285 Q430 273 442 285 T466 285 T490 285 T514 285" stroke="#0F766E" stroke-opacity="0.40" stroke-width="2.6" stroke-linecap="round"/>
+                <rect x="82" y="425" width="20" height="20" rx="4" transform="rotate(45 82 425)" fill="#0F766E" fill-opacity="0.16" stroke="#0F766E" stroke-opacity="0.45" stroke-width="1.8"/>
+            </svg>
+
+            <svg class="hidden lg:block absolute top-10 right-12 w-36 h-36 opacity-60" viewBox="0 0 140 140" fill="none">
+                <circle cx="102" cy="40" r="14" stroke="#CBD5E1" stroke-width="2.5"/>
+                <path d="M35 90V108M26 99H44" stroke="#CBD5E1" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+        </div>
+
+        <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
                 <div class="lg:col-span-5 flex justify-center">
                     <div class="w-full max-w-md">
@@ -685,9 +741,26 @@
         </div>
     </section>
 
-    {{-- SECTION 5: SAMPEL VERIFIKASI PUBLIK --}}
-    <section id="verifikasi-publik" class="bg-white py-20 sm:py-24 border-b border-slate-200">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    {{-- SECTION 5: SAMPEL VERIFIKASI PUBLIK + GELOMBANG DEEP NAVY BAWAH --}}
+    <section id="verifikasi-publik" class="relative overflow-hidden bg-white py-20 sm:py-24">
+        {{-- Latar Belakang Gelombang Deep Navy Berlapis Menyapu Naik dari Kiri Bawah ke Kanan --}}
+        <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+            <svg class="w-full h-full" viewBox="0 0 1440 860" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0,295 C255,210 490,305 805,245 C1090,190 1280,115 1440,95 L1440,860 L0,860 Z" fill="#142B4F" fill-opacity="0.09"/>
+                <path d="M0,335 C265,245 510,335 825,278 C1110,225 1295,155 1440,135 L1440,860 L0,860 Z" fill="#142B4F"/>
+                <path d="M-40,560 C310,445 645,635 1015,520 C1220,456 1355,375 1480,355 L1480,625 C1210,695 945,755 620,695 C340,645 140,675 -40,745 Z" fill="#FFFFFF" fill-opacity="0.05"/>
+                <circle cx="95" cy="215" r="54" stroke="#142B4F" stroke-opacity="0.12" stroke-width="2"/>
+                <circle cx="765" cy="145" r="13" stroke="#CBD5E1" stroke-width="2.2"/>
+                <circle cx="1140" cy="185" r="10" stroke="#5EEAD4" stroke-opacity="0.55" stroke-width="2.2"/>
+                <g stroke="#FBBF24" stroke-opacity="0.65" stroke-width="2.2" stroke-linecap="round">
+                    <path d="M518 446L530 458M530 446L518 458"/>
+                </g>
+                <rect x="1325" y="595" width="22" height="22" rx="4" transform="rotate(45 1325 595)" fill="#5EEAD4" fill-opacity="0.22" stroke="#5EEAD4" stroke-opacity="0.7" stroke-width="1.8"/>
+                <line x1="1295" y1="320" x2="1410" y2="235" stroke="#5EEAD4" stroke-opacity="0.45" stroke-width="2.2" stroke-dasharray="7 6" stroke-linecap="round"/>
+            </svg>
+        </div>
+
+        <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
                 <div>
                     <h2 class="text-2xl sm:text-3xl font-extrabold text-[#142B4F] tracking-tight">
@@ -702,7 +775,7 @@
                     <button
                         type="button"
                         @click="prevCase()"
-                        class="w-9 h-9 rounded-lg bg-[#F7F9FB] border border-slate-200 hover:border-[#0F766E] text-[#142B4F] hover:text-[#0F766E] flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-[#0F766E]"
+                        class="w-9 h-9 rounded-lg bg-white border border-slate-200 hover:border-[#0F766E] text-[#142B4F] hover:text-[#0F766E] shadow-xs flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-[#0F766E]"
                         aria-label="Kasus sebelumnya"
                     >
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -712,7 +785,7 @@
                     <button
                         type="button"
                         @click="nextCase()"
-                        class="w-9 h-9 rounded-lg bg-[#F7F9FB] border border-slate-200 hover:border-[#0F766E] text-[#142B4F] hover:text-[#0F766E] flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-[#0F766E]"
+                        class="w-9 h-9 rounded-lg bg-white border border-slate-200 hover:border-[#0F766E] text-[#142B4F] hover:text-[#0F766E] shadow-xs flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-[#0F766E]"
                         aria-label="Kasus berikutnya"
                     >
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -729,8 +802,8 @@
                         @keydown.enter.prevent="openTrackingModal(item)"
                         tabindex="0"
                         role="button"
-                        class="cursor-pointer rounded-xl p-6 bg-[#F7F9FB] border transition-colors flex flex-col justify-between focus:outline-none focus:ring-2 focus:ring-[#0F766E]"
-                        :class="idx === 1 ? 'border-[#0F766E] bg-white shadow-xs' : 'border-slate-200 hover:bg-white'"
+                        class="cursor-pointer rounded-xl p-6 bg-white border shadow-sm transition-colors flex flex-col justify-between focus:outline-none focus:ring-2 focus:ring-[#5EEAD4]"
+                        :class="idx === 1 ? 'border-[#0F766E] ring-1 ring-[#0F766E]/25' : 'border-slate-200 hover:border-[#0F766E]'"
                     >
                         <div>
                             <div class="flex items-start justify-between gap-2">
@@ -754,9 +827,9 @@
         </div>
     </section>
 
-    {{-- SECTION 6: FOOTER RINGKAS --}}
-    <footer class="bg-[#F7F9FB]">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    {{-- SECTION 6: FOOTER RINGKAS (Menyatu dengan Gelombang Bawah) --}}
+    <footer class="bg-[#0E203C] text-slate-200 border-t border-white/10">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
             <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
                 <div class="space-y-2 max-w-sm">
                     <div class="flex items-center gap-2.5">
@@ -764,9 +837,9 @@
                             <source srcset="{{ asset('images/logo-selaras.webp') }}" type="image/webp">
                             <img src="{{ asset('images/logo-selaras.png') }}" alt="Logo SELARAS" class="w-8 h-8 object-contain">
                         </picture>
-                        <span class="font-extrabold tracking-wide text-lg text-[#142B4F]">SELARAS</span>
+                        <span class="font-extrabold tracking-wide text-lg text-white">SELARAS</span>
                     </div>
-                    <p class="text-xs text-slate-600 leading-relaxed">
+                    <p class="text-xs text-slate-300 leading-relaxed">
                         Sentral Layanan Registrasi &amp; Mutasi Antar Samsat • Transparansi PNBP PP No. 76/2020 &amp; UU HKPD.
                     </p>
                 </div>
@@ -781,7 +854,7 @@
                             @endphp
                             <form method="POST" action="{{ $demoAction }}">
                                 @csrf
-                                <button type="submit" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:border-[#0F766E] text-xs font-semibold text-[#142B4F] hover:text-[#0F766E] transition-colors focus:outline-none focus:ring-2 focus:ring-[#0F766E]">
+                                <button type="submit" class="px-3 py-1.5 rounded-lg border border-white/20 bg-white/10 hover:border-[#0F766E] hover:bg-[#0F766E] text-xs font-semibold text-white transition-colors focus:outline-none focus:ring-2 focus:ring-[#5EEAD4]">
                                     Demo {{ $acc['roleLabel'] }}
                                 </button>
                             </form>
@@ -791,7 +864,7 @@
             </div>
         </div>
 
-        <div class="border-t-2 border-[#0F766E] bg-[#142B4F] text-slate-200 text-center text-xs py-3 px-4">
+        <div class="border-t-2 border-[#0F766E] bg-[#09162B] text-slate-200 text-center text-xs py-3 px-4">
             &copy; 2026 SELARAS — Sentral Layanan Registrasi &amp; Mutasi Antar Samsat.
         </div>
     </footer>
