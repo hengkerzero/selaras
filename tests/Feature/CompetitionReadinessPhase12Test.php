@@ -26,7 +26,7 @@ class CompetitionReadinessPhase12Test extends TestCase
         $landing->assertHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
         $landing->assertSee('<meta name="description"', false);
         $landing->assertSee('<meta property="og:title"', false);
-        $landing->assertSee('Smart Governance &amp; Public Service • SDG 16', false);
+        $landing->assertDontSee('Smart Governance &amp; Public Service • SDG 16', false);
 
         $login = $this->get('/login');
         $login->assertOk();

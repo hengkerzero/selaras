@@ -4,10 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="description" content="SELARAS mendigitalisasi mutasi kendaraan bermotor lintas provinsi tanpa pulang kampung melalui Cek Fisik Bantuan, Single-Billing PNBP PP No. 76/2020, e-Fiskal ber-QR SVG, dan audit SLA petugas (SDG 16).">
+    <meta name="description" content="SELARAS mendigitalisasi mutasi kendaraan bermotor lintas provinsi tanpa pulang kampung melalui Cek Fisik Bantuan, Single-Billing PNBP PP No. 76/2020, e-Fiskal ber-QR SVG, dan audit SLA petugas.">
     <meta property="og:type" content="website">
     <meta property="og:title" content="SELARAS — Sentral Layanan Registrasi &amp; Mutasi Antar Samsat">
-    <meta property="og:description" content="Portal Smart Governance mutasi kendaraan lintas provinsi bebas pungli dengan rincian PNBP resmi, verifikasi QR tanpa login, dan pemantauan SLA 12–24 jam.">
+    <meta property="og:description" content="Portal mutasi kendaraan lintas provinsi bebas pungli dengan rincian PNBP resmi, verifikasi QR tanpa login, dan pemantauan SLA 12–24 jam.">
     <meta property="og:image" content="{{ asset('images/logo-selaras.png') }}">
     <title>SELARAS — Sentral Layanan Registrasi &amp; Mutasi Antar Samsat</title>
 
@@ -357,9 +357,6 @@
         {{-- SECTION 2: 4 LAYANAN INTI (Melintasi Batas Gelombang Hero) --}}
         <section id="layanan" class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-20 sm:pt-8 sm:pb-24">
             <div class="text-center max-w-2xl mx-auto mb-10">
-                <span class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#99F6E4] mb-3">
-                    Smart Governance &amp; Public Service • SDG 16
-                </span>
                 <h2 class="text-2xl sm:text-3xl font-extrabold text-[#FDE68A] tracking-tight">
                     Layanan Inti SELARAS
                 </h2>
