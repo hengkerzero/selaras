@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\MutationStatus;
+use App\Models\MutationRequest;
 use App\Models\SamsatOffice;
+use App\Support\SelarasFormatter;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -28,6 +31,7 @@ class LandingController extends Controller
             'slaStats' => $this->buildSlaStats(),
             'pnbpTariffs' => $this->pnbpTariffs(),
             'offices' => $offices,
+            'sampleCases' => $this->buildSampleCases(),
             'demoMode' => (bool) config('app.demo_mode'),
         ]);
     }
@@ -139,5 +143,191 @@ class LandingController extends Controller
                 'total' => 925000,
             ],
         ];
+    }
+
+    /**
+     * Menyusun 5 kasus sampel verifikasi publik yang tersinkron dengan DB seeder bila tersedia.
+     *
+     * @return array<int, array{
+     *     code: string,
+     *     ownerAlias: string,
+     *     plate: string,
+     *     corridorTitle: string,
+     *     routeSummary: string,
+     *     shortStatus: string,
+     *     statusLabel: string,
+     *     badgeClass: string,
+     *     maskedNik: string,
+     *     fiscalNumber: string|null,
+     *     tempPermitExpiry: string|null,
+     *     quote: string
+     * }>
+     */
+    protected function buildSampleCases(): array
+    {
+        $defaults = [
+            'MUT-2026-00142' => [
+                'code' => 'MUT-2026-00142',
+                'ownerAlias' => 'Budi Santoso',
+                'plate' => 'L 4521 XY',
+                'corridorTitle' => 'Surabaya → Sleman → Yogyakarta',
+                'routeSummary' => 'Samsat Surabaya Selatan → Samsat Sleman → Samsat Kota Yogyakarta',
+                'shortStatus' => 'Cek Fisik',
+                'statusLabel' => 'Menunggu Cek Fisik Bantuan',
+                'badgeClass' => 'bg-[#EEF3F8] text-[#1E3A5F] border-[#CBD5E1]',
+                'maskedNik' => '3578********0002',
+                'fiscalNumber' => null,
+                'tempPermitExpiry' => null,
+                'quote' => '“Berkas disetujui Samsat Surabaya Selatan secara daring, tinggal cek fisik di Samsat Sleman.”',
+            ],
+            'MUT-2026-00119' => [
+                'code' => 'MUT-2026-00119',
+                'ownerAlias' => 'Budi Santoso',
+                'plate' => 'N 1829 AB → AB 1945 XY',
+                'corridorTitle' => 'Malang → Kota Yogyakarta',
+                'routeSummary' => 'Samsat Malang Kota → Samsat Kota Yogyakarta → Samsat Kota Yogyakarta',
+                'shortStatus' => 'Selesai',
+                'statusLabel' => 'Mutasi Selesai',
+                'badgeClass' => 'bg-[#ECF6F2] text-[#0F5132] border-[#B8DDD0]',
+                'maskedNik' => '3578********0002',
+                'fiscalNumber' => 'FISK/MLG-01/2026/12/00119',
+                'tempPermitExpiry' => 'Aktif s.d. 30 Hari',
+                'quote' => '“Cek fisik langsung di Yogyakarta, bayar PNBP Rp925.000 via VA, e-Fiskal langsung terbit.”',
+            ],
+            'MUT-2026-00138' => [
+                'code' => 'MUT-2026-00138',
+                'ownerAlias' => 'Budi Santoso',
+                'plate' => 'AG 3102 KB',
+                'corridorTitle' => 'Kediri → Sleman → Yogyakarta',
+                'routeSummary' => 'Samsat Kediri Kota → Samsat Sleman → Samsat Kota Yogyakarta',
+                'shortStatus' => 'Revisi 1 File',
+                'statusLabel' => 'Perlu Revisi Dokumen',
+                'badgeClass' => 'bg-[#FAF4E6] text-[#92400E] border-[#E6D3A3]',
+                'maskedNik' => '3578********0002',
+                'fiscalNumber' => null,
+                'tempPermitExpiry' => null,
+                'quote' => '“KTP & STNK sudah terkunci disetujui, cukup unggah ulang 1 foto BPKB saja.”',
+            ],
+            'MUT-2026-00130' => [
+                'code' => 'MUT-2026-00130',
+                'ownerAlias' => 'Budi Santoso',
+                'plate' => 'L 2910 RT',
+                'corridorTitle' => 'Surabaya → Kota Yogyakarta',
+                'routeSummary' => 'Samsat Surabaya Selatan → Samsat Kota Yogyakarta → Samsat Kota Yogyakarta',
+                'shortStatus' => 'Cek Bayar',
+                'statusLabel' => 'Verifikasi Pembayaran',
+                'badgeClass' => 'bg-[#EEF3F8] text-[#1E3A5F] border-[#CBD5E1]',
+                'maskedNik' => '3578********0002',
+                'fiscalNumber' => 'FISK/SBY-01/2026/12/00130',
+                'tempPermitExpiry' => 'Aktif s.d. 30 Hari',
+                'quote' => '“Pembayaran Single-Billing VA Rp535.000 dengan alokasi kas Asal dan Tujuan yang jelas.”',
+            ],
+            'MUT-2026-00145' => [
+                'code' => 'MUT-2026-00145',
+                'ownerAlias' => 'Budi Santoso',
+                'plate' => 'L 6093 WQ',
+                'corridorTitle' => 'Surabaya → Sleman → Yogyakarta',
+                'routeSummary' => 'Samsat Surabaya Selatan → Samsat Sleman → Samsat Kota Yogyakarta',
+                'shortStatus' => 'SLA Overdue',
+                'statusLabel' => 'Menunggu Verifikasi Berkas (SLA Overdue)',
+                'badgeClass' => 'bg-[#FDF2F2] text-[#991B1B] border-[#F3C6C6]',
+                'maskedNik' => '3578********0002',
+                'fiscalNumber' => null,
+                'tempPermitExpiry' => null,
+                'quote' => '“Penanda SLA Overdue muncul otomatis ketika antrean melewati batas waktu 24 jam.”',
+            ],
+        ];
+
+        $canQuery = Schema::hasTable('mutation_requests')
+            && Schema::hasTable('vehicles')
+            && Schema::hasTable('users')
+            && Schema::hasTable('samsat_offices');
+
+        if (! $canQuery) {
+            return array_values($defaults);
+        }
+
+        $records = MutationRequest::query()
+            ->with(['user', 'vehicle', 'originOffice', 'helperOffice', 'destOffice'])
+            ->whereIn('tracking_code', array_keys($defaults))
+            ->get()
+            ->keyBy('tracking_code');
+
+        if ($records->isEmpty()) {
+            return array_values($defaults);
+        }
+
+        $cases = [];
+        foreach ($defaults as $code => $fallback) {
+            /** @var MutationRequest|null $record */
+            $record = $records->get($code);
+            if (! $record) {
+                $cases[] = $fallback;
+
+                continue;
+            }
+
+            $status = MutationStatus::tryFrom($record->status);
+            $isOverdue = $record->sla_deadline !== null && $record->sla_deadline->isPast() && ($status?->isActive() ?? true);
+
+            $plateText = $record->vehicle?->plate_number ?? $fallback['plate'];
+            if ($record->vehicle?->new_plate_number) {
+                $plateText .= ' → '.$record->vehicle->new_plate_number;
+            }
+
+            $originCity = $record->originOffice?->city;
+            $helperCity = $record->helperOffice?->city;
+            $destCity = $record->destOffice?->city;
+            $corridorCities = array_values(array_unique(array_filter([$originCity, $helperCity, $destCity])));
+
+            $shortStatus = $isOverdue
+                ? 'SLA Overdue'
+                : match ($status) {
+                    MutationStatus::PENDING_DOC_CHECK => 'Cek Berkas',
+                    MutationStatus::REVISION_NEEDED => 'Revisi Berkas',
+                    MutationStatus::AWAITING_HELPER_CHECK => 'Cek Fisik',
+                    MutationStatus::ORIGIN_CLEARANCE => 'e-Fiskal',
+                    MutationStatus::DEST_REGISTRATION => 'Registrasi Tujuan',
+                    MutationStatus::AWAITING_PAYMENT => 'Bayar VA',
+                    MutationStatus::PAYMENT_VERIFICATION => 'Cek Bayar',
+                    MutationStatus::COMPLETED => 'Selesai',
+                    MutationStatus::REJECTED => 'Ditolak',
+                    null => $fallback['shortStatus'],
+                };
+
+            $badgeClass = $isOverdue
+                ? 'bg-[#FDF2F2] text-[#991B1B] border-[#F3C6C6]'
+                : match ($status) {
+                    MutationStatus::COMPLETED => 'bg-[#ECF6F2] text-[#0F5132] border-[#B8DDD0]',
+                    MutationStatus::REVISION_NEEDED, MutationStatus::AWAITING_PAYMENT => 'bg-[#FAF4E6] text-[#92400E] border-[#E6D3A3]',
+                    MutationStatus::REJECTED => 'bg-[#FDF2F2] text-[#991B1B] border-[#F3C6C6]',
+                    default => 'bg-[#EEF3F8] text-[#1E3A5F] border-[#CBD5E1]',
+                };
+
+            $statusLabel = ($status?->label() ?? $fallback['statusLabel']).($isOverdue ? ' (SLA Overdue)' : '');
+
+            $cases[] = [
+                'code' => $record->tracking_code,
+                'ownerAlias' => $record->user?->name ?? $fallback['ownerAlias'],
+                'plate' => $plateText,
+                'corridorTitle' => $corridorCities !== [] ? implode(' → ', $corridorCities) : $fallback['corridorTitle'],
+                'routeSummary' => ($record->originOffice && $record->helperOffice && $record->destOffice)
+                    ? "{$record->originOffice->name} → {$record->helperOffice->name} → {$record->destOffice->name}"
+                    : $fallback['routeSummary'],
+                'shortStatus' => $shortStatus,
+                'statusLabel' => $statusLabel,
+                'badgeClass' => $badgeClass,
+                'maskedNik' => $record->user?->nik
+                    ? SelarasFormatter::maskNik($record->user->nik)
+                    : $fallback['maskedNik'],
+                'fiscalNumber' => $record->fiscal_number,
+                'tempPermitExpiry' => $record->temp_permit_expires_at
+                    ? 's.d. '.$record->temp_permit_expires_at->format('d M Y')
+                    : null,
+                'quote' => $fallback['quote'],
+            ];
+        }
+
+        return $cases;
     }
 }

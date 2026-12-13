@@ -1,12 +1,14 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "selaras/selaras",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
+    "description": "SELARAS (Sentral Layanan Registrasi & Mutasi Antar Samsat) — Aplikasi Web Pelayanan Publik Mutasi Kendaraan Lintas Provinsi (Techcomfest 2027).",
+    "keywords": ["laravel", "selaras", "smart-governance", "public-service", "techcomfest"],
     "license": "MIT",
     "require": {
         "php": "^8.3",
+        "ext-gd": "*",
+        "ext-iconv": "*",
         "barryvdh/laravel-dompdf": "^3.1",
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0",
