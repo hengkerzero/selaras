@@ -397,7 +397,10 @@ class DemoMutationSeeder extends Seeder
                 ])
             );
 
+            $seededDocTypes = [];
+
             foreach ($case['documents'] as $docSpec) {
+                $seededDocTypes[] = $docSpec['doc_type'];
                 $path = "documents/seed/{$trackingCode}/{$docSpec['doc_type']}.{$docSpec['ext']}";
                 $binary = $docSpec['ext'] === 'png'
                     ? $this->buildDummyPng("{$trackingCode} - ".strtoupper($docSpec['doc_type']))
@@ -418,6 +421,12 @@ class DemoMutationSeeder extends Seeder
                     ]
                 );
             }
+
+            // Hapus dokumen tambahan (mis. cek_fisik/bukti_bayar) yang terunggah setelah seed agar reset idempoten penuh
+            MutationDocument::query()
+                ->where('mutation_request_id', $mutation->id)
+                ->whereNotIn('doc_type', $seededDocTypes)
+                ->delete();
 
             MutationLog::query()->where('mutation_request_id', $mutation->id)->delete();
 

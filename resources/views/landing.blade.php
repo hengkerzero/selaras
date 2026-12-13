@@ -4,6 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="description" content="SELARAS mendigitalisasi mutasi kendaraan bermotor lintas provinsi tanpa pulang kampung melalui Cek Fisik Bantuan, Single-Billing PNBP PP No. 76/2020, e-Fiskal ber-QR SVG, dan audit SLA petugas (SDG 16).">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="SELARAS — Sentral Layanan Registrasi &amp; Mutasi Antar Samsat">
+    <meta property="og:description" content="Portal Smart Governance mutasi kendaraan lintas provinsi bebas pungli dengan rincian PNBP resmi, verifikasi QR tanpa login, dan pemantauan SLA 12–24 jam.">
+    <meta property="og:image" content="{{ asset('images/logo-selaras.png') }}">
     <title>SELARAS — Sentral Layanan Registrasi &amp; Mutasi Antar Samsat</title>
 
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
@@ -50,7 +55,7 @@
     ];
 @endphp
 <body
-    x-data="selarasLanding(@js($pnbpTariffs), @js($officeList))"
+    x-data="selarasLanding(@js($pnbpTariffs), @js($officeList), @js($sampleCases ?? []))"
     @keydown.escape.window="closeAllModals()"
     class="font-sans bg-[#F7F9FB] text-slate-700 antialiased overflow-x-hidden"
 >
@@ -352,11 +357,14 @@
         {{-- SECTION 2: 4 LAYANAN INTI (Melintasi Batas Gelombang Hero) --}}
         <section id="layanan" class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-20 sm:pt-8 sm:pb-24">
             <div class="text-center max-w-2xl mx-auto mb-10">
+                <span class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#99F6E4] mb-3">
+                    Smart Governance &amp; Public Service • SDG 16
+                </span>
                 <h2 class="text-2xl sm:text-3xl font-extrabold text-[#FDE68A] tracking-tight">
                     Layanan Inti SELARAS
                 </h2>
                 <p class="text-sm text-slate-200 mt-2 leading-relaxed">
-                    Terhubung di {{ $slaStats['connected_offices'] }} kantor Samsat untuk layanan mutasi yang transparan dan terukur.
+                    Terhubung di {{ $slaStats['connected_offices'] }} kantor Samsat untuk mutasi bebas pungli, tanpa pulang provinsi, dan teraudit SLA.
                 </p>
             </div>
 
@@ -865,7 +873,7 @@
         </div>
 
         <div class="border-t-2 border-[#0F766E] bg-[#09162B] text-slate-200 text-center text-xs py-3 px-4">
-            &copy; 2026 SELARAS — Sentral Layanan Registrasi &amp; Mutasi Antar Samsat.
+            &copy; 2026–2027 SELARAS — Sentral Layanan Registrasi &amp; Mutasi Antar Samsat.
         </div>
     </footer>
 
@@ -1010,7 +1018,7 @@
     @endif
 
     <script>
-        function selarasLanding(tariffs, offices) {
+        function selarasLanding(tariffs, offices, sampleCases) {
             return {
                 mobileMenuOpen: false,
                 demoModalOpen: false,
@@ -1021,27 +1029,27 @@
                 toast: { show: false, type: 'info', title: '', message: '', timer: null },
                 trackingModal: { open: false, data: null },
                 calc: { category: 'roda_2_3', mutationType: 'pindah_domisili' },
-                trackingCases: [
+                trackingCases: Array.isArray(sampleCases) && sampleCases.length > 0 ? sampleCases : [
                     {
                         code: 'MUT-2026-00142',
-                        ownerAlias: 'Dimas Pratama',
+                        ownerAlias: 'Budi Santoso',
                         plate: 'L 4521 XY',
                         corridorTitle: 'Surabaya → Sleman → Yogyakarta',
-                        routeSummary: 'Surabaya Selatan → Bantuan Sleman → Kota Yogyakarta',
+                        routeSummary: 'Samsat Surabaya Selatan → Samsat Sleman → Samsat Kota Yogyakarta',
                         shortStatus: 'Cek Fisik',
                         statusLabel: 'Menunggu Cek Fisik Bantuan',
                         badgeClass: 'bg-[#EEF3F8] text-[#1E3A5F] border-[#CBD5E1]',
-                        maskedNik: '3578********0142',
+                        maskedNik: '3578********0002',
                         fiscalNumber: null,
                         tempPermitExpiry: null,
                         quote: '“Berkas disetujui Samsat Surabaya Selatan secara daring, tinggal cek fisik di Samsat Sleman.”',
                     },
                     {
                         code: 'MUT-2026-00119',
-                        ownerAlias: 'Nadia Kusuma',
+                        ownerAlias: 'Budi Santoso',
                         plate: 'N 1829 AB → AB 1945 XY',
                         corridorTitle: 'Malang → Kota Yogyakarta',
-                        routeSummary: 'Malang Kota → Bantuan YK-01 → Kota Yogyakarta',
+                        routeSummary: 'Samsat Malang Kota → Samsat Kota Yogyakarta → Samsat Kota Yogyakarta',
                         shortStatus: 'Selesai',
                         statusLabel: 'Mutasi Selesai',
                         badgeClass: 'bg-[#ECF6F2] text-[#0F5132] border-[#B8DDD0]',
@@ -1052,42 +1060,42 @@
                     },
                     {
                         code: 'MUT-2026-00138',
-                        ownerAlias: 'Bagas Wijaya',
+                        ownerAlias: 'Budi Santoso',
                         plate: 'AG 3102 KB',
                         corridorTitle: 'Kediri → Sleman → Yogyakarta',
-                        routeSummary: 'Kediri Kota → Bantuan Sleman → Kota Yogyakarta',
+                        routeSummary: 'Samsat Kediri Kota → Samsat Sleman → Samsat Kota Yogyakarta',
                         shortStatus: 'Revisi 1 File',
                         statusLabel: 'Perlu Revisi Dokumen',
                         badgeClass: 'bg-[#FAF4E6] text-[#92400E] border-[#E6D3A3]',
-                        maskedNik: '3506********0138',
+                        maskedNik: '3578********0002',
                         fiscalNumber: null,
                         tempPermitExpiry: null,
                         quote: '“KTP & STNK sudah terkunci disetujui, cukup unggah ulang 1 foto BPKB saja.”',
                     },
                     {
                         code: 'MUT-2026-00130',
-                        ownerAlias: 'Rina Handayani',
+                        ownerAlias: 'Budi Santoso',
                         plate: 'L 2910 RT',
                         corridorTitle: 'Surabaya → Kota Yogyakarta',
-                        routeSummary: 'Surabaya Selatan → Bantuan YK-01 → Kota Yogyakarta',
+                        routeSummary: 'Samsat Surabaya Selatan → Samsat Kota Yogyakarta → Samsat Kota Yogyakarta',
                         shortStatus: 'Cek Bayar',
                         statusLabel: 'Verifikasi Pembayaran',
                         badgeClass: 'bg-[#EEF3F8] text-[#1E3A5F] border-[#CBD5E1]',
-                        maskedNik: '3578********0130',
+                        maskedNik: '3578********0002',
                         fiscalNumber: 'FISK/SBY-01/2026/12/00130',
                         tempPermitExpiry: 'Aktif s.d. 30 Hari',
                         quote: '“Pembayaran Single-Billing VA Rp535.000 dengan alokasi kas Asal dan Tujuan yang jelas.”',
                     },
                     {
                         code: 'MUT-2026-00145',
-                        ownerAlias: 'Fajar Santoso',
+                        ownerAlias: 'Budi Santoso',
                         plate: 'L 6093 WQ',
                         corridorTitle: 'Surabaya → Sleman → Yogyakarta',
-                        routeSummary: 'Surabaya Selatan → Bantuan Sleman → Kota Yogyakarta',
+                        routeSummary: 'Samsat Surabaya Selatan → Samsat Sleman → Samsat Kota Yogyakarta',
                         shortStatus: 'SLA Overdue',
-                        statusLabel: 'Verifikasi Berkas (SLA Overdue)',
+                        statusLabel: 'Menunggu Verifikasi Berkas (SLA Overdue)',
                         badgeClass: 'bg-[#FDF2F2] text-[#991B1B] border-[#F3C6C6]',
-                        maskedNik: '3578********0145',
+                        maskedNik: '3578********0002',
                         fiscalNumber: null,
                         tempPermitExpiry: null,
                         quote: '“Penanda SLA Overdue muncul otomatis ketika antrean melewati batas waktu 24 jam.”',

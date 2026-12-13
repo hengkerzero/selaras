@@ -5,6 +5,11 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
+        <meta name="description" content="SELARAS — Sentral Layanan Registrasi &amp; Mutasi Antar Samsat lintas provinsi dengan Cek Fisik Bantuan, Single-Billing PNBP, e-Fiskal ber-QR SVG, dan audit SLA.">
+        <meta property="og:type" content="website">
+        <meta property="og:title" content="{{ isset($title) && $title !== '' ? $title.' — ' : '' }}{{ config('app.name', 'SELARAS') }}">
+        <meta property="og:description" content="Portal Smart Governance mutasi kendaraan bermotor lintas provinsi bebas pungli dan teraudit SLA.">
+        <meta property="og:image" content="{{ asset('images/logo-selaras.png') }}">
 
         <title>{{ isset($title) && $title !== '' ? $title.' — ' : '' }}{{ config('app.name', 'SELARAS') }}</title>
 
@@ -68,7 +73,7 @@
                 </div>
             </div>
             <div class="border-t-2 border-[#0F766E] bg-[#09162B] px-4 py-2.5 text-center text-[11px] text-slate-200">
-                &copy; 2026 SELARAS — Sentral Layanan Registrasi &amp; Mutasi Antar Samsat.
+                &copy; 2026–2027 SELARAS — Sentral Layanan Registrasi &amp; Mutasi Antar Samsat.
             </div>
         </footer>
 

@@ -34,7 +34,8 @@ Seluruh transisi dikelola melalui `App\Enums\MutationStatus` dan `App\Services\M
 - **Anti-Duplikasi Aktif:** Tolak pengajuan (`422`) bila `plate_number` atau `chassis_no` masih memiliki `mutation_requests` dengan `status NOT IN ('completed', 'rejected')`.
 - **Formula Hash Cek Fisik:** Bandingkan `chassis_no` & `engine_no` secara *case-insensitive* dan tanpa spasi; jika cocok 100%, hitung `hash('sha256', "{$trackingCode}|{$chassisNo}|{$engineNo}|{$timestamp}")`.
 - **Otorisasi (Policy):** `MutationRequestPolicy` memverifikasi kepemilikan `user_id` untuk pemohon dan kecocokan `samsat_office_id` dengan kantor yang berhak pada tahap aktif untuk petugas. Kembalikan `403` untuk mencegah IDOR.
-- **Perlindungan Endpoint:** Terapkan `throttle:30,1` pada `/verifikasi/{tracking_code}`, `/login`, dan `/demo-login/{accountKey}`. Pastikan CSRF, *auto-escaping* Blade, *prepared statements* Eloquent, dan Bcrypt/Argon2 aktif.
+- **Perlindungan Endpoint & Header Keamanan:** Terapkan `throttle:30,1` pada `/verifikasi/{tracking_code}`, `/login`, dan `/demo-login/{accountKey}`, serta `throttle:15,1` pada `POST /register`. Middleware `SecurityHeaders` menyuntikkan `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`, dan `Permissions-Policy`. Pastikan CSRF, *auto-escaping* Blade, *prepared statements* Eloquent, dan Bcrypt/Argon2 aktif.
+- **Kesiapan Reverse-Proxy HTTPS & Reset Demo:** Konfigurasikan `trustProxies('*')` pada `bootstrap/app.php` dan `URL::forceScheme('https')` pada lingkungan produksi/HTTPS (`AppServiceProvider`) agar QR Code PDF dan aset Vite tetap konsisten di balik proxy TLS *hosting*. Perintah `php artisan selaras:reset-demo` memulihkan data 6 kantor, 4 akun demo, dan 5 kasus uji secara idempoten saat `APP_DEMO_MODE=true`.
 - **Target Performa:** LCP `/verifikasi/{code}` < 2 detik, TTFB dashboard < 500 ms (wajib *eager loading*), render PDF DomPDF < 3 detik.
 
 ## 4. Kontrak Adapter Eksternal (Siap Pasca-MVP)

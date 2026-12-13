@@ -26,7 +26,8 @@
 | `GET /dokumen/{code}/pdf/surat_jalan` | PDF Surat Jalan Sementara (30 hari) + QR SVG | Pemilik / `petugas_samsat` kantor terkait | Status `dest_registration` hingga `completed` (`403` di tahap sebelumnya). |
 | `GET /dokumen/{code}/pdf/efiskal` | PDF e-Fiskal Digital + QR SVG | Pemilik / `petugas_samsat` kantor terkait | Status `dest_registration` hingga `completed` (`403` di tahap sebelumnya). |
 
-## 3. Aturan Copywriting & Error States
+## 3. Aturan Copywriting, Error States, & Halaman Error Kustom
 - Kesalahan unggah file mempertahankan seluruh isian form (`old()`) dan menampilkan pesan validasi spesifik per kolom berkas.
 - Duplikasi `plate_number` atau `chassis_no` aktif menampilkan pesan: *"Kendaraan ini masih memiliki proses mutasi aktif dengan kode {tracking_code}"* beserta tautan ke detail pengajuan.
 - Konflik aksi simultan antar-petugas menampilkan *toast*: *"Berkas ini baru saja diproses oleh petugas lain"*.
+- Halaman error HTTP (`resources/views/errors/403.blade.php`, `404.blade.php`, `419.blade.php`, `500.blade.php`) merender tata letak beridentitas SELARAS tanpa ketergantungan kueri DB/sesi sehingga tetap aman saat gangguan server maupun uji otorisasi `403`.

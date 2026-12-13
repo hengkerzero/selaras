@@ -8,6 +8,7 @@ use App\Contracts\PaymentGatewayInterface;
 use App\Services\Integrations\SimulatedDukcapilService;
 use App\Services\Integrations\SimulatedEriPolriService;
 use App\Services\Integrations\SimulatedPaymentGateway;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -27,6 +28,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        if (! $this->app->runningUnitTests() && (
+            $this->app->isProduction()
+            || str_starts_with((string) config('app.url'), 'https://')
+        )) {
+            URL::forceScheme('https');
+        }
     }
 }
