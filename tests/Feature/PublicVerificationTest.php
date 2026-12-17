@@ -72,6 +72,8 @@ class PublicVerificationTest extends TestCase
         $response = $this->get("/verifikasi/{$mutation->tracking_code}");
 
         $response->assertOk();
+        $response->assertSee('Verifikasi Keabsahan Mutasi Resmi');
+        $response->assertDontSee('Tanpa Login');
         $response->assertSee('Mutasi Selesai');
         $response->assertSee('FISK/MLG-01/2026/12/00119');
         $response->assertSee('Cek Fisik Terverifikasi');

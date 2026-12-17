@@ -1,18 +1,21 @@
 <x-selaras-layout title="Verifikasi Publik {{ $mutationRequest->tracking_code }} — SELARAS">
     <div class="mx-auto max-w-4xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
         {{-- Kartu Utama Verifikasi Publik (tanpa mengekspos berkas privat atau nomor telepon) --}}
-        <section class="overflow-hidden rounded-xl border border-white/25 bg-white shadow-sm ring-1 ring-slate-200">
+        <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
             <div class="border-b-4 border-[#0F766E] bg-[#142B4F] px-6 py-5 text-white sm:px-8">
                 <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <p class="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-200">
-                            Verifikasi Publik Dokumen Mutasi Tanpa Login
+                        <p class="text-[11px] font-bold uppercase tracking-[0.12em] text-[#99F6E4]">
+                            Verifikasi Keabsahan Mutasi Resmi
                         </p>
                         <h1 class="mt-1 font-mono text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
                             {{ $mutationRequest->tracking_code }}
                         </h1>
                     </div>
-                    <div class="inline-flex rounded-lg bg-white px-2.5 py-1.5">
+                    <div class="flex shrink-0 flex-col items-start gap-1.5 sm:items-end">
+                        <span class="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-300">
+                            Status Terkini
+                        </span>
                         <x-status-badge :status="$mutationRequest->status" size="md" />
                     </div>
                 </div>
