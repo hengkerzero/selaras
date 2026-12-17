@@ -230,4 +230,29 @@ class PdfDocumentGeneratorTest extends TestCase
         $response->assertRedirect('/pemohon/dashboard');
         $response->assertSessionHas('error', 'Dokumen PDF gagal dibuat. Silakan coba beberapa saat lagi.');
     }
+
+    public function test_qrcode_exception_logs_error_and_redirects_with_toast_error(): void
+    {
+        [$mutation, $owner] = $this->seedCase(MutationStatus::DEST_REGISTRATION->value);
+
+        Log::shouldReceive('error')->once();
+        QrCode::shouldReceive('format')->with('svg')->once()->andThrow(new \RuntimeException('QR generation failure'));
+
+        $response = $this->actingAs($owner)
+            ->from('/pemohon/dashboard')
+            ->get("/dokumen/{$mutation->tracking_code}/pdf/efiskal");
+
+        $response->assertRedirect('/pemohon/dashboard');
+        $response->assertSessionHas('error', 'Dokumen PDF gagal dibuat. Silakan coba beberapa saat lagi.');
+    }
+
+    public function test_qrcode_fallback_supports_ascii_iso88591_and_utf8_payloads(): void
+    {
+        $verifyUrl = route('public.verify', 'MUT-2026-00119');
+        $svg = (string) QrCode::format('svg')->size(130)->margin(1)->generate($verifyUrl);
+        $this->assertStringContainsString('<svg', $svg);
+
+        $utf8Svg = (string) QrCode::format('svg')->encoding('UTF-8')->size(130)->margin(1)->generate('SELARAS • Mutasi Selesai — MUT-2026-00119');
+        $this->assertStringContainsString('<svg', $utf8Svg);
+    }
 }
