@@ -406,7 +406,7 @@
                         </div>
                         <h3 class="text-base font-bold text-[#142B4F] mt-5">Revisi Berkas Parsial</h3>
                         <p class="text-xs text-slate-600 mt-2 leading-relaxed">
-                            Dokumen sah tetap terkunci; pemohon cukup unggah ulang berkas yang perlu perbaikan saja.
+                            Dokumen sah tetap terkunci, sehingga pemohon cukup unggah ulang berkas yang perlu perbaikan saja.
                         </p>
                     </div>
                 </article>
