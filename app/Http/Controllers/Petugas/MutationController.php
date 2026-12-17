@@ -255,8 +255,8 @@ class MutationController extends Controller
                 $mutationRequest,
                 MutationStatus::AWAITING_PAYMENT,
                 auth()->user(),
-                'Virtual Account Single-Billing Diterbitkan',
-                "Tagihan PNBP Single-Billing sebesar Rp{$mutationRequest->pnbp_total} diterbitkan dengan nomor VA {$vaNumber}.",
+                'Virtual Account Pembayaran Terpadu Diterbitkan',
+                "Tagihan PNBP terpadu sebesar Rp{$mutationRequest->pnbp_total} diterbitkan dengan nomor VA {$vaNumber}.",
                 MutationStatus::DEST_REGISTRATION,
                 [
                     'virtual_account_no' => $vaNumber,
@@ -266,7 +266,7 @@ class MutationController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
-        return back()->with('success', "Nomor VA Single-Billing {$vaNumber} berhasil diterbitkan.");
+        return back()->with('success', "Nomor VA pembayaran terpadu {$vaNumber} berhasil diterbitkan.");
     }
 
     public function complete(CompleteMutationRequest $request, string $code): RedirectResponse

@@ -59,9 +59,9 @@
         class="rounded-xl border border-[#E6D3A3] bg-white p-6 shadow-xs"
     >
         <div class="border-b border-slate-200 pb-4">
-            <h2 class="text-lg font-extrabold text-[#142B4F]">Tagihan Virtual Account Single-Billing &amp; Pembayaran PNBP</h2>
+            <h2 class="text-lg font-extrabold text-[#142B4F]">Tagihan Virtual Account (VA) Terpadu &amp; Pembayaran PNBP</h2>
             <p class="mt-1 text-sm text-slate-600">
-                Bayar 1 kode Virtual Account terpadu untuk PNBP Samsat Asal dan Tujuan, lalu unggah bukti transaksi Anda.
+                Bayar 1 kode Virtual Account terpadu untuk PNBP (Penerimaan Negara Bukan Pajak) Samsat Asal dan Tujuan, lalu unggah bukti transaksi Anda.
             </p>
         </div>
 
@@ -69,7 +69,7 @@
             {{-- Kartu Nomor Virtual Account --}}
             <div class="space-y-4 rounded-xl border border-slate-200 bg-[#F7F9FB] p-5">
                 <div>
-                    <p class="text-xs font-bold uppercase tracking-wider text-[#92400E]">Nomor Virtual Account Single-Billing</p>
+                    <p class="text-xs font-bold uppercase tracking-wider text-[#92400E]">Nomor Virtual Account (VA) Terpadu</p>
                     <p class="mt-1 font-mono text-2xl font-extrabold tracking-wider text-[#142B4F]">
                         {{ $mutationRequest->virtual_account_no ?? '-' }}
                     </p>
@@ -106,13 +106,13 @@
                         <dd class="font-mono font-bold text-[#142B4F]">{{ \App\Support\SelarasFormatter::rupiah($pnbpBreakdown['dest_bpkb']) }}</dd>
                     </div>
                     <div class="flex justify-between text-[#0F5132]">
-                        <dt>BBNKB Penyerahan II (UU HKPD)</dt>
+                        <dt>BBNKB II / Bea Balik Nama (UU HKPD)</dt>
                         <dd class="font-mono font-bold">{{ \App\Support\SelarasFormatter::rupiah($pnbpBreakdown['bbnkb_ii']) }}</dd>
                     </div>
                 </dl>
 
                 <div class="rounded-lg border border-[#E6D3A3] border-l-4 border-l-[#92400E] bg-[#FAF4E6] p-3 text-xs leading-relaxed text-[#142B4F]">
-                    <strong class="text-[#92400E]">Catatan:</strong> PKB, opsen PKB daerah tujuan, SWDKLLJ, dan denda (jika ada) dibayarkan terpisah sesuai penetapan Bapenda/Samsat Tujuan.
+                    <strong class="text-[#92400E]">Catatan:</strong> PKB (Pajak Kendaraan Bermotor), opsen PKB daerah tujuan, SWDKLLJ (Jasa Raharja), dan denda (jika ada) dibayarkan terpisah sesuai penetapan Bapenda/Samsat Tujuan.
                 </div>
             </div>
 
@@ -129,7 +129,7 @@
                 <div class="space-y-3">
                     <h3 class="text-sm font-bold text-[#142B4F]">Konfirmasi Pembayaran VA</h3>
                     <p class="text-xs leading-relaxed text-slate-600">
-                        Setelah melakukan transfer ke Virtual Account di samping, unggah struk atau bukti bayar untuk verifikasi Samsat Tujuan (target SLA 12 jam).
+                        Setelah melakukan transfer ke Virtual Account di samping, unggah struk atau bukti bayar untuk verifikasi Samsat Tujuan (batas waktu 12 jam).
                     </p>
 
                     <div>

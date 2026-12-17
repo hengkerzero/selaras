@@ -4,10 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="description" content="SELARAS mendigitalisasi mutasi kendaraan bermotor lintas provinsi tanpa pulang kampung melalui Cek Fisik Bantuan, Single-Billing PNBP PP No. 76/2020, e-Fiskal ber-QR SVG, dan audit SLA petugas.">
+    <meta name="description" content="SELARAS mendigitalisasi mutasi kendaraan bermotor lintas provinsi tanpa pulang kampung melalui Cek Fisik Bantuan, pembayaran terpadu PNBP PP No. 76/2020, e-Fiskal berkode QR, dan pemantauan batas waktu layanan.">
     <meta property="og:type" content="website">
     <meta property="og:title" content="SELARAS — Sentral Layanan Registrasi &amp; Mutasi Antar Samsat">
-    <meta property="og:description" content="Portal mutasi kendaraan lintas provinsi bebas pungli dengan rincian PNBP resmi, verifikasi QR tanpa login, dan pemantauan SLA 12–24 jam.">
+    <meta property="og:description" content="Portal mutasi kendaraan lintas provinsi bebas pungli dengan rincian PNBP (Penerimaan Negara Bukan Pajak) resmi, verifikasi QR tanpa login, dan batas waktu layanan 12–24 jam.">
     <meta property="og:image" content="{{ asset('images/logo-selaras.png') }}">
     <title>SELARAS — Sentral Layanan Registrasi &amp; Mutasi Antar Samsat</title>
 
@@ -49,9 +49,9 @@
 
     $demoAccounts = [
         ['key' => 'pemohon',  'label' => 'Pemohon Mutasi', 'roleLabel' => 'Pemohon', 'email' => 'pemohon@demo.id', 'redirectPath' => '/pemohon/dashboard', 'badgeClass' => 'bg-[#ECF6F2] text-[#0F5132] border border-[#B8DDD0]'],
-        ['key' => 'surabaya', 'label' => 'Petugas Samsat Surabaya Selatan', 'roleLabel' => 'SBY-01', 'email' => 'petugas.surabaya@demo.id', 'redirectPath' => '/petugas/dashboard', 'badgeClass' => 'bg-[#EEF3F8] text-[#1E3A5F] border border-[#CBD5E1]'],
-        ['key' => 'sleman',   'label' => 'Petugas Samsat Sleman', 'roleLabel' => 'SLM-01', 'email' => 'petugas.sleman@demo.id', 'redirectPath' => '/petugas/dashboard', 'badgeClass' => 'bg-[#EEF3F8] text-[#1E3A5F] border border-[#CBD5E1]'],
-        ['key' => 'jogja',    'label' => 'Petugas Samsat Kota Yogyakarta', 'roleLabel' => 'YK-01', 'email' => 'petugas.jogja@demo.id', 'redirectPath' => '/petugas/dashboard', 'badgeClass' => 'bg-[#FAF4E6] text-[#92400E] border border-[#E6D3A3]'],
+        ['key' => 'surabaya', 'label' => 'Petugas Samsat Surabaya Selatan', 'roleLabel' => 'Surabaya', 'email' => 'petugas.surabaya@demo.id', 'redirectPath' => '/petugas/dashboard', 'badgeClass' => 'bg-[#EEF3F8] text-[#1E3A5F] border border-[#CBD5E1]'],
+        ['key' => 'sleman',   'label' => 'Petugas Samsat Sleman', 'roleLabel' => 'Sleman', 'email' => 'petugas.sleman@demo.id', 'redirectPath' => '/petugas/dashboard', 'badgeClass' => 'bg-[#EEF3F8] text-[#1E3A5F] border border-[#CBD5E1]'],
+        ['key' => 'jogja',    'label' => 'Petugas Samsat Kota Yogyakarta', 'roleLabel' => 'Yogyakarta', 'email' => 'petugas.jogja@demo.id', 'redirectPath' => '/petugas/dashboard', 'badgeClass' => 'bg-[#FAF4E6] text-[#92400E] border border-[#E6D3A3]'],
     ];
 @endphp
 <body
@@ -117,7 +117,7 @@
                 <div class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-200">
                     <a href="#layanan" class="hover:text-white transition-colors">Layanan</a>
                     <a href="#alur-mutasi" class="hover:text-white transition-colors">Alur Mutasi</a>
-                    <a href="#transparansi-pnbp" class="hover:text-white transition-colors">PNBP &amp; SLA</a>
+                    <a href="#transparansi-pnbp" class="hover:text-white transition-colors">PNBP &amp; Tenggat</a>
                     <a href="#verifikasi-publik" class="hover:text-white transition-colors">Verifikasi</a>
                 </div>
 
@@ -127,7 +127,7 @@
                             href="{{ $dashboardUrl }}"
                             class="px-4 py-2 rounded-full bg-[#0F766E] hover:bg-[#115E59] text-white text-xs sm:text-sm font-semibold shadow-xs transition-colors focus:outline-none focus:ring-2 focus:ring-[#5EEAD4] focus:ring-offset-2 focus:ring-offset-[#142B4F]"
                         >
-                            Buka Dashboard
+                            Buka Portal Saya
                         </a>
                     @else
                         <a href="{{ route('login') }}" class="hidden sm:inline-flex text-sm font-semibold text-slate-100 hover:text-white px-2.5 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#5EEAD4] focus:ring-offset-2 focus:ring-offset-[#142B4F]">
@@ -171,7 +171,7 @@
             <div x-cloak x-show="mobileMenuOpen" class="md:hidden pb-4 space-y-1.5 border-t border-white/10 pt-3">
                 <a @click="mobileMenuOpen = false" href="#layanan" class="block px-3.5 py-2 rounded-lg text-slate-200 hover:bg-white/10 text-sm">Layanan</a>
                 <a @click="mobileMenuOpen = false" href="#alur-mutasi" class="block px-3.5 py-2 rounded-lg text-slate-200 hover:bg-white/10 text-sm">Alur Mutasi</a>
-                <a @click="mobileMenuOpen = false" href="#transparansi-pnbp" class="block px-3.5 py-2 rounded-lg text-slate-200 hover:bg-white/10 text-sm">PNBP &amp; SLA</a>
+                <a @click="mobileMenuOpen = false" href="#transparansi-pnbp" class="block px-3.5 py-2 rounded-lg text-slate-200 hover:bg-white/10 text-sm">PNBP &amp; Tenggat</a>
                 <a @click="mobileMenuOpen = false" href="#verifikasi-publik" class="block px-3.5 py-2 rounded-lg text-slate-200 hover:bg-white/10 text-sm">Verifikasi</a>
             </div>
         </div>
@@ -230,7 +230,7 @@
                     </h1>
 
                     <p class="text-base text-slate-200 leading-relaxed max-w-lg">
-                        Urus pindah domisili atau balik nama tanpa membawa unit pulang. Cek fisik lokal, Single-Billing PNBP, dan e-Fiskal ber-QR Code.
+                        Urus pindah domisili atau balik nama tanpa membawa unit pulang. Cek fisik lokal, pembayaran terpadu PNBP (Penerimaan Negara Bukan Pajak), dan e-Fiskal berkode QR.
                     </p>
 
                     <form @submit.prevent="verifyTracking()" class="max-w-md pt-1">
@@ -259,7 +259,7 @@
                                 href="{{ $dashboardUrl }}"
                                 class="px-6 py-3 rounded-full bg-white hover:bg-[#EEF3F8] text-[#142B4F] text-sm font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-[#5EEAD4] focus:ring-offset-2 focus:ring-offset-[#142B4F]"
                             >
-                                Buka Dashboard
+                                Buka Portal Saya
                             </a>
                         @elseif ($demoMode)
                             <button
@@ -334,7 +334,7 @@
                             </div>
                             <div class="mt-2.5 flex items-center justify-between text-[11px] px-0.5">
                                 <span class="font-medium text-slate-600">1x Bayar VA</span>
-                                <span class="rounded bg-[#ECF6F2] px-1.5 py-0.5 font-bold text-[#0F5132]">BBNKB II Rp0</span>
+                                <span class="rounded bg-[#ECF6F2] px-1.5 py-0.5 font-bold text-[#0F5132]">Bea Balik Nama Rp0</span>
                             </div>
                         </div>
 
@@ -361,7 +361,7 @@
                     Layanan Inti SELARAS
                 </h2>
                 <p class="text-sm text-slate-200 mt-2 leading-relaxed">
-                    Terhubung di {{ $slaStats['connected_offices'] }} kantor Samsat untuk mutasi bebas pungli, tanpa pulang provinsi, dan teraudit SLA.
+                    Terhubung di {{ $slaStats['connected_offices'] }} kantor Samsat untuk mutasi bebas pungli, tanpa pulang provinsi, dan batas waktu layanan terukur.
                 </p>
             </div>
 
@@ -387,9 +387,9 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/>
                             </svg>
                         </div>
-                        <h3 class="text-base font-bold text-[#142B4F] mt-5">Single-Billing PNBP</h3>
+                        <h3 class="text-base font-bold text-[#142B4F] mt-5">Pembayaran Terpadu PNBP</h3>
                         <p class="text-xs text-slate-600 mt-2 leading-relaxed">
-                            Cukup 1x bayar Virtual Account dengan pembagian kas Asal &amp; Tujuan serta BBNKB II <strong class="text-[#0F5132]">Rp0</strong>.
+                            Cukup 1x bayar Virtual Account dengan pembagian kas Asal &amp; Tujuan serta BBNKB II (Bea Balik Nama) <strong class="text-[#0F5132]">Rp0</strong>.
                         </p>
                     </div>
                 </article>
@@ -417,7 +417,7 @@
                         </div>
                         <h3 class="text-base font-bold text-[#142B4F] mt-5">e-Fiskal &amp; QR Polantas</h3>
                         <p class="text-xs text-slate-600 mt-2 leading-relaxed">
-                            Surat Jalan 30 hari &amp; e-Fiskal ber-QR SVG dapat diperiksa tanpa login dengan NIK tersamar.
+                            Surat Jalan 30 hari &amp; e-Fiskal berkode QR dapat diperiksa tanpa login dengan NIK tersamar.
                         </p>
                     </div>
                 </article>
@@ -459,7 +459,7 @@
                                 <circle cx="256" cy="64" r="9" fill="#FFFFFF" fill-opacity="0.2"/>
                                 <path d="M252 64L255 67L261 61" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
                                 <text x="272" y="61" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="9.5" font-weight="800">Berkas Disetujui</text>
-                                <text x="272" y="73" fill="#ECF6F2" font-family="Inter, sans-serif" font-size="8" font-weight="600">SLA Petugas On-Time</text>
+                                <text x="272" y="73" fill="#ECF6F2" font-family="Inter, sans-serif" font-size="8" font-weight="600">Proses Tepat Waktu</text>
                             </g>
                             <g>
                                 <rect x="108" y="294" width="12" height="44" rx="6" fill="#142B4F"/>
@@ -495,8 +495,8 @@
                                 <rect x="44" y="274" width="122" height="44" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
                                 <circle cx="64" cy="296" r="10" fill="#EEF3F8"/>
                                 <path d="M60 296H68M64 292V300" stroke="#0F766E" stroke-width="2.2" stroke-linecap="round"/>
-                                <text x="80" y="293" fill="#142B4F" font-family="Inter, sans-serif" font-size="9" font-weight="800">9 Status FSM</text>
-                                <text x="80" y="305" fill="#475569" font-family="Inter, sans-serif" font-size="8" font-weight="600">Terlacak Real-Time</text>
+                                <text x="80" y="293" fill="#142B4F" font-family="Inter, sans-serif" font-size="9" font-weight="800">9 Tahap Proses</text>
+                                <text x="80" y="305" fill="#475569" font-family="Inter, sans-serif" font-size="8" font-weight="600">Terlacak Langsung</text>
                             </g>
                         </svg>
                     </div>
@@ -507,7 +507,7 @@
                         Alur Mutasi 4 Langkah Tanpa Pulang Kampung
                     </h2>
                     <p class="text-sm text-slate-600 mt-3 max-w-lg leading-relaxed">
-                        Koordinasi antar Samsat dalam 4 tahap terukur dengan pengawasan SLA otomatis.
+                        Koordinasi antar Samsat dalam 4 tahap terukur dengan batas waktu layanan jelas.
                     </p>
 
                     <ol class="relative mt-8 space-y-6 border-l-2 border-slate-200 pl-6">
@@ -529,9 +529,9 @@
 
                         <li class="relative">
                             <span class="absolute -left-[37px] top-0 w-7 h-7 rounded-full bg-[#142B4F] text-white font-bold text-xs flex items-center justify-center">3</span>
-                            <h3 class="text-sm sm:text-base font-bold text-[#142B4F]">e-Fiskal &amp; Bayar VA Single-Billing</h3>
+                            <h3 class="text-sm sm:text-base font-bold text-[#142B4F]">e-Fiskal &amp; Bayar 1 Kode VA</h3>
                             <p class="text-xs sm:text-sm text-slate-600 mt-1">
-                                Unduh Surat Jalan 30 hari ber-QR Code dan bayar 1 Virtual Account terpadu.
+                                Unduh Surat Jalan 30 hari berkode QR dan bayar 1 tagihan Virtual Account (VA) terpadu.
                             </p>
                         </li>
 
@@ -576,7 +576,7 @@
                             Transparansi Biaya PNBP
                         </h2>
                         <p class="text-sm text-slate-600 mt-2 leading-relaxed">
-                            Simulasi tarif resmi PP No. 76/2020 &amp; UU HKPD melalui <strong class="text-[#142B4F]">Single-Billing Virtual Account</strong>.
+                            Simulasi tarif resmi PP No. 76/2020 &amp; UU HKPD melalui <strong class="text-[#142B4F]">1 Tagihan Virtual Account Terpadu</strong>.
                         </p>
                     </div>
 
@@ -633,16 +633,16 @@
                                 <strong class="font-mono text-[#142B4F]" x-text="formatRupiah(pnbpBreakdown.mutasiKeluar)">Rp150.000</strong>
                             </div>
                             <div class="flex justify-between text-slate-700">
-                                <span>Kas Tujuan (STNK + TNKB + BPKB)</span>
+                                <span>Kas Tujuan (STNK, TNKB/Pelat Nomor &amp; BPKB)</span>
                                 <strong class="font-mono text-[#142B4F]" x-text="formatRupiah(pnbpBreakdown.dest)">Rp385.000</strong>
                             </div>
                             <div class="flex justify-between text-[#0F5132] font-semibold">
-                                <span>BBNKB II (UU HKPD)</span>
+                                <span>BBNKB II / Bea Balik Nama (UU HKPD)</span>
                                 <strong class="font-mono">Rp0</strong>
                             </div>
 
                             <div class="pt-3 mt-2 border-t border-slate-200 flex items-center justify-between gap-2">
-                                <span class="text-xs font-bold text-[#142B4F] uppercase tracking-wider">Total Single-Billing</span>
+                                <span class="text-xs font-bold text-[#142B4F] uppercase tracking-wider">Total Tagihan Terpadu</span>
                                 <span class="text-xl font-extrabold font-mono text-[#0F766E]" x-text="formatRupiah(pnbpBreakdown.total)">Rp535.000</span>
                             </div>
                         </div>
@@ -668,7 +668,7 @@
                         </div>
 
                         <div class="rounded-lg border border-[#E6D3A3] border-l-4 border-l-[#92400E] bg-[#FAF4E6] px-3.5 py-2.5 text-xs text-[#142B4F] leading-relaxed">
-                            <strong class="text-[#92400E]">Penafian:</strong> Di luar PNBP tetap, biaya daerah meliputi <strong>PKB (Pajak Kendaraan Bermotor)</strong>, <strong>opsen PKB</strong>, dan <strong>SWDKLLJ</strong> ditetapkan terpisah oleh Bapenda.
+                            <strong class="text-[#92400E]">Catatan Biaya Daerah:</strong> Di luar PNBP (Penerimaan Negara Bukan Pajak) tetap, biaya daerah meliputi <strong>PKB (Pajak Kendaraan Bermotor)</strong>, <strong>opsen PKB</strong>, dan <strong>SWDKLLJ (Jasa Raharja)</strong> ditetapkan terpisah oleh Bapenda.
                         </div>
                     </div>
                 </div>
@@ -676,7 +676,7 @@
                 {{-- Kolom Kanan: Ilustrasi SVG Dashboard SLA Asli + 4 Metrik Ringkas --}}
                 <div class="lg:col-span-6 space-y-6">
                     <div class="flex justify-center">
-                        <svg viewBox="0 0 460 300" class="w-full max-w-md h-auto" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustrasi Pemantauan Kinerja SLA Antar Samsat">
+                        <svg viewBox="0 0 460 300" class="w-full max-w-md h-auto" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustrasi Pemantauan Ketepatan Waktu Layanan Antar Samsat">
                             <ellipse cx="230" cy="278" rx="150" ry="14" fill="#E2E8F0"/>
                             <g>
                                 <rect x="44" y="24" width="154" height="96" rx="14" fill="#1E3A5F"/>
@@ -689,10 +689,10 @@
                             </g>
                             <g>
                                 <rect x="218" y="24" width="194" height="96" rx="14" fill="#142B4F"/>
-                                <text x="236" y="44" fill="#EEF3F8" font-family="Inter, sans-serif" font-size="9" font-weight="700">Audit Kepatuhan SLA</text>
+                                <text x="236" y="44" fill="#EEF3F8" font-family="Inter, sans-serif" font-size="9" font-weight="700">Kepatuhan Batas Waktu</text>
                                 <circle cx="272" cy="82" r="22" stroke="#1E3A5F" stroke-width="8"/>
                                 <circle cx="272" cy="82" r="22" stroke="#0F766E" stroke-width="8" stroke-dasharray="128 140" stroke-linecap="round" transform="rotate(-90 272 82)"/>
-                                <text x="272" y="85" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="9.5" font-weight="800">{{ $slaStats['has_live_data'] ? $slaStats['compliance_rate'].'%' : 'SLA' }}</text>
+                                <text x="272" y="85" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="9.5" font-weight="800">{{ $slaStats['has_live_data'] ? $slaStats['compliance_rate'].'%' : 'Tepat' }}</text>
                                 <circle cx="354" cy="82" r="22" stroke="#1E3A5F" stroke-width="8"/>
                                 <circle cx="354" cy="82" r="22" stroke="#CBD5E1" stroke-width="8" stroke-dasharray="106 140" stroke-linecap="round" transform="rotate(-90 354 82)"/>
                                 <text x="354" y="85" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="9.5" font-weight="800">24j</text>
@@ -724,8 +724,8 @@
                                 <p class="text-xl font-extrabold font-mono text-[#0F766E]">{{ $slaStats['compliance_rate'] }}%</p>
                                 <p class="text-[11px] font-medium text-slate-600 mt-0.5">{{ $slaStats['on_time_count'] }}/{{ $slaStats['total_evaluated'] }} tahap selesai tepat waktu</p>
                             @else
-                                <p class="text-lg font-extrabold text-[#0F766E]">Standar SLA</p>
-                                <p class="text-[11px] font-medium text-slate-600 mt-0.5">Kepatuhan SLA</p>
+                                <p class="text-lg font-extrabold text-[#0F766E]">Standar Tenggat</p>
+                                <p class="text-[11px] font-medium text-slate-600 mt-0.5">Kepatuhan Waktu</p>
                             @endif
                         </div>
                         <div class="p-3.5 rounded-xl bg-white border border-slate-200 text-center">
@@ -845,7 +845,7 @@
                         <span class="font-extrabold tracking-wide text-lg text-white">SELARAS</span>
                     </div>
                     <p class="text-xs text-slate-300 leading-relaxed">
-                        Sentral Layanan Registrasi &amp; Mutasi Antar Samsat • Transparansi PNBP PP No. 76/2020 &amp; UU HKPD.
+                        Sentral Layanan Registrasi &amp; Mutasi Antar Samsat • Layanan Mutasi Kendaraan Lintas Provinsi.
                     </p>
                 </div>
 
@@ -947,7 +947,7 @@
                             @click="copyTrackingCode(trackingModal.data.code)"
                             class="text-[#0F766E] hover:underline font-semibold focus:outline-none focus:ring-2 focus:ring-[#0F766E]"
                         >
-                            Salin Kode Tracking
+                            Salin Kode Lacak
                         </button>
                     </div>
                 </div>
@@ -970,7 +970,7 @@
             <div class="bg-white rounded-xl shadow-sm max-w-lg w-full overflow-hidden border border-slate-200">
                 <div class="bg-[#142B4F] border-b-2 border-[#0F766E] text-white px-6 py-4 flex items-center justify-between">
                     <div>
-                        <p class="text-[11px] font-semibold text-slate-200 uppercase tracking-wider">Quick Login Demo (1-Klik)</p>
+                        <p class="text-[11px] font-semibold text-slate-200 uppercase tracking-wider">Masuk Cepat Demo (1-Klik)</p>
                         <h3 id="modal-demo-title" class="text-lg font-extrabold">Masuk ke Portal SELARAS</h3>
                     </div>
                     <button
@@ -1081,7 +1081,7 @@
                         maskedNik: '3578********0002',
                         fiscalNumber: 'FISK/SBY-01/2026/12/00130',
                         tempPermitExpiry: 'Aktif s.d. 30 Hari',
-                        quote: '“Pembayaran Single-Billing VA Rp535.000 dengan alokasi kas Asal dan Tujuan yang jelas.”',
+                        quote: '“Pembayaran Terpadu 1 kode VA Rp535.000 dengan alokasi kas Asal dan Tujuan yang jelas.”',
                     },
                     {
                         code: 'MUT-2026-00145',
@@ -1089,13 +1089,13 @@
                         plate: 'L 6093 WQ',
                         corridorTitle: 'Surabaya → Sleman → Yogyakarta',
                         routeSummary: 'Samsat Surabaya Selatan → Samsat Sleman → Samsat Kota Yogyakarta',
-                        shortStatus: 'SLA Overdue',
-                        statusLabel: 'Menunggu Verifikasi Berkas (SLA Overdue)',
+                        shortStatus: 'Melewati Batas',
+                        statusLabel: 'Menunggu Verifikasi Berkas (Melewati Batas Waktu)',
                         badgeClass: 'bg-[#FDF2F2] text-[#991B1B] border-[#F3C6C6]',
                         maskedNik: '3578********0002',
                         fiscalNumber: null,
                         tempPermitExpiry: null,
-                        quote: '“Penanda SLA Overdue muncul otomatis ketika antrean melewati batas waktu 24 jam.”',
+                        quote: '“Penanda Melewati Batas muncul otomatis ketika antrean melewati batas waktu 24 jam.”',
                     },
                 ],
                 get visibleCases() {
@@ -1137,7 +1137,7 @@
                 verifyTracking() {
                     const cleanCode = (this.trackingQuery || '').trim().toUpperCase();
                     if (!cleanCode) {
-                        this.showToast('error', 'Kode Tracking Kosong', 'Masukkan kode seperti MUT-2026-00119 untuk verifikasi publik.');
+                        this.showToast('error', 'Kode Lacak Kosong', 'Masukkan kode seperti MUT-2026-00119 untuk verifikasi publik.');
                         return;
                     }
                     window.location.href = `/verifikasi/${encodeURIComponent(cleanCode)}`;

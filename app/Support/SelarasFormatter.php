@@ -69,7 +69,7 @@ class SelarasFormatter
     public static function slaRemaining(CarbonInterface|string|null $deadline, ?CarbonInterface $now = null): string
     {
         if ($deadline === null || $deadline === '') {
-            return 'SLA Dijeda';
+            return 'Batas Waktu Dijeda';
         }
 
         $deadlineCarbon = $deadline instanceof CarbonInterface ? $deadline : Carbon::parse($deadline);
@@ -124,14 +124,14 @@ class SelarasFormatter
                 'label' => 'Perlu Revisi Dokumen',
                 'badge_classes' => 'bg-[#FAF4E6] text-[#92400E] border-[#E6D3A3]',
                 'dot_classes' => 'bg-[#92400E]',
-                'sla_hint' => 'SLA dijeda menunggu revisi pemohon',
+                'sla_hint' => 'Batas waktu dijeda menunggu revisi pemohon',
             ],
             'awaiting_helper_check' => [
                 'key' => 'awaiting_helper_check',
                 'label' => 'Menunggu Cek Fisik Bantuan',
                 'badge_classes' => 'bg-[#EEF3F8] text-[#1E3A5F] border-[#CBD5E1]',
                 'dot_classes' => 'bg-[#1E3A5F]',
-                'sla_hint' => 'Batas kedatangan cek fisik 7 hari (SLA petugas dijeda)',
+                'sla_hint' => 'Batas kedatangan cek fisik 7 hari (batas waktu petugas dijeda)',
             ],
             'origin_clearance' => [
                 'key' => 'origin_clearance',
@@ -145,14 +145,14 @@ class SelarasFormatter
                 'label' => 'Registrasi Samsat Tujuan',
                 'badge_classes' => 'bg-[#EEF3F8] text-[#1E3A5F] border-[#CBD5E1]',
                 'dot_classes' => 'bg-[#1E3A5F]',
-                'sla_hint' => 'Target penerbitan VA 24 jam',
+                'sla_hint' => 'Target penerbitan kode bayar VA 24 jam',
             ],
             'awaiting_payment' => [
                 'key' => 'awaiting_payment',
                 'label' => 'Menunggu Pembayaran PNBP',
                 'badge_classes' => 'bg-[#FAF4E6] text-[#92400E] border-[#E6D3A3]',
                 'dot_classes' => 'bg-[#92400E]',
-                'sla_hint' => 'SLA dijeda menunggu pembayaran PNBP',
+                'sla_hint' => 'Batas waktu dijeda menunggu pembayaran PNBP',
             ],
             'payment_verification' => [
                 'key' => 'payment_verification',

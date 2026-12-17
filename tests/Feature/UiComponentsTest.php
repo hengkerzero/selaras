@@ -30,7 +30,7 @@ class UiComponentsTest extends TestCase
         foreach ($statuses as $status => $label) {
             $view = $this->blade('<x-status-badge :status="$status" />', ['status' => $status]);
             $view->assertSee($label);
-            $view->assertDontSee('SLA Overdue');
+            $view->assertDontSee('Melewati Batas Waktu');
         }
 
         $overdueView = $this->blade(
@@ -38,14 +38,14 @@ class UiComponentsTest extends TestCase
             ['deadline' => Carbon::now()->subHours(2)]
         );
         $overdueView->assertSee('Menunggu Verifikasi Berkas');
-        $overdueView->assertSee('SLA Overdue');
+        $overdueView->assertSee('Melewati Batas Waktu');
         $overdueView->assertSee('Terlambat');
 
         $futureView = $this->blade(
             '<x-status-badge status="pending_doc_check" :sla-deadline="$deadline" :show-sla="true" />',
             ['deadline' => Carbon::now()->addHours(4)]
         );
-        $futureView->assertDontSee('SLA Overdue');
+        $futureView->assertDontSee('Melewati Batas Waktu');
         $futureView->assertSee('Sisa');
     }
 

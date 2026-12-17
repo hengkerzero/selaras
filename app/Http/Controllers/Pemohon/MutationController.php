@@ -245,7 +245,7 @@ class MutationController extends Controller
                 MutationStatus::PAYMENT_VERIFICATION,
                 $request->user(),
                 'Bukti Pembayaran PNBP Diunggah',
-                'Pemohon mengunggah bukti pembayaran Single-Billing VA dan menunggu verifikasi Samsat Tujuan.',
+                'Pemohon mengunggah bukti pembayaran Virtual Account (VA) terpadu dan menunggu verifikasi Samsat Tujuan.',
                 MutationStatus::AWAITING_PAYMENT,
                 [],
                 function (MutationRequest $locked) use ($storedPath): void {

@@ -128,7 +128,7 @@ class PetugasDashboardAndReviewWorkspaceTest extends TestCase
         $keluar = $this->actingAs($sbyOfficer)->get('/petugas/dashboard?tab=keluar');
         $keluar->assertOk();
         $keluar->assertSee('MUT-2026-00145');
-        $keluar->assertSee('SLA Overdue');
+        $keluar->assertSee('Melewati Batas Waktu');
 
         $bantuan = $this->actingAs($sbyOfficer)->get('/petugas/dashboard?tab=bantuan');
         $bantuan->assertOk();

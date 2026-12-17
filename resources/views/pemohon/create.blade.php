@@ -24,7 +24,7 @@
                 href="{{ route('pemohon.dashboard') }}"
                 class="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-[#142B4F] shadow-xs transition hover:bg-[#F7F9FB] focus:outline-none focus:ring-2 focus:ring-[#0F766E] focus:ring-offset-2"
             >
-                &larr; Kembali ke Dashboard
+                &larr; Kembali ke Pengajuan Saya
             </a>
         </div>
     </x-slot>
@@ -442,10 +442,10 @@
                     Samsat Asal dan Samsat Tujuan harus berbeda. Silakan pilih kantor tujuan di wilayah baru.
                 </div>
 
-                {{-- Preview Rincian PNBP Single-Billing --}}
+                {{-- Preview Rincian PNBP Pembayaran Terpadu --}}
                 <div class="rounded-xl border border-slate-200 bg-[#F7F9FB] p-5">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <h3 class="text-sm font-bold text-[#142B4F]">Estimasi PNBP Tetap (Single-Billing)</h3>
+                        <h3 class="text-sm font-bold text-[#142B4F]">Estimasi PNBP (Penerimaan Negara Bukan Pajak) Tetap</h3>
                         <span
                             class="rounded-full border border-[#CBD5E1] bg-white px-3 py-0.5 text-xs font-bold text-[#1E3A5F]"
                             x-text="vehicleCategory === 'roda_4_plus' ? 'Roda 4 atau Lebih' : 'Roda 2 / Roda 3'"
@@ -470,17 +470,17 @@
                             <dd class="font-mono font-bold text-[#142B4F]" x-text="formatRupiah(currentTariff.dest_bpkb)"></dd>
                         </div>
                         <div class="flex justify-between text-[#0F5132]">
-                            <dt class="font-semibold">BBNKB Penyerahan II (UU HKPD)</dt>
+                            <dt class="font-semibold">BBNKB II / Bea Balik Nama (UU HKPD)</dt>
                             <dd class="font-mono font-bold" x-text="formatRupiah(currentTariff.bbnkb_ii)"></dd>
                         </div>
                         <div class="flex justify-between border-t border-slate-200 pt-3 text-base font-extrabold text-[#142B4F]">
-                            <dt>Total PNBP Tetap Single-Billing</dt>
+                            <dt>Total PNBP Tetap (1 Tagihan Terpadu)</dt>
                             <dd class="font-mono text-[#0F766E]" x-text="formatRupiah(currentTariff.total)"></dd>
                         </div>
                     </dl>
 
                     <div class="mt-3.5 rounded-lg border border-[#E6D3A3] border-l-4 border-l-[#92400E] bg-[#FAF4E6] p-3 text-xs leading-relaxed text-[#142B4F]">
-                        <strong class="text-[#92400E]">Catatan Biaya Variabel Daerah:</strong> Di luar PNBP tetap di atas, PKB, opsen PKB daerah tujuan, SWDKLLJ, dan denda keterlambatan (jika ada) dihitung terpisah oleh Bapenda/Samsat Tujuan.
+                        <strong class="text-[#92400E]">Catatan Biaya Variabel Daerah:</strong> Di luar PNBP tetap di atas, PKB (Pajak Kendaraan Bermotor), opsen PKB daerah tujuan, SWDKLLJ (Jasa Raharja), dan denda keterlambatan (jika ada) dihitung terpisah oleh Bapenda/Samsat Tujuan.
                     </div>
                 </div>
 

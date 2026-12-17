@@ -103,7 +103,7 @@
                             <p class="text-sm font-bold text-[#142B4F]">{{ $log->title }}</p>
                             @if ($log->is_sla_overdue)
                                 <span class="inline-flex rounded-full border border-[#F3C6C6] bg-[#FDF2F2] px-2 py-0.5 text-[11px] font-bold text-[#991B1B]">
-                                    SLA Overdue
+                                    Melewati Batas Waktu
                                 </span>
                             @endif
                         </div>

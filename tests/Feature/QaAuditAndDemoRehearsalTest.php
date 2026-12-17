@@ -164,11 +164,11 @@ class QaAuditAndDemoRehearsalTest extends TestCase
         $sbyQueue = $this->actingAs($officerSby)->get('/petugas/dashboard?tab=keluar');
         $sbyQueue->assertOk();
         $sbyQueue->assertSee('MUT-2026-00145');
-        $sbyQueue->assertSee('SLA Overdue');
+        $sbyQueue->assertSee('Melewati Batas Waktu');
 
         $sbyWorkspace = $this->actingAs($officerSby)->get('/petugas/pengajuan/MUT-2026-00145');
         $sbyWorkspace->assertOk();
-        $sbyWorkspace->assertSee('SLA Overdue');
+        $sbyWorkspace->assertSee('Melewati Batas Waktu');
 
         $case130 = MutationRequest::with('documents')
             ->where('tracking_code', 'MUT-2026-00130')

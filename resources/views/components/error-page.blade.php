@@ -64,7 +64,7 @@
 
         <section class="relative z-10 w-full max-w-xl rounded-2xl border border-slate-200 border-t-4 border-t-[#0F766E] bg-white p-8 shadow-sm sm:p-10">
             <div class="inline-flex items-center gap-2 rounded-full border border-[#CBD5E1] bg-[#EEF3F8] px-3 py-1 text-xs font-bold text-[#1E3A5F]">
-                <span class="font-mono">HTTP {{ $code }}</span>
+                <span class="font-mono">Kode {{ $code }}</span>
                 <span aria-hidden="true">•</span>
                 <span>{{ $badge }}</span>
             </div>

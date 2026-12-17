@@ -85,7 +85,7 @@ class PublicVerificationTest extends TestCase
         $response = $this->get('/verifikasi/MUT-9999-00000');
 
         $response->assertNotFound();
-        $response->assertSee('Kode Tracking Tidak Ditemukan');
+        $response->assertSee('Kode Lacak Tidak Ditemukan');
         $response->assertSee('MUT-2026-XXXXX');
     }
 

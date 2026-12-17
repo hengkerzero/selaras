@@ -151,12 +151,12 @@
 
     <div class="doc-banner">
         <p class="doc-banner-title">SURAT JALAN SEMENTARA DIGITAL</p>
-        <p class="doc-banner-sub">Izin Operasional Sementara Selama Proses Registrasi &amp; Penerbitan STNK/TNKB Baru (Berlaku 30 Hari)</p>
+        <p class="doc-banner-sub">Izin Operasional Sementara Selama Proses Registrasi &amp; Penerbitan STNK/TNKB (Pelat Nomor) Baru (Berlaku 30 Hari)</p>
     </div>
 
     <table class="meta-table">
         <tr>
-            <td class="meta-label">Kode Tracking Mutasi</td>
+            <td class="meta-label">Kode Lacak Mutasi</td>
             <td class="mono"><strong>{{ $mutationRequest->tracking_code }}</strong></td>
         </tr>
         <tr>

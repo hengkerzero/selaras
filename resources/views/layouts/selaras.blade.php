@@ -5,10 +5,10 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
-        <meta name="description" content="SELARAS — Sentral Layanan Registrasi &amp; Mutasi Antar Samsat lintas provinsi dengan Cek Fisik Bantuan, Single-Billing PNBP, e-Fiskal ber-QR SVG, dan audit SLA.">
+        <meta name="description" content="SELARAS — Sentral Layanan Registrasi &amp; Mutasi Antar Samsat lintas provinsi dengan Cek Fisik Bantuan, pembayaran terpadu PNBP (Penerimaan Negara Bukan Pajak), e-Fiskal berkode QR, dan pemantauan batas waktu.">
         <meta property="og:type" content="website">
         <meta property="og:title" content="{{ isset($title) && $title !== '' ? $title.' — ' : '' }}{{ config('app.name', 'SELARAS') }}">
-        <meta property="og:description" content="Portal Smart Governance mutasi kendaraan bermotor lintas provinsi bebas pungli dan teraudit SLA.">
+        <meta property="og:description" content="Portal mutasi kendaraan bermotor lintas provinsi bebas pungli dengan batas waktu layanan terukur.">
         <meta property="og:image" content="{{ asset('images/logo-selaras.png') }}">
 
         <title>{{ isset($title) && $title !== '' ? $title.' — ' : '' }}{{ config('app.name', 'SELARAS') }}</title>
@@ -69,7 +69,7 @@
                     <span>Sentral Layanan Registrasi &amp; Mutasi Antar Samsat</span>
                 </div>
                 <div class="font-medium text-slate-300">
-                    <span>Transparansi PNBP PP No. 76/2020 &amp; UU HKPD • Audit SLA Real-Time</span>
+                    <span>Layanan Mutasi Lintas Provinsi Transparan &amp; Terpantau</span>
                 </div>
             </div>
             <div class="border-t-2 border-[#0F766E] bg-[#09162B] px-4 py-2.5 text-center text-[11px] text-slate-200">

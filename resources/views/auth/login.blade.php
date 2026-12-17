@@ -135,7 +135,7 @@
                     </div>
                     <div class="relative flex justify-center">
                         <span class="bg-white px-3 text-xs font-semibold text-slate-600">
-                            Quick Login Demo (1-Klik)
+                            Masuk Cepat Demo (1-Klik)
                         </span>
                     </div>
                 </div>
