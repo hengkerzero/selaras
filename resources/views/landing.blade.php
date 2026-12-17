@@ -651,16 +651,32 @@
                             </div>
                         </div>
 
-                        {{-- Ringkasan Singkat 2 Tarif Resmi --}}
-                        <div class="grid grid-cols-2 gap-2.5 text-[11px] text-slate-700">
-                            <div class="rounded-lg bg-[#F7F9FB] border border-slate-200 px-3 py-2">
-                                <p class="font-bold text-[#142B4F]">Roda 2 / 3</p>
-                                <p class="font-mono mt-0.5">Asal Rp150.000 • Tujuan Rp385.000 • <strong class="text-[#0F766E]">Rp535.000</strong></p>
-                            </div>
-                            <div class="rounded-lg bg-[#F7F9FB] border border-slate-200 px-3 py-2">
-                                <p class="font-bold text-[#142B4F]">Roda 4+</p>
-                                <p class="font-mono mt-0.5">Asal Rp250.000 • Tujuan Rp675.000 • <strong class="text-[#0F766E]">Rp925.000</strong></p>
-                            </div>
+                        {{-- Ringkasan Perbandingan 2 Tarif Resmi --}}
+                        <div class="overflow-x-auto rounded-lg border border-slate-200 bg-[#F7F9FB]">
+                            <table class="w-full text-left text-[11px] sm:text-xs text-slate-700">
+                                <thead class="border-b border-slate-200 bg-white text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                                    <tr>
+                                        <th scope="col" class="px-3 py-2">Kategori</th>
+                                        <th scope="col" class="px-2.5 py-2 text-right">Asal</th>
+                                        <th scope="col" class="px-2.5 py-2 text-right">Tujuan</th>
+                                        <th scope="col" class="px-3 py-2 text-right">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200">
+                                    <tr :class="calc.category === 'roda_2_3' ? 'bg-[#ECF6F2]' : ''">
+                                        <th scope="row" class="px-3 py-2 font-bold text-[#142B4F] whitespace-nowrap">Roda 2 / 3</th>
+                                        <td class="px-2.5 py-2 text-right font-mono whitespace-nowrap">Rp150.000</td>
+                                        <td class="px-2.5 py-2 text-right font-mono whitespace-nowrap">Rp385.000</td>
+                                        <td class="px-3 py-2 text-right font-mono font-bold text-[#0F766E] whitespace-nowrap">Rp535.000</td>
+                                    </tr>
+                                    <tr :class="calc.category === 'roda_4_plus' ? 'bg-[#ECF6F2]' : ''">
+                                        <th scope="row" class="px-3 py-2 font-bold text-[#142B4F] whitespace-nowrap">Roda 4+</th>
+                                        <td class="px-2.5 py-2 text-right font-mono whitespace-nowrap">Rp250.000</td>
+                                        <td class="px-2.5 py-2 text-right font-mono whitespace-nowrap">Rp675.000</td>
+                                        <td class="px-3 py-2 text-right font-mono font-bold text-[#0F766E] whitespace-nowrap">Rp925.000</td>
+                                    </tr>
+                                </tbody>
+                            </table>
                         </div>
 
                         <div
