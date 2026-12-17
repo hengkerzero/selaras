@@ -247,8 +247,8 @@
                 <p style="margin: 0 0 4px 0; font-weight: bold; color: #142B4F;">Verifikasi Keabsahan QR Code</p>
                 <p style="margin: 0 0 4px 0; font-size: 9px;">Tautan Verifikasi Publik: <span class="mono">{{ $verifyUrl }}</span></p>
                 <p style="margin: 0 0 4px 0; font-size: 9px;">No. e-Fiskal: <span class="mono">{{ $mutationRequest->fiscal_number ?? '-' }}</span></p>
-                <p style="margin: 0 0 4px 0; font-size: 8.5px;">Potongan Hash Cek Fisik: <span class="mono">{{ $hashShort }}</span></p>
-                <p style="margin: 0; font-size: 7.5px; color: #475569; word-break: break-all;">SHA-256: <span class="mono">{{ $hashFull }}</span></p>
+                <p style="margin: 0 0 4px 0; font-size: 8.5px;">Ringkasan Kode Integritas: <span class="mono">{{ $hashShort }}</span></p>
+                <p style="margin: 0; font-size: 7.5px; color: #475569; word-break: break-all;">Kode Verifikasi Penuh: <span class="mono">{{ $hashFull }}</span></p>
                 <span class="stamp-box">TERVERIFIKASI DIGITAL SELARAS</span>
             </td>
         </tr>

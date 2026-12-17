@@ -375,7 +375,7 @@
                         </div>
                         <h3 class="text-base font-bold text-[#142B4F] mt-5">Cek Fisik Bantuan</h3>
                         <p class="text-xs text-slate-600 mt-2 leading-relaxed">
-                            Gesek rangka &amp; mesin cukup di Samsat kota domisili dengan kunci hash <code class="font-mono text-[#142B4F] font-semibold">SHA-256</code>.
+                            Gesek rangka &amp; mesin cukup di Samsat kota domisili dengan segel digital anti-manipulasi.
                         </p>
                     </div>
                 </article>
@@ -523,7 +523,7 @@
                             <span class="absolute -left-[37px] top-0 w-7 h-7 rounded-full bg-[#142B4F] text-white font-bold text-xs flex items-center justify-center">2</span>
                             <h3 class="text-sm sm:text-base font-bold text-[#142B4F]">Cek Fisik Bantuan di Kota Domisili</h3>
                             <p class="text-xs sm:text-sm text-slate-600 mt-1">
-                                Cek rangka &amp; mesin di Samsat terdekat dan dikunci hash <code class="font-mono text-[#142B4F] font-semibold">SHA-256</code>.
+                                Cek rangka &amp; mesin di Samsat terdekat lalu disegel keasliannya secara digital.
                             </p>
                         </li>
 

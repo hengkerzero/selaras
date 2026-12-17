@@ -27,6 +27,7 @@ class CompetitionReadinessPhase12Test extends TestCase
         $landing->assertSee('<meta name="description"', false);
         $landing->assertSee('<meta property="og:title"', false);
         $landing->assertDontSee('Smart Governance &amp; Public Service • SDG 16', false);
+        $landing->assertDontSee('SHA-256');
 
         $login = $this->get('/login');
         $login->assertOk();

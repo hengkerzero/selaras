@@ -80,7 +80,7 @@
                                 <dd class="mt-0.5 font-semibold text-[#0F5132]">{{ $mutationRequest->temp_permit_expires_at ? $mutationRequest->temp_permit_expires_at->format('d M Y') : 'Belum Diterbitkan' }}</dd>
                             </div>
                             <div>
-                                <dt class="text-xs font-medium text-slate-600">Hash Cek Fisik (SHA-256)</dt>
+                                <dt class="text-xs font-medium text-slate-600">Kode Integritas Cek Fisik</dt>
                                 <dd class="mt-1 rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono text-xs break-all text-slate-700">{{ $mutationRequest->physical_check_hash ?? 'Belum Tersedia' }}</dd>
                             </div>
                         </dl>
