@@ -74,6 +74,10 @@ class PublicVerificationTest extends TestCase
         $response->assertOk();
         $response->assertSee('Mutasi Selesai');
         $response->assertSee('FISK/MLG-01/2026/12/00119');
+        $response->assertSee('Cek Fisik Terverifikasi');
+        $expectedShortCode = implode('-', str_split(strtoupper(substr((string) $mutation->physical_check_hash, 0, 16)), 4));
+        $response->assertSee($expectedShortCode);
+        $response->assertSee('Lihat kode audit penuh');
         $response->assertSee('3578********0002');
         $response->assertDontSee('3578010101010002');
         $response->assertDontSee('081299998888');

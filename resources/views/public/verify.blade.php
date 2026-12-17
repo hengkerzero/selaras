@@ -80,8 +80,40 @@
                                 <dd class="mt-0.5 font-semibold text-[#0F5132]">{{ $mutationRequest->temp_permit_expires_at ? $mutationRequest->temp_permit_expires_at->format('d M Y') : 'Belum Diterbitkan' }}</dd>
                             </div>
                             <div>
-                                <dt class="text-xs font-medium text-slate-600">Kode Integritas Cek Fisik</dt>
-                                <dd class="mt-1 rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono text-xs break-all text-slate-700">{{ $mutationRequest->physical_check_hash ?? 'Belum Tersedia' }}</dd>
+                                <dt class="text-xs font-medium text-slate-600">Status Cek Fisik &amp; Kode Audit</dt>
+                                @php
+                                    $physicalHash = $mutationRequest->physical_check_hash;
+                                    $shortIntegrityCode = $physicalHash
+                                        ? implode('-', str_split(strtoupper(substr($physicalHash, 0, 16)), 4))
+                                        : null;
+                                @endphp
+                                <dd class="mt-1.5 rounded-lg border border-slate-200 bg-white p-3">
+                                    @if ($physicalHash)
+                                        <div class="flex flex-wrap items-center justify-between gap-2">
+                                            <span class="inline-flex items-center gap-1.5 rounded-full border border-[#B8DDD0] bg-[#ECF6F2] px-2.5 py-0.5 text-xs font-bold text-[#0F5132]">
+                                                <span aria-hidden="true">&#10003;</span>
+                                                <span>Cek Fisik Terverifikasi</span>
+                                            </span>
+                                            <span class="font-mono text-xs font-bold text-[#142B4F]">{{ $shortIntegrityCode }}</span>
+                                        </div>
+
+                                        <p class="mt-2 text-xs text-slate-600">
+                                            Disahkan oleh <strong class="text-[#142B4F]">{{ $mutationRequest->helperOffice?->name ?? 'Samsat Bantuan' }}</strong>@if ($mutationRequest->physical_checked_at) &bull; {{ $mutationRequest->physical_checked_at->format('d M Y H:i') }} WIB @endif
+                                        </p>
+
+                                        <details class="mt-2 border-t border-slate-200 pt-2">
+                                            <summary class="cursor-pointer select-none rounded text-[11px] font-semibold text-[#0F766E] hover:underline focus:outline-none focus:ring-2 focus:ring-[#0F766E]">
+                                                Lihat kode audit penuh
+                                            </summary>
+                                            <p class="mt-2 rounded border border-slate-200 bg-[#F7F9FB] px-2.5 py-2 font-mono text-[11px] break-all text-slate-700">
+                                                {{ $physicalHash }}
+                                            </p>
+                                        </details>
+                                    @else
+                                        <p class="text-xs font-semibold text-slate-700">Belum Dilakukan</p>
+                                        <p class="mt-0.5 text-[11px] text-slate-600">Menunggu pengesahan gesek rangka dan mesin oleh Samsat Bantuan.</p>
+                                    @endif
+                                </dd>
                             </div>
                         </dl>
                     </div>
