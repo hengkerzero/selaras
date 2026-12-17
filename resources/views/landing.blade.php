@@ -177,48 +177,40 @@
         </div>
     </nav>
 
-    {{-- SECTION 1 + 2: HERO GELOMBANG BERLAPIS + 4 KARTU MELINTASI BATAS GELOMBANG --}}
+    {{-- SECTION 1 + 2: HERO FULL-VIEWPORT DEEP NAVY & LAYANAN INTI DI BAWAH LIPATAN --}}
     <div id="beranda" class="relative overflow-hidden bg-[#F7F9FB] border-b border-slate-200">
-        {{-- Latar Belakang Gelombang Deep Navy Berlapis & Elemen Geometris Halus --}}
-        <div class="pointer-events-none absolute inset-x-0 top-0 h-[1180px] sm:h-[1020px] lg:h-[820px] overflow-hidden" aria-hidden="true">
-            <svg class="w-full h-full" viewBox="0 0 1440 820" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
-                {{-- Kanvas Utama Deep Institutional Navy dengan Potongan Gelombang Bawah --}}
-                <path d="M0,0 L1440,0 L1440,700 C1210,765 900,790 560,745 C290,710 120,685 0,635 Z" fill="#142B4F"/>
+        {{-- SECTION 1: HERO FOKUS LAYAR PENUH --}}
+        <header class="relative flex min-h-[calc(100svh-4.5rem)] items-center overflow-hidden bg-[#142B4F]">
+            {{-- Latar Belakang Geometris Deep Institutional Navy Hero --}}
+            <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+                <svg class="w-full h-full" viewBox="0 0 1440 720" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    {{-- Sorotan Lapisan Navy Lembut di Belakang Maskot Kanan agar Siluet Tetap Tajam --}}
+                    <path d="M740,25 C980,-10 1240,30 1440,110 L1440,560 C1240,605 990,545 820,415 C710,330 640,42 740,25 Z" fill="#21467A" fill-opacity="0.62"/>
 
-                {{-- Sorotan Lapisan Navy Lembut di Belakang Maskot Kanan agar Siluet Tetap Tajam --}}
-                <path d="M740,25 C980,-10 1240,30 1440,110 L1440,470 C1240,515 990,460 820,340 C710,262 640,42 740,25 Z" fill="#21467A" fill-opacity="0.62"/>
+                    {{-- Lapisan Pita Translucent (Miring Lembut Kiri ke Kanan) --}}
+                    <path d="M-40,175 C260,100 510,295 840,245 C1120,202 1290,95 1480,160 L1480,380 C1230,315 1030,455 725,435 C415,415 210,280 -40,360 Z" fill="#FFFFFF" fill-opacity="0.06"/>
 
-                {{-- Lapisan Pita Translucent 1 (Miring Lembut Kiri ke Kanan) --}}
-                <path d="M-40,155 C260,80 510,275 840,225 C1120,182 1290,75 1480,140 L1480,360 C1230,295 1030,435 725,415 C415,395 210,260 -40,340 Z" fill="#FFFFFF" fill-opacity="0.06"/>
+                    {{-- Kapsul Diagonal & Cincin Geometris Halus --}}
+                    <rect x="85" y="138" width="160" height="44" rx="22" transform="rotate(-24 85 138)" fill="#FFFFFF" fill-opacity="0.06"/>
+                    <rect x="1190" y="390" width="190" height="48" rx="24" transform="rotate(-28 1190 390)" fill="#5EEAD4" fill-opacity="0.07"/>
+                    <rect x="380" y="510" width="120" height="30" rx="15" transform="rotate(-22 380 510)" fill="#FFFFFF" fill-opacity="0.05"/>
+                    <circle cx="48" cy="275" r="74" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="2"/>
+                    <circle cx="48" cy="275" r="46" fill="#FFFFFF" fill-opacity="0.04"/>
+                    <path d="M645 68 Q655 56 665 68 T685 68 T705 68 T725 68 T745 68" stroke="#5EEAD4" stroke-opacity="0.55" stroke-width="2.5" stroke-linecap="round"/>
+                    <g stroke="#FBBF24" stroke-opacity="0.65" stroke-width="2.2" stroke-linecap="round">
+                        <path d="M46 72L58 84M58 72L46 84"/>
+                    </g>
+                    <g stroke="#FFFFFF" stroke-opacity="0.50" stroke-width="2.2" stroke-linecap="round">
+                        <path d="M845 138V152M838 145H852"/>
+                    </g>
+                    <rect x="1320" y="335" width="18" height="18" rx="3" transform="rotate(45 1320 335)" fill="#5EEAD4" fill-opacity="0.22" stroke="#5EEAD4" stroke-opacity="0.65" stroke-width="1.8"/>
+                    <circle cx="1378" cy="255" r="9" stroke="#FFFFFF" stroke-opacity="0.40" stroke-width="2"/>
+                    <line x1="1265" y1="640" x2="1365" y2="565" stroke="#5EEAD4" stroke-opacity="0.40" stroke-width="2" stroke-dasharray="6 6" stroke-linecap="round"/>
+                </svg>
+            </div>
 
-                {{-- Lapisan Pita Deep Teal Teredam di Bawah Gelombang --}}
-                <path d="M0,470 C290,575 565,515 880,595 C1120,655 1300,625 1440,565 L1440,700 C1210,765 900,790 560,745 C290,710 120,685 0,635 Z" fill="#0F766E" fill-opacity="0.22"/>
-
-                {{-- Pita Bayangan Tipis di Atas Kanvas Paper (#F7F9FB) --}}
-                <path d="M0,635 C120,685 290,710 560,745 C900,790 1210,765 1440,700 L1440,730 C1195,795 885,815 545,772 C280,738 115,710 0,660 Z" fill="#142B4F" fill-opacity="0.10"/>
-
-                {{-- Kapsul Diagonal & Cincin Geometris Halus --}}
-                <rect x="85" y="138" width="160" height="44" rx="22" transform="rotate(-24 85 138)" fill="#FFFFFF" fill-opacity="0.06"/>
-                <rect x="1190" y="340" width="190" height="48" rx="24" transform="rotate(-28 1190 340)" fill="#5EEAD4" fill-opacity="0.07"/>
-                <rect x="380" y="455" width="120" height="30" rx="15" transform="rotate(-22 380 455)" fill="#FFFFFF" fill-opacity="0.05"/>
-                <circle cx="48" cy="245" r="74" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="2"/>
-                <circle cx="48" cy="245" r="46" fill="#FFFFFF" fill-opacity="0.04"/>
-                <path d="M645 58 Q655 46 665 58 T685 58 T705 58 T725 58 T745 58" stroke="#5EEAD4" stroke-opacity="0.55" stroke-width="2.5" stroke-linecap="round"/>
-                <g stroke="#FBBF24" stroke-opacity="0.65" stroke-width="2.2" stroke-linecap="round">
-                    <path d="M46 68L58 80M58 68L46 80"/>
-                </g>
-                <g stroke="#FFFFFF" stroke-opacity="0.50" stroke-width="2.2" stroke-linecap="round">
-                    <path d="M845 128V142M838 135H852"/>
-                </g>
-                <rect x="1320" y="295" width="18" height="18" rx="3" transform="rotate(45 1320 295)" fill="#5EEAD4" fill-opacity="0.22" stroke="#5EEAD4" stroke-opacity="0.65" stroke-width="1.8"/>
-                <circle cx="1378" cy="230" r="9" stroke="#FFFFFF" stroke-opacity="0.40" stroke-width="2"/>
-                <line x1="1265" y1="620" x2="1365" y2="545" stroke="#5EEAD4" stroke-opacity="0.40" stroke-width="2" stroke-dasharray="6 6" stroke-linecap="round"/>
-            </svg>
-        </div>
-
-        {{-- SECTION 1: HERO --}}
-        <header class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-10 sm:pt-16 lg:pt-20 lg:pb-12">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            <div class="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
                 <div class="lg:col-span-6 space-y-6">
                     <p class="text-xs font-bold uppercase tracking-wider text-[#99F6E4]">
                         SELARAS — Sentral Layanan Registrasi &amp; Mutasi Antar Samsat
@@ -352,10 +344,21 @@
                     </div>
                 </div>
             </div>
+            </div>
         </header>
 
-        {{-- SECTION 2: 4 LAYANAN INTI (Melintasi Batas Gelombang Hero) --}}
-        <section id="layanan" class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-20 sm:pt-8 sm:pb-24">
+        {{-- SECTION 2: 4 LAYANAN INTI (Melintasi Batas Gelombang Bawah) --}}
+        <section id="layanan" class="relative -mt-px scroll-mt-16 pt-14 pb-20 sm:pt-16 sm:pb-24">
+            {{-- Latar Gelombang Transisi Deep Navy -> Paper (#F7F9FB) --}}
+            <div class="pointer-events-none absolute inset-x-0 top-0 h-[430px] sm:h-[370px] lg:h-[340px] overflow-hidden" aria-hidden="true">
+                <svg class="w-full h-full" viewBox="0 0 1440 820" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M0,0 L1440,0 L1440,700 C1210,765 900,790 560,745 C290,710 120,685 0,635 Z" fill="#142B4F"/>
+                    <path d="M0,470 C290,575 565,515 880,595 C1120,655 1300,625 1440,565 L1440,700 C1210,765 900,790 560,745 C290,710 120,685 0,635 Z" fill="#0F766E" fill-opacity="0.22"/>
+                    <path d="M0,635 C120,685 290,710 560,745 C900,790 1210,765 1440,700 L1440,730 C1195,795 885,815 545,772 C280,738 115,710 0,660 Z" fill="#142B4F" fill-opacity="0.10"/>
+                </svg>
+            </div>
+
+            <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center max-w-2xl mx-auto mb-10">
                 <h2 class="text-2xl sm:text-3xl font-extrabold text-[#FDE68A] tracking-tight">
                     Layanan Inti SELARAS
@@ -422,11 +425,12 @@
                     </div>
                 </article>
             </div>
+            </div>
         </section>
     </div>
 
     {{-- SECTION 3: ALUR MUTASI 4 LANGKAH — KURVA ASIMETRIS SISI KIRI --}}
-    <section id="alur-mutasi" class="relative bg-white py-20 sm:py-24 border-b border-slate-200 overflow-hidden">
+    <section id="alur-mutasi" class="relative scroll-mt-16 bg-white py-20 sm:py-24 border-b border-slate-200 overflow-hidden">
         {{-- Latar Kurva Organik Asimetris Kiri & Aksen Geometris Halus --}}
         <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
             <svg class="hidden lg:block absolute inset-y-0 left-0 h-full w-[52%]" viewBox="0 0 760 720" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
