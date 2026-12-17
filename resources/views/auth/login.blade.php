@@ -174,6 +174,18 @@
                         </form>
                     @endforeach
                 </div>
+
+                @if (\Illuminate\Support\Facades\Route::has('demo.guide'))
+                    <div class="mt-3 text-center">
+                        <a
+                            href="{{ route('demo.guide') }}"
+                            class="inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-semibold text-[#0F766E] hover:text-[#115E59] hover:underline focus:outline-none focus:ring-2 focus:ring-[#0F766E]"
+                        >
+                            <span>Lihat Panduan Walkthrough Juri &amp; 5 Kasus Uji</span>
+                            <span aria-hidden="true">&rarr;</span>
+                        </a>
+                    </div>
+                @endif
             @endif
 
             @if (Route::has('register'))

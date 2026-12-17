@@ -884,6 +884,14 @@
                                 </button>
                             </form>
                         @endforeach
+                        @if (\Illuminate\Support\Facades\Route::has('demo.guide'))
+                            <a
+                                href="{{ route('demo.guide') }}"
+                                class="px-3 py-1.5 rounded-lg border border-[#5EEAD4]/50 bg-[#0F766E] hover:bg-[#115E59] text-xs font-semibold text-white transition-colors focus:outline-none focus:ring-2 focus:ring-[#5EEAD4]"
+                            >
+                                Tur Demo End-to-End &rarr;
+                            </a>
+                        @endif
                     </div>
                 @endif
             </div>
@@ -1029,6 +1037,17 @@
                             </button>
                         </form>
                     @endforeach
+                    @if (\Illuminate\Support\Facades\Route::has('demo.guide'))
+                        <div class="pt-2 border-t border-slate-200 flex items-center justify-between gap-2 text-xs">
+                            <span class="text-slate-600">Ingin uji alur lengkap lintas 3 Samsat?</span>
+                            <a
+                                href="{{ route('demo.guide') }}"
+                                class="font-bold text-[#0F766E] hover:text-[#115E59] hover:underline focus:outline-none focus:ring-2 focus:ring-[#0F766E] rounded"
+                            >
+                                Buka Panduan Tur Demo &rarr;
+                            </a>
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>
