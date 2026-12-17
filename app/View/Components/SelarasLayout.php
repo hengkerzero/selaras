@@ -12,6 +12,9 @@ class SelarasLayout extends Component
 {
     public function __construct(
         public ?string $title = null,
+        public bool $minimal = false,
+        public ?string $backHref = null,
+        public string $backLabel = 'Kembali ke Beranda',
     ) {}
 
     /**
