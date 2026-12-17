@@ -6,7 +6,7 @@
         <div class="border-b border-slate-200 pb-4">
             <h2 class="text-lg font-extrabold text-[#142B4F]">Pengesahan Cabut Berkas &amp; Penerbitan e-Fiskal</h2>
             <p class="mt-1 text-sm text-slate-600">
-                Verifikasi bukti cek fisik bantuan ber-hash SHA-256 sebelum menerbitkan e-Fiskal dan Surat Jalan Sementara (30 hari).
+                Verifikasi bukti cek fisik bantuan bersegel digital sebelum menerbitkan e-Fiskal dan Surat Jalan Sementara (30 hari).
             </p>
         </div>
 
@@ -16,7 +16,7 @@
                 <p class="mt-1 text-xs text-slate-700">
                     Waktu Cek Fisik: {{ $mutationRequest->physical_checked_at?->format('d M Y H:i') ?? '-' }} WIB
                 </p>
-                <p class="mt-2 text-xs font-bold text-[#142B4F]">Hash Integritas (SHA-256):</p>
+                <p class="mt-2 text-xs font-bold text-[#142B4F]">Kode Integritas Cek Fisik:</p>
                 <p class="mt-1 break-all rounded-lg border border-[#B8DDD0] bg-white px-3 py-2 font-mono text-xs text-[#142B4F]">
                     {{ $mutationRequest->physical_check_hash ?? '-' }}
                 </p>

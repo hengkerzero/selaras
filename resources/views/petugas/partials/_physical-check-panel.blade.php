@@ -49,7 +49,7 @@
         <div class="border-b border-slate-200 pb-4">
             <h2 class="text-lg font-extrabold text-[#142B4F]">Panel Cek Fisik Bantuan</h2>
             <p class="mt-1 text-sm text-slate-600">
-                Cocokkan nomor rangka dan nomor mesin hasil gesek fisik dengan data BPKB. Sistem otomatis membentuk hash SHA-256 saat cocok 100%.
+                Cocokkan nomor rangka dan nomor mesin hasil gesek fisik dengan data BPKB. Sistem otomatis membuat kode integritas digital saat cocok 100%.
             </p>
         </div>
 
