@@ -166,7 +166,7 @@
             <td class="mono"><strong>{{ $mutationRequest->fiscal_number ?? '-' }}</strong></td>
         </tr>
         <tr>
-            <td class="meta-label">Kode Tracking Mutasi</td>
+            <td class="meta-label">Kode Lacak Mutasi</td>
             <td class="mono">{{ $mutationRequest->tracking_code }} ({{ $typeLabel }})</td>
         </tr>
         <tr>
@@ -207,7 +207,7 @@
         </tr>
     </table>
 
-    <p class="section-title">Rincian Alokasi PNBP Single-Billing (PP 76/2020 &amp; UU HKPD)</p>
+    <p class="section-title">Rincian Alokasi PNBP Terpadu (PP 76/2020 &amp; UU HKPD)</p>
     <table class="pnbp-table">
         <thead>
             <tr>
@@ -238,19 +238,19 @@
                 <td class="text-right">{{ SelarasFormatter::rupiah($pnbpBreakdown['dest_bpkb']) }}</td>
             </tr>
             <tr>
-                <td>BBNKB Penyerahan II (Kendaraan Bekas)</td>
+                <td>BBNKB II / Bea Balik Nama (Kendaraan Bekas)</td>
                 <td>Dibebaskan (UU No. 1 Tahun 2022 / UU HKPD)</td>
                 <td class="text-right">{{ SelarasFormatter::rupiah($pnbpBreakdown['bbnkb_ii']) }}</td>
             </tr>
             <tr class="total-row">
-                <td colspan="2">Total PNBP Tetap Single-Billing (Asal + Tujuan)</td>
+                <td colspan="2">Total PNBP Tetap Terpadu (Asal + Tujuan)</td>
                 <td class="text-right">{{ SelarasFormatter::rupiah($mutationRequest->pnbp_total) }}</td>
             </tr>
         </tbody>
     </table>
 
     <div class="disclaimer">
-        <strong>Catatan:</strong> Rincian di atas mencakup PNBP tetap registrasi kendaraan. Biaya variabel daerah (PKB, opsen PKB daerah tujuan, SWDKLLJ, dan denda bila ada) ditetapkan terpisah oleh Bapenda/Samsat Tujuan.
+        <strong>Catatan:</strong> Rincian di atas mencakup PNBP (Penerimaan Negara Bukan Pajak) tetap registrasi kendaraan. Biaya variabel daerah (PKB/Pajak Kendaraan Bermotor, opsen PKB daerah tujuan, SWDKLLJ/Jasa Raharja, dan denda bila ada) ditetapkan terpisah oleh Bapenda/Samsat Tujuan.
     </div>
 
     <table class="verify-table">

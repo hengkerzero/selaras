@@ -144,10 +144,10 @@ class SlaLogAndCsvExportTest extends TestCase
         $response = $this->actingAs($officer)->get('/petugas/sla-log');
         $response->assertOk();
         $response->assertSee('50%');
-        $response->assertSee('Non-SLA');
+        $response->assertSee('Tanpa Tenggat');
 
         $csv = $this->actingAs($officer)->get('/petugas/sla-log/export');
         $csv->assertOk();
-        $this->assertStringContainsString('Non-SLA', $csv->streamedContent());
+        $this->assertStringContainsString('Tanpa Tenggat', $csv->streamedContent());
     }
 }

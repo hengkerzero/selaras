@@ -151,7 +151,7 @@ class PetugasWorkspaceActionPanelsTest extends TestCase
 
         $page = $this->actingAs($destOfficer)->get("/petugas/pengajuan/{$mutation->tracking_code}");
         $page->assertOk();
-        $page->assertSee('Registrasi Samsat Tujuan &amp; Penerbitan VA Single-Billing', false);
+        $page->assertSee('Registrasi Samsat Tujuan &amp; Penerbitan VA Pembayaran Terpadu', false);
         $page->assertSee("/dokumen/{$mutation->tracking_code}/pdf/efiskal");
         $page->assertSee("/dokumen/{$mutation->tracking_code}/pdf/surat_jalan");
         $page->assertSee('Rp535.000');

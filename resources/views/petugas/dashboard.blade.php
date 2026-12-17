@@ -25,12 +25,12 @@
     $currentTabMeta = $tabs[$activeTab];
 @endphp
 
-<x-selaras-layout title="Dashboard Antrean Petugas">
+<x-selaras-layout title="Antrean Kerja Petugas">
     <x-slot name="header">
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <h1 class="text-2xl font-extrabold tracking-tight text-[#142B4F] sm:text-3xl">
-                    Dashboard Antrean Petugas
+                    Antrean Kerja Petugas
                 </h1>
                 <p class="mt-1 text-sm text-slate-600">
                     @if ($office)
@@ -45,7 +45,7 @@
                 href="{{ route('petugas.sla-log') }}"
                 class="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-[#142B4F] shadow-xs transition hover:bg-[#F7F9FB] focus:outline-none focus:ring-2 focus:ring-[#0F766E] focus:ring-offset-2"
             >
-                Log Kinerja SLA
+                Catatan Ketepatan Waktu
             </a>
         </div>
     </x-slot>
@@ -66,7 +66,7 @@
                 <p class="mt-1.5 font-mono text-3xl font-extrabold text-[#0F766E]">{{ $counts['masuk'] }}</p>
             </div>
             <div class="rounded-xl border p-5 shadow-xs {{ $overdueCount > 0 ? 'border-[#F3C6C6] border-l-4 border-l-[#991B1B] bg-[#FDF2F2]' : 'border-slate-200 bg-white' }}">
-                <p class="text-xs font-bold uppercase tracking-wider {{ $overdueCount > 0 ? 'text-[#991B1B]' : 'text-slate-600' }}">SLA Overdue</p>
+                <p class="text-xs font-bold uppercase tracking-wider {{ $overdueCount > 0 ? 'text-[#991B1B]' : 'text-slate-600' }}">Melewati Batas Waktu</p>
                 <p class="mt-1.5 font-mono text-3xl font-extrabold {{ $overdueCount > 0 ? 'text-[#991B1B]' : 'text-[#142B4F]' }}">{{ $overdueCount }}</p>
             </div>
         </div>
@@ -207,7 +207,7 @@
                                 <th scope="col" class="px-5 py-3.5">Kode &amp; Layanan</th>
                                 <th scope="col" class="px-5 py-3.5">Kendaraan &amp; Pemohon</th>
                                 <th scope="col" class="px-5 py-3.5">Rute Samsat</th>
-                                <th scope="col" class="px-5 py-3.5">Status &amp; SLA</th>
+                                <th scope="col" class="px-5 py-3.5">Status &amp; Batas Waktu</th>
                                 <th scope="col" class="px-5 py-3.5 text-right">Aksi</th>
                             </tr>
                         </thead>

@@ -65,14 +65,14 @@
                                 href="{{ $homeRoute }}"
                                 class="rounded-lg px-3.5 py-2 text-sm transition focus:outline-none focus:ring-2 focus:ring-[#5EEAD4] focus:ring-offset-2 focus:ring-offset-[#142B4F] {{ request()->routeIs('petugas.dashboard', 'petugas.mutations.*', 'dashboard') ? 'bg-[#0F766E] font-semibold text-white' : 'font-medium text-slate-200 hover:bg-white/10 hover:text-white' }}"
                             >
-                                Antrean Petugas
+                                Antrean Kerja
                             </a>
                             @if (\Illuminate\Support\Facades\Route::has('petugas.sla-log'))
                                 <a
                                     href="{{ route('petugas.sla-log') }}"
                                     class="rounded-lg px-3.5 py-2 text-sm transition focus:outline-none focus:ring-2 focus:ring-[#5EEAD4] focus:ring-offset-2 focus:ring-offset-[#142B4F] {{ request()->routeIs('petugas.sla-log') ? 'bg-[#0F766E] font-semibold text-white' : 'font-medium text-slate-200 hover:bg-white/10 hover:text-white' }}"
                                 >
-                                    Log SLA
+                                    Log Kinerja
                                 </a>
                             @endif
                         @else
@@ -80,7 +80,7 @@
                                 href="{{ $homeRoute }}"
                                 class="rounded-lg px-3.5 py-2 text-sm transition focus:outline-none focus:ring-2 focus:ring-[#5EEAD4] focus:ring-offset-2 focus:ring-offset-[#142B4F] {{ request()->routeIs('pemohon.dashboard', 'pemohon.mutations.show', 'dashboard') ? 'bg-[#0F766E] font-semibold text-white' : 'font-medium text-slate-200 hover:bg-white/10 hover:text-white' }}"
                             >
-                                Dashboard
+                                Pengajuan Saya
                             </a>
                             @if (\Illuminate\Support\Facades\Route::has('pemohon.mutations.create'))
                                 <a
@@ -224,14 +224,14 @@
                     href="{{ $homeRoute }}"
                     class="block rounded-lg px-3.5 py-2.5 text-sm transition focus:outline-none focus:ring-2 focus:ring-[#5EEAD4] {{ request()->routeIs('petugas.dashboard', 'petugas.mutations.*', 'pemohon.dashboard', 'pemohon.mutations.show', 'dashboard') ? 'bg-[#0F766E] font-semibold text-white' : 'font-medium text-slate-200 hover:bg-white/10 hover:text-white' }}"
                 >
-                    {{ $isPetugas ? 'Antrean Petugas' : 'Dashboard' }}
+                    {{ $isPetugas ? 'Antrean Kerja' : 'Pengajuan Saya' }}
                 </a>
                 @if ($isPetugas && \Illuminate\Support\Facades\Route::has('petugas.sla-log'))
                     <a
                         href="{{ route('petugas.sla-log') }}"
                         class="block rounded-lg px-3.5 py-2.5 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white focus:outline-none focus:ring-2 focus:ring-[#5EEAD4]"
                     >
-                        Log SLA
+                        Log Kinerja
                     </a>
                 @elseif (! $isPetugas && \Illuminate\Support\Facades\Route::has('pemohon.mutations.create'))
                     <a

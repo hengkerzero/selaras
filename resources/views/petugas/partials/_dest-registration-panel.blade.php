@@ -1,9 +1,9 @@
 @can('issueVa', $mutationRequest)
     <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
         <div class="border-b border-slate-200 pb-4">
-            <h2 class="text-lg font-extrabold text-[#142B4F]">Registrasi Samsat Tujuan &amp; Penerbitan VA Single-Billing</h2>
+            <h2 class="text-lg font-extrabold text-[#142B4F]">Registrasi Samsat Tujuan &amp; Penerbitan VA Pembayaran Terpadu</h2>
             <p class="mt-1 text-sm text-slate-600">
-                Periksa keabsahan e-Fiskal dan Surat Jalan Sementara, lalu terbitkan 1 kode Virtual Account terpadu untuk PNBP Asal &amp; Tujuan.
+                Periksa keabsahan e-Fiskal dan Surat Jalan Sementara, lalu terbitkan 1 kode Virtual Account (VA) terpadu untuk PNBP Asal &amp; Tujuan.
             </p>
         </div>
 
@@ -39,7 +39,7 @@
             </div>
 
             <div class="rounded-xl border border-slate-200 p-4 text-sm">
-                <p class="font-bold text-[#142B4F]">Rincian Alokasi PNBP Single-Billing</p>
+                <p class="font-bold text-[#142B4F]">Rincian Alokasi PNBP Pembayaran Terpadu</p>
                 <dl class="mt-3 space-y-2 text-xs text-slate-700">
                     <div class="flex justify-between">
                         <dt>Kas Samsat Asal ({{ $mutationRequest->originOffice->office_code }})</dt>
@@ -58,11 +58,11 @@
                         <dd class="font-mono font-bold text-[#142B4F]">{{ \App\Support\SelarasFormatter::rupiah($pnbpBreakdown['dest_bpkb']) }}</dd>
                     </div>
                     <div class="flex justify-between text-[#0F5132]">
-                        <dt class="font-semibold">BBNKB Penyerahan II (UU HKPD)</dt>
+                        <dt class="font-semibold">BBNKB II / Bea Balik Nama (UU HKPD)</dt>
                         <dd class="font-mono font-bold">{{ \App\Support\SelarasFormatter::rupiah($pnbpBreakdown['bbnkb_ii']) }}</dd>
                     </div>
                     <div class="flex justify-between border-t border-slate-200 pt-2.5 text-sm font-extrabold text-[#142B4F]">
-                        <dt>Total Tagihan VA Single-Billing</dt>
+                        <dt>Total Tagihan VA Terpadu</dt>
                         <dd class="font-mono text-[#0F766E]">{{ \App\Support\SelarasFormatter::rupiah($mutationRequest->pnbp_total) }}</dd>
                     </div>
                 </dl>
@@ -78,7 +78,7 @@
                     type="submit"
                     class="inline-flex items-center rounded-lg bg-[#0F766E] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[#115E59] focus:outline-none focus:ring-2 focus:ring-[#0F766E] focus:ring-offset-2"
                 >
-                    Terbitkan VA Single-Billing
+                    Terbitkan VA Pembayaran
                 </button>
             </form>
         </div>

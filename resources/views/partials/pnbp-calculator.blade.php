@@ -6,7 +6,7 @@
                 PP No. 76 Tahun 2020 &amp; UU No. 1 Tahun 2022 (UU HKPD)
             </span>
             <h2 class="mt-3 text-2xl font-extrabold tracking-tight text-[#142B4F] sm:text-3xl">
-                Kalkulator Transparansi PNBP Single-Billing
+                Kalkulator Transparansi PNBP (Penerimaan Negara Bukan Pajak)
             </h2>
             <p class="mt-2 text-sm text-slate-600 sm:text-base">
                 Simulasikan rincian alokasi PNBP tetap antara Kas Samsat Asal dan Kas Samsat Tujuan secara instan.
@@ -134,13 +134,13 @@
                 </div>
             </div>
 
-            {{-- Panel Rincian Alokasi Single-Billing PNBP Real-Time --}}
+            {{-- Panel Rincian Alokasi Tagihan Terpadu PNBP Terkini --}}
             <div class="space-y-5 lg:col-span-7">
                 <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-4">
                         <div>
                             <h3 class="text-lg font-bold text-[#142B4F]">
-                                Rincian Single-Billing PNBP Tetap
+                                Rincian Tagihan Terpadu PNBP Tetap
                             </h3>
                             <p class="text-xs text-slate-600">
                                 Kategori: <span class="font-semibold text-[#142B4F]" x-text="current.label">Roda 2 / Roda 3</span>
@@ -194,7 +194,7 @@
 
                         <div class="flex items-center justify-between gap-4 rounded-xl border border-[#B8DDD0] bg-[#ECF6F2] p-4">
                             <div>
-                                <dt class="font-semibold text-[#0F5132]">BBNKB Kendaraan Bekas (Penyerahan II)</dt>
+                                <dt class="font-semibold text-[#0F5132]">BBNKB II / Bea Balik Nama (Penyerahan II)</dt>
                                 <dd class="text-xs text-[#0F5132]">Dibebaskan sesuai UU No. 1 Tahun 2022 (UU HKPD)</dd>
                             </div>
                             <dd class="font-mono text-base font-bold text-[#0F5132]" x-text="formatRupiah(current.bbnkb_ii)">
@@ -206,10 +206,10 @@
                     <div class="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-xl border-b-4 border-[#0F766E] bg-[#142B4F] p-5 text-white">
                         <div>
                             <p class="text-xs font-medium uppercase tracking-wider text-slate-200">
-                                Total PNBP Tetap — Single-Billing
+                                Total PNBP Tetap — Tagihan Terpadu
                             </p>
                             <p class="mt-0.5 text-xs text-slate-200">
-                                1 kode Virtual Account terpadu untuk Asal &amp; Tujuan
+                                1 kode VA (Virtual Account) terpadu untuk Asal &amp; Tujuan
                             </p>
                         </div>
                         <p class="font-mono text-2xl font-bold tracking-tight text-white sm:text-3xl" x-text="formatRupiah(current.total)">
@@ -252,7 +252,7 @@
                 {{-- Disclaimer Biaya Variabel Daerah (FR-02.3) --}}
                 <div class="rounded-xl border border-[#E6D3A3] border-l-4 border-l-[#92400E] bg-[#FAF4E6] p-4 text-xs leading-relaxed text-[#142B4F]">
                     <p class="font-bold text-[#92400E]">
-                        Catatan Transparansi Biaya Variabel Daerah (Di Luar PNBP Tetap)
+                        Catatan Biaya Daerah (Di Luar PNBP Tetap)
                     </p>
                     <p class="mt-1 text-[#142B4F]">
                         Nominal di atas hanya mencakup PNBP tetap registrasi &amp; identifikasi kendaraan bermotor.

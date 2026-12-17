@@ -55,7 +55,7 @@ class WelcomeController extends Controller
                 ],
             ],
             'primaryRoute' => $isPetugas ? route('petugas.dashboard') : route('pemohon.dashboard'),
-            'primaryLabel' => $isPetugas ? 'Buka Antrean Petugas' : 'Buka Dashboard Pemohon',
+            'primaryLabel' => $isPetugas ? 'Buka Antrean Kerja' : 'Buka Pengajuan Saya',
         ]);
     }
 

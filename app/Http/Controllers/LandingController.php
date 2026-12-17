@@ -220,7 +220,7 @@ class LandingController extends Controller
                 'maskedNik' => '3578********0002',
                 'fiscalNumber' => 'FISK/SBY-01/2026/12/00130',
                 'tempPermitExpiry' => 'Aktif s.d. 30 Hari',
-                'quote' => '“Pembayaran Single-Billing VA Rp535.000 dengan alokasi kas Asal dan Tujuan yang jelas.”',
+                'quote' => '“Pembayaran Terpadu 1 kode VA Rp535.000 dengan alokasi kas Asal dan Tujuan yang jelas.”',
             ],
             'MUT-2026-00145' => [
                 'code' => 'MUT-2026-00145',
@@ -228,13 +228,13 @@ class LandingController extends Controller
                 'plate' => 'L 6093 WQ',
                 'corridorTitle' => 'Surabaya → Sleman → Yogyakarta',
                 'routeSummary' => 'Samsat Surabaya Selatan → Samsat Sleman → Samsat Kota Yogyakarta',
-                'shortStatus' => 'SLA Overdue',
-                'statusLabel' => 'Menunggu Verifikasi Berkas (SLA Overdue)',
+                'shortStatus' => 'Melewati Batas',
+                'statusLabel' => 'Menunggu Verifikasi Berkas (Melewati Batas Waktu)',
                 'badgeClass' => 'bg-[#FDF2F2] text-[#991B1B] border-[#F3C6C6]',
                 'maskedNik' => '3578********0002',
                 'fiscalNumber' => null,
                 'tempPermitExpiry' => null,
-                'quote' => '“Penanda SLA Overdue muncul otomatis ketika antrean melewati batas waktu 24 jam.”',
+                'quote' => '“Penanda Melewati Batas muncul otomatis ketika antrean melewati batas waktu 24 jam.”',
             ],
         ];
 
@@ -281,7 +281,7 @@ class LandingController extends Controller
             $corridorCities = array_values(array_unique(array_filter([$originCity, $helperCity, $destCity])));
 
             $shortStatus = $isOverdue
-                ? 'SLA Overdue'
+                ? 'Melewati Batas'
                 : match ($status) {
                     MutationStatus::PENDING_DOC_CHECK => 'Cek Berkas',
                     MutationStatus::REVISION_NEEDED => 'Revisi Berkas',
@@ -304,7 +304,7 @@ class LandingController extends Controller
                     default => 'bg-[#EEF3F8] text-[#1E3A5F] border-[#CBD5E1]',
                 };
 
-            $statusLabel = ($status?->label() ?? $fallback['statusLabel']).($isOverdue ? ' (SLA Overdue)' : '');
+            $statusLabel = ($status?->label() ?? $fallback['statusLabel']).($isOverdue ? ' (Melewati Batas Waktu)' : '');
 
             $cases[] = [
                 'code' => $record->tracking_code,

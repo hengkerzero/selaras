@@ -42,7 +42,7 @@
                     href="{{ route('pemohon.dashboard') }}"
                     class="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-[#142B4F] shadow-xs transition hover:bg-[#F7F9FB] focus:outline-none focus:ring-2 focus:ring-[#0F766E] focus:ring-offset-2"
                 >
-                    &larr; Kembali ke Dashboard
+                    &larr; Kembali ke Pengajuan Saya
                 </a>
             </div>
         </div>
@@ -76,18 +76,18 @@
             @endforeach
         </section>
 
-        {{-- Blok SLA & Info Status Kontekstual --}}
-        <section aria-label="Informasi status dan SLA" class="space-y-3">
+        {{-- Blok Batas Waktu & Info Status Kontekstual --}}
+        <section aria-label="Informasi status dan batas waktu layanan" class="space-y-3">
             @if ($mutationRequest->sla_deadline !== null)
                 <div class="flex flex-col gap-3 rounded-xl border border-l-4 p-4 sm:flex-row sm:items-center sm:justify-between {{ $slaOverdue ? 'border-[#F3C6C6] border-l-[#991B1B] bg-[#FDF2F2] text-[#991B1B]' : 'border-[#CBD5E1] border-l-[#1E3A5F] bg-[#EEF3F8] text-[#1E3A5F]' }}">
                     <div class="space-y-0.5">
                         <div class="flex flex-wrap items-center gap-2">
                             <p class="text-sm font-bold">
-                                {{ $slaOverdue ? 'Tenggat SLA Terlewati' : 'Estimasi Tenggat SLA Layanan' }}
+                                {{ $slaOverdue ? 'Batas Waktu Layanan Terlewati' : 'Estimasi Batas Waktu Layanan' }}
                             </p>
                             @if ($slaOverdue)
                                 <span class="inline-flex items-center rounded-full border border-[#F3C6C6] bg-white px-2.5 py-0.5 text-xs font-bold text-[#991B1B]">
-                                    SLA Overdue
+                                    Melewati Batas Waktu
                                 </span>
                             @endif
                         </div>
@@ -111,21 +111,21 @@
                         @if ($mutationRequest->helperOffice?->address)
                             ({{ $mutationRequest->helperOffice->address }})
                         @endif
-                        untuk gesek nomor rangka dan mesin. Hitung SLA petugas dijeda hingga cek fisik dilakukan.
+                        untuk gesek nomor rangka dan mesin. Hitung batas waktu petugas dijeda hingga cek fisik dilakukan.
                     </p>
                 </div>
             @elseif ($mutationRequest->status === MutationStatus::REVISION_NEEDED->value)
                 <div role="status" class="rounded-xl border border-[#E6D3A3] border-l-4 border-l-[#92400E] bg-[#FAF4E6] p-4 text-sm text-[#142B4F]">
                     <p class="font-bold text-[#92400E]">Perlu Revisi Berkas Persyaratan</p>
                     <p class="mt-1 leading-relaxed text-slate-700">
-                        SLA petugas dijeda sementara. Unggah ulang hanya pada berkas yang ditolak di bagian bawah; berkas yang sudah disetujui tetap terkunci aman.
+                        Batas waktu petugas dijeda sementara. Unggah ulang hanya pada berkas yang ditolak di bagian bawah; berkas yang sudah disetujui tetap terkunci aman.
                     </p>
                 </div>
             @elseif ($mutationRequest->status === MutationStatus::AWAITING_PAYMENT->value)
                 <div role="status" class="rounded-xl border border-[#E6D3A3] border-l-4 border-l-[#92400E] bg-[#FAF4E6] p-4 text-sm text-[#142B4F]">
-                    <p class="font-bold text-[#92400E]">Menunggu Pembayaran PNBP Single-Billing</p>
+                    <p class="font-bold text-[#92400E]">Menunggu Pembayaran Terpadu PNBP</p>
                     <p class="mt-1 leading-relaxed text-slate-700">
-                        SLA petugas dijeda hingga Anda menyelesaikan pembayaran tagihan Virtual Account dan mengunggah bukti bayar.
+                        Batas waktu petugas dijeda hingga Anda menyelesaikan pembayaran tagihan Virtual Account dan mengunggah bukti bayar.
                     </p>
                 </div>
             @elseif ($mutationRequest->status === MutationStatus::COMPLETED->value)
@@ -329,7 +329,7 @@
                                 <dd class="font-mono font-bold text-[#142B4F]">{{ SelarasFormatter::rupiah($pnbpBreakdown['dest_total']) }}</dd>
                             </div>
                             <div class="flex justify-between gap-2 text-[#0F5132]">
-                                <dt class="font-semibold">BBNKB II (UU HKPD)</dt>
+                                <dt class="font-semibold">BBNKB II / Bea Balik Nama (UU HKPD)</dt>
                                 <dd class="font-mono font-bold">{{ SelarasFormatter::rupiah($pnbpBreakdown['bbnkb_ii']) }}</dd>
                             </div>
                             <div class="flex justify-between gap-2 border-t border-slate-200 pt-2.5 text-base font-extrabold text-[#142B4F]">
@@ -356,7 +356,7 @@
                                 <p class="text-sm font-bold text-[#142B4F]">{{ $log->title }}</p>
                                 @if ($log->is_sla_overdue)
                                     <span class="inline-flex rounded-full border border-[#F3C6C6] bg-[#FDF2F2] px-2 py-0.5 text-[11px] font-bold text-[#991B1B]">
-                                        SLA Overdue
+                                        Melewati Batas Waktu
                                     </span>
                                 @endif
                             </div>

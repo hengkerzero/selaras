@@ -32,7 +32,7 @@ class SelarasFormatterTest extends TestCase
         $now = Carbon::create(2026, 12, 9, 12, 0, 0);
 
         $this->assertFalse(SelarasFormatter::isSlaOverdue(null, $now));
-        $this->assertSame('SLA Dijeda', SelarasFormatter::slaRemaining(null, $now));
+        $this->assertSame('Batas Waktu Dijeda', SelarasFormatter::slaRemaining(null, $now));
 
         $future = $now->copy()->addHours(23)->addMinutes(45);
         $this->assertFalse(SelarasFormatter::isSlaOverdue($future, $now));

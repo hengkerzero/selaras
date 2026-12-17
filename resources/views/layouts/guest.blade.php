@@ -8,7 +8,7 @@
         <meta name="description" content="Masuk atau daftar ke Portal SELARAS untuk mengajukan dan memantau mutasi kendaraan lintas provinsi secara daring.">
         <meta property="og:type" content="website">
         <meta property="og:title" content="{{ config('app.name', 'SELARAS') }}">
-        <meta property="og:description" content="Portal digitalisasi mutasi kendaraan lintas provinsi bebas pungli dan teraudit SLA.">
+        <meta property="og:description" content="Portal digitalisasi mutasi kendaraan lintas provinsi bebas pungli dengan batas waktu layanan terukur.">
         <meta property="og:image" content="{{ asset('images/logo-selaras.png') }}">
 
         <title>{{ config('app.name', 'SELARAS') }}</title>
@@ -77,7 +77,7 @@
         </main>
 
         <footer class="border-t-2 border-[#0F766E] bg-[#09162B] px-4 py-3 text-center text-[11px] text-slate-200">
-            &copy; 2026–2027 SELARAS — Sentral Layanan Registrasi &amp; Mutasi Antar Samsat • Transparansi PNBP PP No. 76/2020 &amp; UU HKPD
+            &copy; 2026–2027 SELARAS — Sentral Layanan Registrasi &amp; Mutasi Antar Samsat.
         </footer>
 
         <x-toast />

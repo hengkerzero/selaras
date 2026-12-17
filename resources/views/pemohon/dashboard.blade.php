@@ -3,12 +3,12 @@
     use App\Support\SelarasFormatter;
 @endphp
 
-<x-selaras-layout title="Dashboard Pemohon">
+<x-selaras-layout title="Pengajuan Saya">
     <x-slot name="header">
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <h1 class="text-2xl font-extrabold tracking-tight text-[#142B4F] sm:text-3xl">
-                    Dashboard Pemohon
+                    Pengajuan Saya
                 </h1>
                 <p class="mt-1 text-sm text-slate-600">
                     Pantau status mutasi kendaraan dan tindakan yang diperlukan.
@@ -157,7 +157,7 @@
                                 <th scope="col" class="px-5 py-3.5">Kode &amp; Layanan</th>
                                 <th scope="col" class="px-5 py-3.5">Kendaraan</th>
                                 <th scope="col" class="px-5 py-3.5">Rute Samsat</th>
-                                <th scope="col" class="px-5 py-3.5">Status &amp; SLA</th>
+                                <th scope="col" class="px-5 py-3.5">Status &amp; Batas Waktu</th>
                                 <th scope="col" class="px-5 py-3.5 text-right">PNBP Tetap</th>
                                 <th scope="col" class="px-5 py-3.5 text-right">Aksi</th>
                             </tr>

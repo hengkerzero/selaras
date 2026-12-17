@@ -57,11 +57,11 @@ class SlaLogController extends Controller
             }
 
             fwrite($handle, "\xEF\xBB\xBF");
-            fputcsv($handle, ['Kode Tracking', 'Nopol', 'Status Dari', 'Status Ke', 'Petugas', 'Waktu', 'Status SLA']);
+            fputcsv($handle, ['Kode Lacak', 'Nopol', 'Status Dari', 'Status Ke', 'Petugas', 'Waktu', 'Ketepatan Waktu']);
 
             foreach ($logs as $log) {
                 $isAudited = in_array($log->status_from, self::AUDITED_STAGES, true);
-                $slaStatus = $isAudited ? ($log->is_sla_overdue ? 'Overdue' : 'On-Time') : 'Non-SLA';
+                $slaStatus = $isAudited ? ($log->is_sla_overdue ? 'Terlambat' : 'Tepat Waktu') : 'Tanpa Tenggat';
 
                 fputcsv($handle, [
                     $log->mutationRequest?->tracking_code ?? '-',

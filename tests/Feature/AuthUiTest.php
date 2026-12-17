@@ -36,7 +36,7 @@ class AuthUiTest extends TestCase
         $response->assertSee('Masuk ke Portal SELARAS');
         $response->assertSee('name="email"', false);
         $response->assertSee('name="password"', false);
-        $response->assertDontSee('Quick Login Demo');
+        $response->assertDontSee('Masuk Cepat Demo');
         $response->assertDontSee('/demo-login/sleman');
         $response->assertDontSee('petugas.sleman@demo.id');
     }
@@ -48,7 +48,7 @@ class AuthUiTest extends TestCase
         $response = $this->get('/login');
 
         $response->assertOk();
-        $response->assertSee('Quick Login Demo (1-Klik)');
+        $response->assertSee('Masuk Cepat Demo (1-Klik)');
         $response->assertSee('name="_token"', false);
 
         $response->assertSee('Pemohon Demo');

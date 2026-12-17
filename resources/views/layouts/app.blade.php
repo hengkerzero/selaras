@@ -5,10 +5,10 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
-        <meta name="description" content="SELARAS — Sentral Layanan Registrasi &amp; Mutasi Antar Samsat lintas provinsi dengan Cek Fisik Bantuan, Single-Billing PNBP, dan audit SLA.">
+        <meta name="description" content="SELARAS — Sentral Layanan Registrasi &amp; Mutasi Antar Samsat lintas provinsi dengan Cek Fisik Bantuan, pembayaran terpadu PNBP (Penerimaan Negara Bukan Pajak), dan pemantauan batas waktu.">
         <meta property="og:type" content="website">
         <meta property="og:title" content="{{ config('app.name', 'SELARAS') }}">
-        <meta property="og:description" content="Portal digitalisasi mutasi kendaraan lintas provinsi bebas pungli dan teraudit SLA.">
+        <meta property="og:description" content="Portal digitalisasi mutasi kendaraan lintas provinsi bebas pungli dengan batas waktu layanan terukur.">
         <meta property="og:image" content="{{ asset('images/logo-selaras.png') }}">
 
         <title>{{ config('app.name', 'SELARAS') }}</title>

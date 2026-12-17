@@ -75,7 +75,7 @@ class CompetitionReadinessPhase12Test extends TestCase
     {
         foreach (['403', '404', '419', '500'] as $code) {
             $html = view("errors.{$code}")->render();
-            $this->assertStringContainsString("HTTP {$code}", $html);
+            $this->assertStringContainsString("Kode {$code}", $html);
             $this->assertStringContainsString('SELARAS', $html);
 
             foreach (['bg-gradient-', 'backdrop-blur', 'indigo-', 'purple-', 'violet-', 'text-slate-400', 'bg-black', 'window.alert(', 'window.confirm('] as $forbidden) {
@@ -86,7 +86,7 @@ class CompetitionReadinessPhase12Test extends TestCase
         $notFound = $this->get('/rute-yang-tidak-tersedia-di-selaras');
         $notFound->assertNotFound();
         $notFound->assertSee('Halaman Tidak Ditemukan');
-        $notFound->assertSee('HTTP 404');
+        $notFound->assertSee('Kode 404');
     }
 
     public function test_cross_office_403_renders_branded_authorization_error_page(): void
@@ -126,7 +126,7 @@ class CompetitionReadinessPhase12Test extends TestCase
 
         $response->assertForbidden();
         $response->assertSee('Akses Tidak Diizinkan');
-        $response->assertSee('HTTP 403');
+        $response->assertSee('Kode 403');
     }
 
     public function test_landing_sample_cases_sync_with_seeded_database_and_mask_nik(): void

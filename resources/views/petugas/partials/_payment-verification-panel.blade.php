@@ -14,7 +14,7 @@
         <div class="border-b border-slate-200 pb-4">
             <h2 class="text-lg font-extrabold text-[#142B4F]">Verifikasi Pembayaran &amp; Finalisasi Pelat Nomor Baru</h2>
             <p class="mt-1 text-sm text-slate-600">
-                Periksa bukti pembayaran VA Single-Billing pemohon, lalu tetapkan pelat nomor baru TNKB serta jadwal pengambilan dokumen.
+                Periksa bukti pembayaran VA (Virtual Account) pemohon, lalu tetapkan pelat nomor baru TNKB serta jadwal pengambilan dokumen.
             </p>
         </div>
 

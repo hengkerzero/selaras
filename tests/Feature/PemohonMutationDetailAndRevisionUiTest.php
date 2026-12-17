@@ -220,8 +220,8 @@ class PemohonMutationDetailAndRevisionUiTest extends TestCase
 
         $overdueResponse = $this->actingAs($owner)->get("/pemohon/pengajuan/{$overdueMutation->tracking_code}");
         $overdueResponse->assertOk();
-        $overdueResponse->assertSee('SLA Overdue');
-        $overdueResponse->assertSee('Tenggat SLA Terlewati');
+        $overdueResponse->assertSee('Melewati Batas Waktu');
+        $overdueResponse->assertSee('Batas Waktu Layanan Terlewati');
     }
 
     public function test_detail_page_uses_eager_loading_without_n_plus_one(): void

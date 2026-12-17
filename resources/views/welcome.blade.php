@@ -16,7 +16,7 @@
                     if (!code) {
                         $dispatch('selaras-toast', {
                             type: 'warning',
-                            message: 'Masukkan kode tracking mutasi terlebih dahulu (contoh: MUT-2026-00119).'
+                            message: 'Masukkan kode lacak mutasi terlebih dahulu (contoh: MUT-2026-00119).'
                         });
                         return;
                     }
@@ -50,7 +50,7 @@
                     <p class="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
                         @if ($isPetugas)
                             @if ($office)
-                                Pantau ringkasan antrean verifikasi berkas, cek fisik bantuan, dan target SLA layanan pada kantor Samsat Anda.
+                                Pantau ringkasan antrean pemeriksaan berkas, cek fisik bantuan, dan batas waktu layanan pada kantor Samsat Anda.
                             @else
                                 Akun petugas Anda belum ditugaskan ke kantor Samsat aktif. Hubungi administrator sistem untuk penempatan kantor.
                             @endif
@@ -76,7 +76,7 @@
                             href="{{ route('petugas.sla-log') }}"
                             class="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-[#142B4F] shadow-xs transition hover:bg-[#F7F9FB] focus:outline-none focus:ring-2 focus:ring-[#0F766E] focus:ring-offset-2"
                         >
-                            Log Kinerja SLA
+                            Log Ketepatan Waktu
                         </a>
                     @else
                         <a
@@ -90,7 +90,7 @@
 
                 @if (! $isPetugas)
                     <form @submit.prevent="submitQuickVerify()" class="max-w-lg pt-1">
-                        <label for="welcome_tracking_code" class="sr-only">Lacak cepat kode tracking verifikasi publik</label>
+                        <label for="welcome_tracking_code" class="sr-only">Lacak cepat kode verifikasi publik</label>
                         <div class="flex flex-col gap-2 rounded-xl border border-slate-200 bg-[#F7F9FB] p-1.5 focus-within:border-[#0F766E] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#0F766E] sm:flex-row">
                             <input
                                 id="welcome_tracking_code"
@@ -131,10 +131,10 @@
             <div role="status" class="flex flex-col gap-3 rounded-xl border border-[#F3C6C6] border-l-4 border-l-[#991B1B] bg-[#FDF2F2] p-4 sm:flex-row sm:items-center sm:justify-between">
                 <div class="space-y-0.5 text-sm">
                     <p class="font-bold text-[#991B1B]">
-                        Terdapat {{ $stats['overdue'] }} pengajuan melewati batas SLA di kantor Anda.
+                        Terdapat {{ $stats['overdue'] }} pengajuan melewati batas waktu di kantor Anda.
                     </p>
                     <p class="text-[#142B4F]">
-                        Segera prioritaskan pemeriksaan antrean melewati batas SLA untuk menjaga ketepatan waktu layanan.
+                        Segera prioritaskan pemeriksaan antrean yang melewati batas waktu untuk menjaga ketepatan layanan.
                     </p>
                 </div>
                 <a
@@ -179,7 +179,7 @@
                     <p class="mt-1.5 font-mono text-3xl font-extrabold text-[#0F766E]">{{ $stats['masuk'] }}</p>
                 </a>
                 <a href="{{ $spotlightRoute }}" class="rounded-xl border p-5 shadow-xs transition hover:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F766E] focus:ring-offset-2 {{ $stats['overdue'] > 0 ? 'border-[#F3C6C6] border-l-4 border-l-[#991B1B] bg-[#FDF2F2]' : 'border-slate-200 bg-white' }}">
-                    <p class="text-xs font-bold uppercase tracking-wider {{ $stats['overdue'] > 0 ? 'text-[#991B1B]' : 'text-slate-600' }}">SLA Overdue</p>
+                    <p class="text-xs font-bold uppercase tracking-wider {{ $stats['overdue'] > 0 ? 'text-[#991B1B]' : 'text-slate-600' }}">Melewati Batas Waktu</p>
                     <p class="mt-1.5 font-mono text-3xl font-extrabold {{ $stats['overdue'] > 0 ? 'text-[#991B1B]' : 'text-[#142B4F]' }}">{{ $stats['overdue'] }}</p>
                 </a>
             </section>
@@ -213,7 +213,7 @@
                     <div class="border-b border-slate-200 pb-4">
                         <h2 class="text-lg font-bold text-[#142B4F]">Akses Cepat Layanan</h2>
                         <p class="mt-0.5 text-sm text-slate-600">
-                            {{ $isPetugas ? 'Pintasan antrean kerja dan pelaporan SLA kantor Anda.' : 'Pintasan utama untuk mengelola proses mutasi kendaraan.' }}
+                            {{ $isPetugas ? 'Pintasan antrean kerja dan catatan ketepatan waktu kantor Anda.' : 'Pintasan utama untuk mengelola proses mutasi kendaraan.' }}
                         </p>
                     </div>
 
@@ -263,7 +263,7 @@
                                 class="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-[#F7F9FB] p-4 transition hover:border-[#0F766E] hover:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F766E] focus:ring-offset-2"
                             >
                                 <div>
-                                    <p class="text-sm font-bold text-[#142B4F]">Log Audit &amp; SLA</p>
+                                    <p class="text-sm font-bold text-[#142B4F]">Catatan Ketepatan Waktu</p>
                                     <p class="mt-0.5 text-xs text-slate-600">Pantau log &amp; ekspor CSV</p>
                                 </div>
                                 <span class="text-xs font-semibold text-[#0F766E]">&rarr;</span>
@@ -276,7 +276,7 @@
                                 class="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-[#F7F9FB] p-4 transition hover:border-[#0F766E] hover:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F766E] focus:ring-offset-2"
                             >
                                 <div>
-                                    <p class="text-sm font-bold text-[#142B4F]">Dashboard Pengajuan</p>
+                                    <p class="text-sm font-bold text-[#142B4F]">Daftar Pengajuan</p>
                                     <p class="mt-0.5 text-xs text-slate-600">Pantau berkas, VA, &amp; e-Fiskal</p>
                                 </div>
                                 <span class="rounded-full border border-[#CBD5E1] bg-[#EEF3F8] px-2.5 py-0.5 font-mono text-xs font-bold text-[#1E3A5F]">
@@ -417,7 +417,7 @@
                                 href="{{ route('petugas.sla-log') }}"
                                 class="shrink-0 rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-[#142B4F] transition hover:bg-[#EEF3F8] focus:outline-none focus:ring-2 focus:ring-[#0F766E]"
                             >
-                                Lihat Log Audit SLA
+                                Lihat Catatan Ketepatan Waktu
                             </a>
                         </div>
                     @endif
@@ -433,14 +433,14 @@
                                 {{ $isPetugas ? 'Berkas Prioritas Antrean' : 'Pengajuan Terkini' }}
                             </h2>
                             <p class="mt-0.5 text-sm text-slate-600">
-                                {{ $isPetugas ? 'Berkas dengan prioritas tenggat SLA terdekat.' : 'Ringkasan pengajuan paling relevan untuk ditindaklanjuti.' }}
+                                {{ $isPetugas ? 'Berkas dengan prioritas batas waktu terdekat.' : 'Ringkasan pengajuan paling relevan untuk ditindaklanjuti.' }}
                             </p>
                         </div>
 
                         <div class="mt-5 space-y-4">
                             <div class="flex items-start justify-between gap-3">
                                 <div>
-                                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-600">Kode Tracking</p>
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-600">Kode Lacak</p>
                                     <p class="mt-0.5 font-mono text-base font-extrabold text-[#142B4F]">
                                         {{ $featuredMutation->tracking_code }}
                                     </p>
@@ -478,12 +478,12 @@
                 @endif
 
                 @if ($isPetugas)
-                    {{-- Panel Referensi SLA Kantor (Khusus Petugas) --}}
+                    {{-- Panel Referensi Batas Waktu Kantor (Khusus Petugas) --}}
                     <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
                         <div class="border-b border-slate-200 pb-4">
-                            <h2 class="text-lg font-bold text-[#142B4F]">Standar Target SLA Layanan Kantor</h2>
+                            <h2 class="text-lg font-bold text-[#142B4F]">Standar Batas Waktu Layanan Kantor</h2>
                             <p class="mt-0.5 text-sm text-slate-600">
-                                Acuan batas waktu pemrosesan untuk menjaga kepatuhan layanan.
+                                Acuan batas waktu pemrosesan untuk menjaga ketepatan layanan.
                             </p>
                         </div>
 
@@ -501,7 +501,7 @@
                                 </dd>
                             </div>
                             <div class="rounded-lg border border-[#E6D3A3] border-l-4 border-l-[#92400E] bg-[#FAF4E6] px-3.5 py-2.5 text-[#142B4F]">
-                                <strong class="text-[#92400E]">Status SLA Dijeda:</strong>
+                                <strong class="text-[#92400E]">Waktu Layanan Dijeda:</strong>
                                 <span class="mt-0.5 block text-slate-700">{{ $slaTargets['jeda'] }}.</span>
                             </div>
                         </dl>
@@ -511,7 +511,7 @@
                                 href="{{ route('petugas.sla-log') }}"
                                 class="inline-flex flex-1 items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-[#142B4F] transition hover:bg-[#F7F9FB] focus:outline-none focus:ring-2 focus:ring-[#0F766E]"
                             >
-                                Lihat Log SLA
+                                Lihat Catatan Waktu
                             </a>
                             <a
                                 href="{{ route('petugas.sla-log.export') }}"
@@ -528,11 +528,11 @@
                             <div>
                                 <h2 class="text-lg font-bold text-[#142B4F]">Kesiapan Berkas &amp; Tarif PNBP</h2>
                                 <p class="mt-0.5 text-sm text-slate-600">
-                                    Acuan syarat &amp; tarif tetap PP No. 76/2020.
+                                    PNBP (Penerimaan Negara Bukan Pajak) tetap sesuai PP No. 76/2020.
                                 </p>
                             </div>
                             <span class="shrink-0 rounded-full border border-[#B8DDD0] bg-[#ECF6F2] px-2.5 py-0.5 text-[11px] font-bold text-[#0F5132]">
-                                BBNKB II Rp0
+                                Bea Balik Nama Rp0
                             </span>
                         </div>
 
@@ -547,7 +547,7 @@
                         </div>
 
                         <div class="mt-4 space-y-2">
-                            <p class="text-xs font-bold uppercase tracking-wider text-slate-600">Acuan Tarif Tetap Single-Billing</p>
+                            <p class="text-xs font-bold uppercase tracking-wider text-slate-600">Acuan Tarif Tetap Pembayaran Terpadu</p>
                             @foreach ($referenceTariffs as $tariff)
                                 <div class="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-[#F7F9FB] px-3.5 py-2.5 text-xs">
                                     <div>
@@ -564,7 +564,7 @@
                         </div>
 
                         <p class="mt-3 text-[11px] leading-relaxed text-slate-600">
-                            Di luar PNBP tetap, biaya daerah (PKB/opsen &amp; SWDKLLJ) ditetapkan terpisah saat registrasi di Samsat Tujuan.
+                            Di luar PNBP tetap, biaya daerah (PKB/opsen &amp; SWDKLLJ/Jasa Raharja) ditetapkan terpisah saat registrasi di Samsat Tujuan.
                         </p>
                     </section>
                 @endif
@@ -584,7 +584,7 @@
                     href="{{ $isPetugas ? route('petugas.sla-log') : route('pemohon.dashboard') }}"
                     class="text-xs font-semibold text-[#0F766E] hover:underline focus:outline-none focus:ring-2 focus:ring-[#0F766E]"
                 >
-                    {{ $isPetugas ? 'Buka Log SLA Lengkap →' : 'Lihat Semua Pengajuan →' }}
+                    {{ $isPetugas ? 'Buka Catatan Ketepatan Waktu →' : 'Lihat Semua Pengajuan →' }}
                 </a>
             </div>
 
@@ -609,7 +609,7 @@
                                     </span>
                                     @if ($log->is_sla_overdue)
                                         <span class="rounded-full border border-[#F3C6C6] bg-[#FDF2F2] px-2 py-0.5 text-[11px] font-semibold text-[#991B1B]">
-                                            SLA Overdue
+                                            Melewati Batas Waktu
                                         </span>
                                     @endif
                                 </div>

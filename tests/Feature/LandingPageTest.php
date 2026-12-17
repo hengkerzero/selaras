@@ -48,7 +48,7 @@ class LandingPageTest extends TestCase
         $response = $this->get('/');
 
         $response->assertOk();
-        $response->assertSee('Standar SLA');
+        $response->assertSee('Standar Tenggat');
         $response->assertSee('24 Jam');
         $response->assertSee('12 Jam');
     }
