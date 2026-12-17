@@ -18,6 +18,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        if (! function_exists('iconv')) {
+            require_once base_path('bootstrap/polyfills/bacon_qrcode_iconv.php');
+        }
+
         $this->app->singleton(DukcapilServiceInterface::class, SimulatedDukcapilService::class);
         $this->app->singleton(EriPolriServiceInterface::class, SimulatedEriPolriService::class);
         $this->app->singleton(PaymentGatewayInterface::class, SimulatedPaymentGateway::class);

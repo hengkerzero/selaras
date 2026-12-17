@@ -31,9 +31,6 @@ class PdfDocumentController extends Controller
         $this->authorize('downloadPdf', $mutationRequest);
 
         $verifyUrl = route('public.verify', $mutationRequest->tracking_code);
-        $qrSvg = QrCode::format('svg')->size(130)->margin(1)->generate($verifyUrl);
-        $qrDataUri = 'data:image/svg+xml;base64,'.base64_encode((string) $qrSvg);
-
         $pnbpBreakdown = $paymentGateway->calculatePnbp($mutationRequest->vehicle->vehicle_category);
         $maskedNik = SelarasFormatter::maskNik($mutationRequest->user?->nik);
         $printedAt = now();
@@ -44,6 +41,9 @@ class PdfDocumentController extends Controller
             : "e-Fiskal-SELARAS-{$mutationRequest->tracking_code}.pdf";
 
         try {
+            $qrSvg = QrCode::format('svg')->size(130)->margin(1)->generate($verifyUrl);
+            $qrDataUri = 'data:image/svg+xml;base64,'.base64_encode((string) $qrSvg);
+
             return Pdf::loadView($view, [
                 'mutationRequest' => $mutationRequest,
                 'verifyUrl' => $verifyUrl,
