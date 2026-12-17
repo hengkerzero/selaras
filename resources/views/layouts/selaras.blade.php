@@ -33,7 +33,39 @@
             Lewati ke konten utama
         </a>
 
-        @include('layouts.navigation')
+        @if ($minimal ?? false)
+            <header class="sticky top-0 z-30 border-b border-white/15 bg-[#142B4F]">
+                <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+                    <a
+                        href="{{ route('landing') }}"
+                        class="flex items-center gap-2.5 rounded-lg p-1 focus:outline-none focus:ring-2 focus:ring-[#5EEAD4] focus:ring-offset-2 focus:ring-offset-[#142B4F]"
+                    >
+                        <picture class="shrink-0">
+                            <source srcset="{{ asset('images/logo-selaras.webp') }}" type="image/webp">
+                            <img
+                                src="{{ asset('images/logo-selaras.png') }}"
+                                alt="Logo SELARAS"
+                                class="h-9 w-9 object-contain"
+                            >
+                        </picture>
+                        <div class="leading-none">
+                            <span class="text-lg font-extrabold tracking-wide text-white">SELARAS</span>
+                            <span class="mt-0.5 block text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-200">Sentral Layanan Mutasi</span>
+                        </div>
+                    </a>
+
+                    <a
+                        href="{{ $backHref ?? route('landing') }}"
+                        class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold text-white transition hover:border-[#0F766E] hover:bg-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#5EEAD4] focus:ring-offset-2 focus:ring-offset-[#142B4F] sm:text-sm"
+                    >
+                        <span aria-hidden="true">&larr;</span>
+                        <span>{{ $backLabel ?? 'Kembali ke Beranda' }}</span>
+                    </a>
+                </div>
+            </header>
+        @else
+            @include('layouts.navigation')
+        @endif
 
         @isset($header)
             <div class="relative flex-1 overflow-x-clip bg-[#F7F9FB]">

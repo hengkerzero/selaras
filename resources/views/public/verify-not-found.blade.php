@@ -1,4 +1,4 @@
-<x-selaras-layout title="Kode Lacak Tidak Ditemukan — SELARAS">
+<x-selaras-layout title="Kode Lacak Tidak Ditemukan — SELARAS" :minimal="true">
     <div class="mx-auto max-w-xl px-4 py-14 sm:px-6">
         <div class="overflow-hidden rounded-xl border border-slate-200 border-t-4 border-t-[#142B4F] bg-white text-center shadow-sm">
             <div class="space-y-4 p-8">

@@ -1,4 +1,4 @@
-<x-selaras-layout title="Verifikasi Publik {{ $mutationRequest->tracking_code }} — SELARAS">
+<x-selaras-layout title="Verifikasi Publik {{ $mutationRequest->tracking_code }} — SELARAS" :minimal="true">
     <div class="mx-auto max-w-4xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
         {{-- Kartu Utama Verifikasi Publik (tanpa mengekspos berkas privat atau nomor telepon) --}}
         <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">

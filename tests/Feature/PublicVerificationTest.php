@@ -72,6 +72,11 @@ class PublicVerificationTest extends TestCase
         $response = $this->get("/verifikasi/{$mutation->tracking_code}");
 
         $response->assertOk();
+        $response->assertSee('Kembali ke Beranda');
+        $response->assertSee('href="'.route('landing').'"', false);
+        $response->assertDontSee('Kalkulator PNBP');
+        $response->assertDontSee('Verifikasi QR');
+        $response->assertDontSee('href="'.route('register').'"', false);
         $response->assertSee('Verifikasi Keabsahan Mutasi Resmi');
         $response->assertDontSee('Tanpa Login');
         $response->assertSee('Mutasi Selesai');
@@ -84,6 +89,24 @@ class PublicVerificationTest extends TestCase
         $response->assertDontSee('3578010101010002');
         $response->assertDontSee('081299998888');
         $response->assertDontSee('/dokumen/');
+
+        foreach (['bg-gradient-', 'backdrop-blur', 'indigo-', 'purple-', 'violet-', 'text-slate-400', 'bg-black'] as $forbiddenToken) {
+            $response->assertDontSee($forbiddenToken);
+        }
+    }
+
+    public function test_public_verification_uses_minimal_header_even_when_authenticated(): void
+    {
+        $mutation = $this->seedCompletedCase();
+
+        $response = $this->actingAs($mutation->user)->get("/verifikasi/{$mutation->tracking_code}");
+
+        $response->assertOk();
+        $response->assertSee('Kembali ke Beranda');
+        $response->assertSee('href="'.route('landing').'"', false);
+        $response->assertDontSee('Dashboard Saya');
+        $response->assertDontSee('Kalkulator PNBP');
+        $response->assertDontSee('Verifikasi QR');
     }
 
     public function test_unknown_tracking_code_returns_friendly_404(): void
@@ -91,6 +114,9 @@ class PublicVerificationTest extends TestCase
         $response = $this->get('/verifikasi/MUT-9999-00000');
 
         $response->assertNotFound();
+        $response->assertSee('Kembali ke Beranda');
+        $response->assertDontSee('Kalkulator PNBP');
+        $response->assertDontSee('Verifikasi QR');
         $response->assertSee('Kode Lacak Tidak Ditemukan');
         $response->assertSee('MUT-2026-XXXXX');
     }
