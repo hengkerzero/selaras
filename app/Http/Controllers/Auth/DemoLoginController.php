@@ -34,6 +34,35 @@ class DemoLoginController extends Controller
         $request->session()->regenerate();
         $request->session()->forget('url.intended');
 
-        return redirect()->to(route('welcome', absolute: false));
+        return redirect()->to($this->resolveSafeNextTarget($request->input('next'), $accountKey));
+    }
+
+    /**
+     * Memastikan parameter pengalihan opsional tetap di jalur internal sesuai peran akun demo.
+     */
+    private function resolveSafeNextTarget(mixed $next, string $accountKey): string
+    {
+        $fallback = route('welcome', absolute: false);
+
+        if (! is_string($next)) {
+            return $fallback;
+        }
+
+        $candidate = trim($next);
+        if (
+            $candidate === ''
+            || str_starts_with($candidate, '//')
+            || str_contains($candidate, '\\')
+            || str_contains($candidate, "\r")
+            || str_contains($candidate, "\n")
+        ) {
+            return $fallback;
+        }
+
+        $allowedPattern = $accountKey === 'pemohon'
+            ? '#^/(?:welcome|demo|pemohon(?:/[A-Za-z0-9_-]+)*|verifikasi/[A-Za-z0-9-]+)(?:\?[A-Za-z0-9_=&%-]*)?$#'
+            : '#^/(?:welcome|demo|petugas(?:/[A-Za-z0-9_-]+)*|verifikasi/[A-Za-z0-9-]+)(?:\?[A-Za-z0-9_=&%-]*)?$#';
+
+        return preg_match($allowedPattern, $candidate) === 1 ? $candidate : $fallback;
     }
 }

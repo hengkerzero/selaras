@@ -45,3 +45,7 @@ Saat `APP_DEMO_MODE=true`, 4 akun berikut tersedia via tombol 1-klik di halaman 
 3. **`MUT-2026-00119`** (`completed`) — Mobil `N 1829 AB` -> `AB 1945 XY` (`MLG-01` -> `YK-01` -> `YK-01`) untuk demo cetak PDF Surat Jalan/e-Fiskal, syarat serah dokumen fisik lama, dan verifikasi QR publik.
 4. **`MUT-2026-00145`** (`pending_doc_check` + `SLA Overdue`) — Motor `L 6093 WQ` (`SBY-01` -> `SLM-01` -> `YK-01`) untuk demo indikator penalti SLA di Surabaya Selatan.
 5. **`MUT-2026-00130`** (`payment_verification`) — Motor `L 2910 RT` (`SBY-01` -> `YK-01` -> `YK-01`) untuk demo verifikasi pembayaran Single-Billing VA & input pelat baru di Kota Yogyakarta.
+
+## 5. Panduan Demo Juri & Naskah Video Lomba
+- Saat `APP_DEMO_MODE=true`, akses rute **`/demo`** untuk menjalankan *walkthrough* interaktif 6 tahap lintas 3 kantor Samsat beserta tombol salin data uji.
+- Naskah, *storyboard* video demo (~4 menit 40 detik), serta checklist pengumpulan Techcomfest 2027 tersedia pada [`docs/competition/DEMO_VIDEO_GUIDE.md`](docs/competition/DEMO_VIDEO_GUIDE.md).
