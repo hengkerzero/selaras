@@ -1,85 +1,122 @@
-# SELARAS — Portal Dokumentasi & Kontrak Rekayasa
+# SELARAS — Sentral Layanan Registrasi & Mutasi Antar Samsat
 
-**SELARAS (Sentral Layanan Registrasi & Mutasi Antar Samsat)** adalah aplikasi web pelayanan publik berbasis **Laravel 11/12, Blade, Tailwind CSS, Alpine.js, dan MySQL** yang mendigitalisasi mutasi kendaraan bermotor lintas provinsi (pindah domisili maupun mutasi + balik nama) dengan skema Cek Fisik Bantuan, e-Fiskal & Surat Jalan Sementara ber-QR Code, Single-Billing PNBP, serta audit kepatuhan SLA petugas.
+**SELARAS** adalah platform layanan publik digital terpadu untuk pengurusan **mutasi kendaraan bermotor antar-Samsat** tanpa perlu kembali ke daerah asal hanya untuk mencabut berkas fisik atau mengurus surat pengantar berulang kali.
 
-> **Target Rilis MVP:** 18 Desember 2026 pukul 23.59 WIB (Techcomfest 2027 — *Smart Governance & Public Service*, SDG 16).
-
----
-
-## Protokol Memulai (Wajib Sebelum Eksekusi)
-
-Setiap kontributor maupun *coding agent* **WAJIB** menjalankan urutan kerja berikut sebelum menulis kode, mengubah skema, atau memperbarui dokumen:
-
-1. **Baca Kontrak Kerja:** Pelajari [`AGENTS.md`](AGENTS.md) untuk batasan teknis dan aturan eksekusi, lalu gunakan [`START_HERE.md`](START_HERE.md) untuk menyiapkan *environment* lokal dan data *seeder*.
-2. **Baca Pemilik Kebenaran (*Owning Document*):** Sebelum mengubah fitur, rute, tabel, atau tampilan, rujuk dokumen pemilik pada tabel **Hierarki Otoritas Dokumen** di bawah. Baca *GitHub Issue* hanya apabila tugas secara eksplisit merujuk nomor *issue* terkait.
-3. **Verifikasi Kondisi *Runtime* Nyata:** **DILARANG** menyatakan fitur atau *endpoint* sudah terimplementasi hanya berdasarkan dokumen perencanaan. Pastikan bukti aktual melalui `php artisan route:list`, `php artisan migrate:status`, `php artisan test`, serta inspeksi berkas kode aktif.
+Dikembangkan untuk **Techcomfest 2027** (Sub-Tema 1: *Smart Governance & Public Service*, selaras dengan **SDG 16**: *Peace, Justice, and Strong Institutions*).
 
 ---
 
-## Hierarki Otoritas Dokumen (*Source of Truth*)
+## Ringkasan Masalah & Nilai Solusi
 
-Apabila terjadi pertentangan spesifikasi antar-berkas, **tingkat dengan nomor lebih kecil selalu menang**. Perubahan pada lapisan bawah **DILARANG** melanggar batasan lapisan di atasnya tanpa pengesahan tertulis di `DECISIONS.md`.
+Pengurusan mutasi kendaraan lintas provinsi atau kabupaten secara konvensional mengharuskan pemilik kendaraan datang langsung ke Samsat asal untuk mencabut berkas, kembali membawa berkas fisik ke Samsat tujuan, menghadapi ketidakjelasan posisi berkas, serta rentan pungutan liar akibat rincian biaya resmi yang tidak transparan.
 
-| Prioritas | Lokasi Dokumen | Cakupan Otoritas | Aturan Resolusi Konflik |
-| :---: | :--- | :--- | :--- |
-| **1** | [`PRODUCT.md`](PRODUCT.md) | Batasan produk permanen, model aktor, & garis tegas *In/Out of Scope* | Mengalahkan seluruh dokumen turunan terkait ruang lingkup MVP. |
-| **2** | [`docs/product/PRD.md`](docs/product/PRD.md) | Spesifikasi fungsional (`FR-01`–`FR-07`), tarif PNBP, *edge cases*, & *acceptance criteria* | Menjadi acuan utama perilaku bisnis dan kriteria rilis MVP. |
-| **3** | [`DESIGN.md`](DESIGN.md) | Otoritas visual global, token status 9-tahap, aksesibilitas WCAG 2.1 AA, & tata letak PDF | Mengatur konsistensi antarmuka lintas Blade, Tailwind, dan DomPDF. |
-| **4** | [`docs/ux/`](docs/ux/) | Inventaris 10 halaman + 2 PDF, kontrak rute, *copywriting* publik, & *empty/error states* | Wajib sinkron dengan `PRD.md` dan `DESIGN.md` di setiap perubahan UI. |
-| **5** | [`docs/engineering/`](docs/engineering/) | Arsitektur 9-status FSM, 6 tabel DB, *Office-Scoping Policy*, *private storage*, & kontrak adapter | Menjadi acuan tunggal implementasi *backend*, keamanan, dan performa. |
-| **6** | GitHub Issues & [`docs/implementation/`](docs/implementation/) | Pemecahan tugas, jadwal sprint 10 hari, konvensi Git, & verifikasi QA | Tidak boleh mengubah kebutuhan produk; hanya memecah eksekusi. |
-| **7** | [`docs/governance/DECISIONS.md`](docs/governance/DECISIONS.md) | Keputusan arsitektur disahkan (ADR) & daftar *Open Gates* pasca-MVP | Mencatat alasan perubahan arah teknis atau pengecualian kebijakan. |
+SELARAS menyelesaikan empat hambatan utama tersebut dalam satu alur kerja digital terverifikasi:
 
----
-
-## Peta Struktur Repositori Dokumentasi
-
-```text
-.
-├── README.md                                 # Gerbang utama SELARAS, hierarki otoritas, & matriks pemeliharaan
-├── AGENTS.md                                 # Kontrak eksekusi & guardrails untuk coding agent/developer
-├── START_HERE.md                             # Panduan setup lokal, seeder 5 kasus uji, & akun demo
-├── PRODUCT.md                                # [L1] Batasan produk permanen & model peran 1-kantor-3-fungsi
-├── DESIGN.md                                 # [L3] Sistem visual, token 9 status, WCAG AA, & standar PDF/QR
-└── docs/
-    ├── product/
-    │   └── PRD.md                            # [L2] Product Requirements Document v2.1 (SELARAS)
-    ├── ux/
-    │   └── SCREEN_INVENTORY.md               # [L4] Peta 10 halaman web, 2 PDF, alur interaksi, & state UI
-    ├── engineering/
-    │   └── ARCHITECTURE.md                   # [L5] 9-status FSM, skema 6 tabel, keamanan, & adapter API
-    ├── governance/
-    │   └── DECISIONS.md                      # [L7] Architecture Decision Records (ADR) & Open Gates
-    └── implementation/
-        ├── PROJECT_PLAN.md                   # [L6] WBS, backlog 27 issue, dependency, & sprint plan 2 anggota
-        └── WORKFLOW.md                       # [L6] Peta sprint 10 hari, otomasi GitHub, & checklist QA
-```
-Serta templat dan *workflow* otomasi GitHub berada di `.github/` (`ISSUE_TEMPLATE/`, `PULL_REQUEST_TEMPLATE.md`, `workflows/`).
+1. **Pencabutan Berkas Tanpa Pulang Daerah Asal** — Pengajuan permohonan dan unggah KTP, STNK, BPKB, serta kuitansi jual beli dilakukan daring dengan pemeriksaan dokumen oleh petugas Samsat asal.
+2. **Cek Fisik Bantuan di Samsat Terdekat** — Verifikasi nomor rangka dan nomor mesin dapat didelegasikan ke Samsat bantuan terdekat dari domisili pemohon, lalu diteruskan langsung antar-petugas.
+3. **Dokumen Digital On-The-Fly Berbasis QR Code** — Surat Jalan Sementara (berlaku 30 hari) dan e-Fiskal diterbitkan langsung dari catatan pangkalan data beserta kode QR SVG untuk validasi keaslian publik di `/verifikasi/{tracking_code}`.
+4. **Transparansi Tarif Resmi Berbasis Regulasi** — Rincian komponen biaya dipisahkan antara Samsat asal dan Samsat tujuan sesuai **PP No. 76/2020** (PNBP) dan **UU No. 1/2022 HKPD** (BBNKB II Rp0 untuk kendaraan bekas):
+   - **Roda 2 / 3:** Total **Rp535.000** (`Rp150.000` Samsat asal + `Rp385.000` Samsat tujuan).
+   - **Roda 4 atau lebih:** Total **Rp925.000** (`Rp250.000` Samsat asal + `Rp675.000` Samsat tujuan).
 
 ---
 
-## Otomasi & Tata Kelola GitHub
+## Panduan Cepat Evaluasi Juri
 
-Sinkronisasi status *Issue* dan *Pull Request* dengan papan *GitHub Projects* dikelola otomatis melalui *GitHub Actions* berdasarkan label dan peristiwa PR. Skema pemetaan label, format *commit*, serta aturan *branching* ditetapkan pada [`docs/implementation/WORKFLOW.md`](docs/implementation/WORKFLOW.md). Penanggung jawab eksekusi (*ownership*) tetap mengacu mutlak pada kolom **GitHub Assignees** di masing-masing *issue*, bukan pada berkas Markdown.
+Saat `APP_DEMO_MODE=true`, aplikasi menyediakan jalur evaluasi instan tanpa perlu registrasi manual:
 
----
+- **Panduan Demo Interaktif (`/demo`):** *Walkthrough* terstruktur 6 tahap lintas 3 kantor Samsat (`SBY-01` → `SLM-01` → `YK-01`), tombol salin data uji, dan matriks bukti rubrik penilaian.
+- **Verifikasi Publik QR (`/verifikasi/MUT-2026-00119`):** Halaman validasi dokumen publik tanpa login dengan penyamaran identitas pemilik.
+- **Masuk Cepat (`/login`):** Tersedia 4 tombol *Quick Login Demo* untuk menguji seluruh peran dalam satu klik.
 
-## Matriks Pemeliharaan & Gerbang Kualitas (*Maintenance*)
+### Kredensial Demo & Akun Uji (*Demo Credentials*)
 
-Setiap perubahan kode atau spesifikasi **WAJIB** memperbarui dokumen terkait dalam *Pull Request* yang sama sesuai matriks berikut:
+Saat `APP_DEMO_MODE=true`, seluruh 4 akun berikut tersedia melalui formulir masuk normal maupun tombol *Quick Login Demo* di **`/login`**.
 
-| Jenis Perubahan | Dokumen yang Wajib Disinkronkan | Verifikasi Wajib Sebelum Merge |
-| :--- | :--- | :--- |
-| Batas fitur, *scope* MVP, tarif PNBP, atau alur bisnis | `PRODUCT.md` dan `docs/product/PRD.md` | Cek ulang *acceptance criteria* & status MoSCoW |
-| Penambahan/perubahan halaman, rute, modal, atau teks legal | `docs/ux/SCREEN_INVENTORY.md` (dan `DESIGN.md` jika mengubah token visual) | Uji responsivitas `360px`–`1440px+` & kontras AA |
-| Perubahan migrasi tabel, enum status, Policy, validasi, atau adapter | `docs/engineering/ARCHITECTURE.md` | `php artisan migrate:fresh --seed` & `php artisan test` |
-| Pengesahan keputusan teknis baru atau penutupan *Open Gate* | `docs/governance/DECISIONS.md` + dokumen pemilik terkait | Tautkan nomor ADR pada deskripsi PR |
-| Perubahan target harian, prioritas tugas, atau status pengerjaan | *GitHub Issue* & papan *GitHub Projects* | Pastikan label & *Assignee* terisi |
+| Peran | Email | Password | Nama / Kode Kantor | Kegunaan Uji |
+| :--- | :--- | :--- | :--- | :--- |
+| Pemohon | `pemohon@demo.id` | `password` | Budi Santoso (`NIK 3578010101010002`) | Pengajuan baru, perbaikan revisi, unduh PDF, unggah bukti bayar |
+| Petugas Samsat Asal | `petugas.surabaya@demo.id` | `password` | Petugas Samsat Surabaya Selatan (`SBY-01`) | Pemeriksaan berkas awal & pengesahan cabut berkas/e-Fiskal asal |
+| Petugas Samsat Bantuan | `petugas.sleman@demo.id` | `password` | Petugas Samsat Sleman (`SLM-01`) | Input hasil cek fisik bantuan rangka & mesin di domisili pemohon |
+| Petugas Samsat Tujuan | `petugas.jogja@demo.id` | `password` | Petugas Samsat Kota Yogyakarta (`YK-01`) | Registrasi tujuan, penerbitan VA, verifikasi bayar, penetapan pelat baru |
 
-**Gerbang Pemeriksaan Akhir Dokumentasi:** Sebelum *commit* atau *merge*, jalankan pemeriksaan kebersihan *whitespace*, integritas tautan internal Markdown, serta kecocokan referensi rute/kolom melalui:
+> **Data Uji Siap Salin (`MUT-2026-00142` — Skenario Utama 3 Kantor `SBY-01` → `SLM-01` → `YK-01`):**
+> - Nomor Rangka (`SLM-01`): `MH1JFZ110PK000142`
+> - Nomor Mesin (`SLM-01`): `JFZ1E1000142`
+> - Contoh Pelat Baru (`YK-01`): `AB 4521 XY`
+> - Jadwal Pengambilan (`YK-01`): `Senin-Jumat, 08.00-14.00 WIB di Loket Mutasi Samsat Kota Yogyakarta`
+
+### 5 Kasus Uji Ter-seed
+
+| Kode Lacak | Pelat Nomor | Status Awal | Alur Kantor | Fokus Pengujian |
+| :--- | :--- | :--- | :--- | :--- |
+| `MUT-2026-00142` | `L 4521 XY` | `awaiting_helper_check` | `SBY-01` → `SLM-01` → `YK-01` | Demo utama cek fisik bantuan (`SLM-01`) hingga selesai |
+| `MUT-2026-00138` | `AG 3102 KB` | `revision_needed` | `KDR-01` → `SLM-01` → `YK-01` | Alur penolakan parsial dokumen BPKB & unggah ulang oleh pemohon |
+| `MUT-2026-00119` | `N 1829 AB` → `AB 1945 XY` | `completed` | `MLG-01` → `YK-01` → `YK-01` | Kasus selesai penuh (`FISK/MLG-01/2026/12/00119`), siap uji PDF & QR |
+| `MUT-2026-00145` | `L 6093 WQ` | `pending_doc_check` | `SBY-01` → `SLM-01` → `YK-01` | Kasus antrean petugas asal melewati batas waktu pelayanan |
+| `MUT-2026-00130` | `L 2910 RT` | `payment_verification` | `SBY-01` → `YK-01` → `YK-01` | Verifikasi pembayaran Virtual Account `8810 2026 00130` oleh `YK-01` |
+
+Untuk mengembalikan data demo ke kondisi bersih sebelum penilaian atau rekaman ulang:
 
 ```bash
-git diff --check
-php artisan route:list
+php artisan selaras:reset-demo
+```
+
+---
+
+## Arsitektur Teknis & Akuntabilitas Keamanan
+
+Seluruh alur layanan dibangun untuk menjaga integritas transaksi, privasi warga, dan kesiapan produksi:
+
+- **Single Source State Machine (`App\Enums\MutationStatus` & `App\Services\MutationWorkflowService`):** Seluruh 9 status (`pending_doc_check`, `revision_needed`, `awaiting_helper_check`, `origin_clearance`, `dest_registration`, `awaiting_payment`, `payment_verification`, `completed`, `rejected`) dikelola terpusat sehingga perpindahan status tidak sah ditolak secara konsisten.
+- **Transaksi Atomik & Anti-*Race Condition*:** Setiap transisi status dan unggah dokumen dibungkus `DB::transaction()` disertai `lockForUpdate()` pada baris `mutation_requests`, serta menghapus berkas yatim jika transaksi pangkalan data gagal.
+- **Pembatasan Wewenang Lintas Kantor (`App\Policies\MutationRequestPolicy`):** Petugas Samsat hanya berwenang membuka atau memproses permohonan yang sesuai dengan kantor aktif pada tahap berjalan (`origin_office_id`, `helper_office_id`, atau `dest_office_id`); pelanggaran ditolak dengan HTTP `403 Forbidden`.
+- **Isolasi Berkas Privat:** Seluruh dokumen (`ktp`, `stnk`, `bpkb`, `kuitansi`, `cek_fisik`, `bukti_bayar`, maks. 2 MB format JPG/PNG/PDF) disimpan di `storage/app/private/documents` di luar direktori publik dan hanya dilayani melalui rute terotorisasi `/dokumen/{docId}/lihat`.
+- **Privasi Verifikasi Publik:** Rute `/verifikasi/{tracking_code}` menyamarkan NIK pemilik (contoh `3578********0002`), menyembunyikan nomor telepon serta alamat, dan tidak pernah mengekspos tautan berkas privat.
+- **PDF On-The-Fly & QR SVG:** Surat Jalan Sementara dan e-Fiskal di-render langsung via `barryvdh/laravel-dompdf` dengan QR Code SVG (`simplesoftwareio/simple-qrcode`) tanpa memerlukan ekstensi `imagick`, termasuk *fallback* PHP murni (`bootstrap/polyfills/bacon_qrcode_iconv.php`) apabila ekstensi `iconv` tidak tersedia di lingkungan host.
+- **Pengamanan Produksi:** Dilengkapi middleware `App\Http\Middleware\SecurityHeaders`, konfigurasi `$middleware->trustProxies(at: '*')` di `bootstrap/app.php`, pemaksaan skema HTTPS produksi di `AppServiceProvider`, serta pembatasan laju (*rate limiting*) pada pendaftaran dan login.
+
+---
+
+## Tumpukan Teknologi
+
+| Lapisan | Teknologi |
+| :--- | :--- |
+| Backend & Auth | PHP `^8.3`, Laravel Framework `^13.17`, Laravel Breeze |
+| Frontend & UI | Blade Components, Tailwind CSS, Alpine.js, Vite |
+| Pangkalan Data | MySQL 8.x (produksi/lokal) & SQLite (pengujian otomatis) |
+| Dokumen Digital | `barryvdh/laravel-dompdf` (`^3.1`), `simplesoftwareio/simple-qrcode` (`^4.2`) |
+| Pengujian & CI | PHPUnit (`php artisan test`), GitHub Actions (`test-and-lint`) |
+
+---
+
+## Setup Lokal & Pengujian
+
+```bash
+composer install
+npm ci && npm run build
+cp .env.example .env
+php artisan key:generate
+php artisan migrate --seed
 php artisan test
 ```
+
+Panduan instalasi terperinci dan perintah verifikasi lanjutan tersedia pada [`START_HERE.md`](START_HERE.md), sedangkan panduan deployment untuk hosting/penilaian tersedia pada [`docs/competition/HOSTING_RUNBOOK.md`](docs/competition/HOSTING_RUNBOOK.md).
+
+---
+
+## Peta Dokumentasi
+
+- [`START_HERE.md`](START_HERE.md) — Setup lokal, ekstensi PHP, akun uji, dan reset demo.
+- [`PRODUCT.md`](PRODUCT.md) & [`docs/product/PRD.md`](docs/product/PRD.md) — Kebutuhan produk, alur pengguna, dan aturan tarif resmi.
+- [`docs/engineering/ARCHITECTURE.md`](docs/engineering/ARCHITECTURE.md) — Skema pangkalan data, state machine, otorisasi, dan keamanan berkas.
+- [`DESIGN.md`](DESIGN.md) & [`docs/ux/SCREEN_INVENTORY.md`](docs/ux/SCREEN_INVENTORY.md) — Sistem desain visual dan inventaris layar aplikasi.
+- [`docs/governance/DECISIONS.md`](docs/governance/DECISIONS.md) — Catatan keputusan arsitektur dan regulasi.
+- [`docs/competition/DEMO_VIDEO_GUIDE.md`](docs/competition/DEMO_VIDEO_GUIDE.md) — Naskah demo video (~4 menit 40 detik) dan checklist pengumpulan Techcomfest 2027.
+- [`docs/competition/HOSTING_RUNBOOK.md`](docs/competition/HOSTING_RUNBOOK.md) — Checklist konfigurasi produksi, HTTPS, dan prapenilaian.
+
+---
+
+## Pernyataan Orisinalitas
+
+**SELARAS** merupakan karya orisinal tim pengembang yang dirancang dan diimplementasikan khusus untuk kompetisi **Techcomfest 2027** Politeknik Negeri Semarang. Seluruh kode aplikasi, desain antarmuka, dan alur bisnis dibangun di atas kerangka kerja serta pustaka sumber terbuka berlisensi resmi sebagaimana tercantum dalam [`composer.json`](composer.json) dan [`package.json`](package.json).

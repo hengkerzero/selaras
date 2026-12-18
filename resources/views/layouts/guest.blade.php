@@ -1,4 +1,4 @@
-{{-- Layout autentikasi tamu (login, register, reset password) tanpa dekorasi blob sesuai anti_slop.md --}}
+{{-- Layout autentikasi tamu SELARAS (login, register, reset password) sesuai standar visual DESIGN.md --}}
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
     <head>

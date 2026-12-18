@@ -1,4 +1,4 @@
-{{-- Layout global SELARAS: patuh pada rasio 60-30-10 & aturan anti_slop.md --}}
+{{-- Layout global SELARAS: patuh pada rasio warna dan standar aksesibilitas DESIGN.md --}}
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
     <head>

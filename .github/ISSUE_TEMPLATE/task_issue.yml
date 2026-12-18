@@ -42,7 +42,7 @@ body:
     id: tech_notes
     attributes:
       label: Technical Notes
-      description: Rujuk guardrails dari AGENTS.md, ARCHITECTURE.md, DESIGN.md, atau SCREEN_INVENTORY.md.
+      description: Rujuk guardrails dari ARCHITECTURE.md, DESIGN.md, PRODUCT.md, atau SCREEN_INVENTORY.md.
     validations:
       required: false
   - type: input
