@@ -29,16 +29,22 @@ Saat `APP_DEMO_MODE=true`, aplikasi menyediakan jalur evaluasi instan tanpa perl
 - **Verifikasi Publik QR (`/verifikasi/MUT-2026-00119`):** Halaman validasi dokumen publik tanpa login dengan penyamaran identitas pemilik.
 - **Masuk Cepat (`/login`):** Tersedia 4 tombol *Quick Login Demo* untuk menguji seluruh peran dalam satu klik.
 
-### Akun Uji Ter-seed
+### Kredensial Demo & Akun Uji (*Demo Credentials*)
 
-Kata sandi seluruh akun uji adalah **`password`**:
+Saat `APP_DEMO_MODE=true`, seluruh 4 akun berikut tersedia melalui formulir masuk normal maupun tombol *Quick Login Demo* di **`/login`**.
 
-| Peran / Kantor | Email | Nama / Kode Kantor | Kegunaan Uji |
-| :--- | :--- | :--- | :--- |
-| Pemohon | `pemohon@demo.id` | Budi Santoso (`3578010101010002`) | Pengajuan baru, perbaikan revisi, unduh PDF, unggah bukti bayar |
-| Petugas Samsat Asal | `petugas.surabaya@demo.id` | Petugas Samsat Surabaya Selatan (`SBY-01`) | Pemeriksaan berkas awal & penerbitan *clearance* fiskal asal |
-| Petugas Samsat Bantuan | `petugas.sleman@demo.id` | Petugas Samsat Sleman (`SLM-01`) | Input hasil cek fisik bantuan rangka & mesin di domisili pemohon |
-| Petugas Samsat Tujuan | `petugas.jogja@demo.id` | Petugas Samsat Kota Yogyakarta (`YK-01`) | Registrasi tujuan, verifikasi bukti bayar, penetapan pelat baru |
+| Peran | Email | Password | Nama / Kode Kantor | Kegunaan Uji |
+| :--- | :--- | :--- | :--- | :--- |
+| Pemohon | `pemohon@demo.id` | `password` | Budi Santoso (`NIK 3578010101010002`) | Pengajuan baru, perbaikan revisi, unduh PDF, unggah bukti bayar |
+| Petugas Samsat Asal | `petugas.surabaya@demo.id` | `password` | Petugas Samsat Surabaya Selatan (`SBY-01`) | Pemeriksaan berkas awal & pengesahan cabut berkas/e-Fiskal asal |
+| Petugas Samsat Bantuan | `petugas.sleman@demo.id` | `password` | Petugas Samsat Sleman (`SLM-01`) | Input hasil cek fisik bantuan rangka & mesin di domisili pemohon |
+| Petugas Samsat Tujuan | `petugas.jogja@demo.id` | `password` | Petugas Samsat Kota Yogyakarta (`YK-01`) | Registrasi tujuan, penerbitan VA, verifikasi bayar, penetapan pelat baru |
+
+> **Data Uji Siap Salin (`MUT-2026-00142` — Skenario Utama 3 Kantor `SBY-01` → `SLM-01` → `YK-01`):**
+> - Nomor Rangka (`SLM-01`): `MH1JFZ110PK000142`
+> - Nomor Mesin (`SLM-01`): `JFZ1E1000142`
+> - Contoh Pelat Baru (`YK-01`): `AB 4521 XY`
+> - Jadwal Pengambilan (`YK-01`): `Senin-Jumat, 08.00-14.00 WIB di Loket Mutasi Samsat Kota Yogyakarta`
 
 ### 5 Kasus Uji Ter-seed
 
