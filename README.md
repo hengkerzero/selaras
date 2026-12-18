@@ -1,61 +1,61 @@
-# SELARAS — Sentral Layanan Registrasi & Mutasi Antar Samsat
+# SELARAS — Layanan Mutasi Kendaraan Antar-Samsat
 
-**SELARAS** adalah platform layanan publik digital terpadu untuk pengurusan **mutasi kendaraan bermotor antar-Samsat** tanpa perlu kembali ke daerah asal hanya untuk mencabut berkas fisik atau mengurus surat pengantar berulang kali.
+**SELARAS** adalah layanan digital untuk mengurus **mutasi kendaraan bermotor antar-Samsat** tanpa harus pulang ke daerah asal hanya untuk mencabut berkas fisik atau bolak-balik mengurus surat pengantar.
 
-Dikembangkan untuk **Techcomfest 2027** (Sub-Tema 1: *Smart Governance & Public Service*, selaras dengan **SDG 16**: *Peace, Justice, and Strong Institutions*).
-
----
-
-## Ringkasan Masalah & Nilai Solusi
-
-Pengurusan mutasi kendaraan lintas provinsi atau kabupaten secara konvensional mengharuskan pemilik kendaraan datang langsung ke Samsat asal untuk mencabut berkas, kembali membawa berkas fisik ke Samsat tujuan, menghadapi ketidakjelasan posisi berkas, serta rentan pungutan liar akibat rincian biaya resmi yang tidak transparan.
-
-SELARAS menyelesaikan empat hambatan utama tersebut dalam satu alur kerja digital terverifikasi:
-
-1. **Pencabutan Berkas Tanpa Pulang Daerah Asal** — Pengajuan permohonan dan unggah KTP, STNK, BPKB, serta kuitansi jual beli dilakukan daring dengan pemeriksaan dokumen oleh petugas Samsat asal.
-2. **Cek Fisik Bantuan di Samsat Terdekat** — Verifikasi nomor rangka dan nomor mesin dapat didelegasikan ke Samsat bantuan terdekat dari domisili pemohon, lalu diteruskan langsung antar-petugas.
-3. **Dokumen Digital On-The-Fly Berbasis QR Code** — Surat Jalan Sementara (berlaku 30 hari) dan e-Fiskal diterbitkan langsung dari catatan pangkalan data beserta kode QR SVG untuk validasi keaslian publik di `/verifikasi/{tracking_code}`.
-4. **Transparansi Tarif Resmi Berbasis Regulasi** — Rincian komponen biaya dipisahkan antara Samsat asal dan Samsat tujuan sesuai **PP No. 76/2020** (PNBP) dan **UU No. 1/2022 HKPD** (BBNKB II Rp0 untuk kendaraan bekas):
-   - **Roda 2 / 3:** Total **Rp535.000** (`Rp150.000` Samsat asal + `Rp385.000` Samsat tujuan).
-   - **Roda 4 atau lebih:** Total **Rp925.000** (`Rp250.000` Samsat asal + `Rp675.000` Samsat tujuan).
+Dikembangkan untuk **Techcomfest 2027** (Sub-Tema 1: Layanan Publik & Tata Kelola Cerdas).
 
 ---
 
-## Panduan Cepat Evaluasi Juri
+## Masalah & Solusi Utama
 
-Saat `APP_DEMO_MODE=true`, aplikasi menyediakan jalur evaluasi instan tanpa perlu registrasi manual:
+Mengurus mutasi kendaraan lintas daerah secara manual sering mewajibkan pemilik datang ke Samsat asal untuk mencabut berkas, membawa berkas fisik ke Samsat tujuan, menunggu kabar tanpa kejelasan, dan berisiko menemui biaya yang tidak transparan.
 
-- **Panduan Demo Interaktif (`/demo`):** *Walkthrough* terstruktur 6 tahap lintas 3 kantor Samsat (`SBY-01` → `SLM-01` → `YK-01`), tombol salin data uji, dan matriks bukti rubrik penilaian.
-- **Verifikasi Publik QR (`/verifikasi/MUT-2026-00119`):** Halaman validasi dokumen publik tanpa login dengan penyamaran identitas pemilik.
-- **Masuk Cepat (`/login`):** Tersedia 4 tombol *Quick Login Demo* untuk menguji seluruh peran dalam satu klik.
+SELARAS menyederhanakan proses tersebut lewat empat langkah utama:
 
-### Kredensial Demo & Akun Uji (*Demo Credentials*)
+1. **Daftar Mutasi Tanpa Pulang Daerah Asal** — Pemohon mengunggah foto atau pindaian KTP, STNK, BPKB, dan kuitansi jual beli secara daring untuk diperiksa oleh Samsat asal.
+2. **Cek Fisik di Samsat Terdekat** — Pemeriksaan nomor rangka dan nomor mesin dapat dilakukan di Samsat bantuan terdekat dari lokasi pemohon saat ini.
+3. **Surat Jalan & Surat Fiskal Digital dengan QR** — Surat Jalan Sementara (berlaku 30 hari) dan surat fiskal diterbitkan langsung dalam bentuk PDF disertai kode QR untuk mengecek keaslian surat secara terbuka.
+4. **Rincian Biaya Resmi yang Jelas** — Biaya dipisahkan sejak awal antara Samsat asal dan tujuan (Bea Balik Nama kendaraan bekas **Rp0**):
+   - **Sepeda Motor (Roda 2 / 3):** Total **Rp535.000** (`Rp150.000` Samsat asal + `Rp385.000` Samsat tujuan).
+   - **Mobil (Roda 4 atau lebih):** Total **Rp925.000** (`Rp250.000` Samsat asal + `Rp675.000` Samsat tujuan).
 
-Saat `APP_DEMO_MODE=true`, seluruh 4 akun berikut tersedia melalui formulir masuk normal maupun tombol *Quick Login Demo* di **`/login`**.
+---
 
-| Peran | Email | Password | Nama / Kode Kantor | Kegunaan Uji |
+## Panduan Cepat Uji Coba Juri
+
+Penguji dapat mencoba seluruh alur aplikasi tanpa mendaftar akun baru:
+
+- **Panduan Demo (`/demo`):** Urutan uji coba 6 langkah lintas 3 kantor Samsat (`Surabaya Selatan` → `Sleman` → `Yogyakarta`) beserta tombol salin data contoh.
+- **Cek Keaslian Surat (`/verifikasi/MUT-2026-00119`):** Halaman terbuka tanpa masuk akun untuk memastikan keaslian dokumen (nomor identitas pemilik disamarkan demi privasi).
+- **Masuk 1 Klik (`/login`):** Tersedia 4 tombol akun demo siap pakai untuk mencoba setiap peran.
+
+### Akun Uji Coba (*Demo Credentials*)
+
+Semua akun di bawah ini memakai kata sandi **`password`**:
+
+| Peran | Email | Kata Sandi | Kantor / Nama | Tugas dalam Uji Coba |
 | :--- | :--- | :--- | :--- | :--- |
-| Pemohon | `pemohon@demo.id` | `password` | Budi Santoso (`NIK 3578010101010002`) | Pengajuan baru, perbaikan revisi, unduh PDF, unggah bukti bayar |
-| Petugas Samsat Asal | `petugas.surabaya@demo.id` | `password` | Petugas Samsat Surabaya Selatan (`SBY-01`) | Pemeriksaan berkas awal & pengesahan cabut berkas/e-Fiskal asal |
-| Petugas Samsat Bantuan | `petugas.sleman@demo.id` | `password` | Petugas Samsat Sleman (`SLM-01`) | Input hasil cek fisik bantuan rangka & mesin di domisili pemohon |
-| Petugas Samsat Tujuan | `petugas.jogja@demo.id` | `password` | Petugas Samsat Kota Yogyakarta (`YK-01`) | Registrasi tujuan, penerbitan VA, verifikasi bayar, penetapan pelat baru |
+| Pemohon | `pemohon@demo.id` | `password` | Budi Santoso | Ajukan mutasi, perbaiki berkas, unduh surat PDF, unggah bukti bayar |
+| Petugas Asal | `petugas.surabaya@demo.id` | `password` | Samsat Surabaya Selatan | Periksa berkas awal & terbitkan surat fiskal asal |
+| Petugas Bantuan | `petugas.sleman@demo.id` | `password` | Samsat Sleman | Catat hasil cek fisik kendaraan & unggah bukti gesek |
+| Petugas Tujuan | `petugas.jogja@demo.id` | `password` | Samsat Kota Yogyakarta | Terbitkan kode bayar, konfirmasi pembayaran, tetapkan pelat baru |
 
-> **Data Uji Siap Salin (`MUT-2026-00142` — Skenario Utama 3 Kantor `SBY-01` → `SLM-01` → `YK-01`):**
-> - Nomor Rangka (`SLM-01`): `MH1JFZ110PK000142`
-> - Nomor Mesin (`SLM-01`): `JFZ1E1000142`
-> - Contoh Pelat Baru (`YK-01`): `AB 4521 XY`
-> - Jadwal Pengambilan (`YK-01`): `Senin-Jumat, 08.00-14.00 WIB di Loket Mutasi Samsat Kota Yogyakarta`
+> **Data Contoh Siap Salin (`MUT-2026-00142` — Alur Surabaya Selatan → Sleman → Yogyakarta):**
+> - **Nomor Rangka:** `MH1JFZ110PK000142`
+> - **Nomor Mesin:** `JFZ1E1000142`
+> - **Contoh Pelat Baru:** `AB 4521 XY`
+> - **Jadwal Ambil Pelat & STNK:** `Senin-Jumat, 08.00-14.00 WIB di Loket Mutasi Samsat Kota Yogyakarta`
 
 ---
 
-## Tech Stack
+## Teknologi yang Digunakan (*Tech Stack*)
 
-| Lapisan | Teknologi |
+| Bagian | Teknologi |
 | :--- | :--- |
-| Backend & Auth | PHP `^8.3`, Laravel Framework `^13.17`, Laravel Breeze |
-| Frontend & UI | Blade Components, Tailwind CSS, Alpine.js, Vite |
-| Pangkalan Data | MySQL 8.x (produksi/lokal) & SQLite (pengujian otomatis) |
-| Dokumen Digital | `barryvdh/laravel-dompdf` (`^3.1`), `simplesoftwareio/simple-qrcode` (`^4.2`) |
-| Pengujian & CI | PHPUnit (`php artisan test`), GitHub Actions (`test-and-lint`) |
+| Sistem & Server | PHP 8.3+, Laravel 13, Laravel Breeze |
+| Tampilan Web | Blade, Tailwind CSS, Alpine.js, Vite |
+| Basis Data | MySQL (utama) & SQLite (pengujian) |
+| Pembuat PDF & QR | Laravel DomPDF & Simple QR Code |
+| Pengujian Otomatis | PHPUnit & GitHub Actions |
 
-Panduan instalasi lokal & reset demo tersedia di [`START_HERE.md`](START_HERE.md), sedangkan detail arsitektur & keamanan sistem tersedia di [`docs/engineering/ARCHITECTURE.md`](docs/engineering/ARCHITECTURE.md).
+Panduan pemasangan di komputer lokal tersedia di [`START_HERE.md`](START_HERE.md), dan rincian teknis sistem tersedia di [`docs/engineering/ARCHITECTURE.md`](docs/engineering/ARCHITECTURE.md).
