@@ -1,8 +1,8 @@
 # START_HERE.md — Panduan Setup Lokal & Verifikasi Demo SELARAS
 
 ## 1. Prasyarat Lingkungan
-- PHP >= 8.2 (ekstensi `pdo_mysql`, `mbstring`, `xml`, `dom`, `fileinfo` aktif; `imagick` **tidak** diperlukan).
-- Composer 2.x, Node.js >= 20 & NPM, serta MySQL 8.x.
+- PHP >= 8.3 (ekstensi `pdo_mysql`, `mbstring`, `xml`, `dom`, `fileinfo`, `gd`, dan `iconv` disarankan aktif; `imagick` **tidak** diperlukan).
+- Composer 2.x, Node.js >= 20 & NPM, serta MySQL 8.x (atau SQLite untuk pengujian cepat).
 
 ## 2. Instalasi Cepat
 ```bash
@@ -46,6 +46,8 @@ Saat `APP_DEMO_MODE=true`, 4 akun berikut tersedia via tombol 1-klik di halaman 
 4. **`MUT-2026-00145`** (`pending_doc_check` + `SLA Overdue`) — Motor `L 6093 WQ` (`SBY-01` -> `SLM-01` -> `YK-01`) untuk demo indikator penalti SLA di Surabaya Selatan.
 5. **`MUT-2026-00130`** (`payment_verification`) — Motor `L 2910 RT` (`SBY-01` -> `YK-01` -> `YK-01`) untuk demo verifikasi pembayaran Single-Billing VA & input pelat baru di Kota Yogyakarta.
 
-## 5. Panduan Demo Juri & Naskah Video Lomba
+## 5. Panduan Demo Juri, Reset Data, & Deployment
 - Saat `APP_DEMO_MODE=true`, akses rute **`/demo`** untuk menjalankan *walkthrough* interaktif 6 tahap lintas 3 kantor Samsat beserta tombol salin data uji.
+- Jalankan `php artisan selaras:reset-demo` untuk memulihkan ulang data pengguna dan 5 kasus uji ter-seed sebelum sesi demo atau penilaian.
 - Naskah, *storyboard* video demo (~4 menit 40 detik), serta checklist pengumpulan Techcomfest 2027 tersedia pada [`docs/competition/DEMO_VIDEO_GUIDE.md`](docs/competition/DEMO_VIDEO_GUIDE.md).
+- Panduan *deployment* hosting dan daftar periksa prapenilaian tersedia pada [`docs/competition/HOSTING_RUNBOOK.md`](docs/competition/HOSTING_RUNBOOK.md).

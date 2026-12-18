@@ -13,8 +13,11 @@
 /.vscode
 /.zed
 /auth.json
+/docs/competition/DEMO_MASTER_PRODUCTION.md
+/dummy_pdf/
 /guide-competition/
 /node_modules
+/prompt_demo_selaras.md
 /public/build
 /public/fonts-manifest.dev.json
 /public/hot

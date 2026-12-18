@@ -1,4 +1,4 @@
-{{-- Latar belakang gelombang berlapis Smart Governance (selaras dengan background_landing_page_selaras.html & anti_slop.md) --}}
+{{-- Latar belakang gelombang berlapis SELARAS sesuai standar visual DESIGN.md --}}
 @props([
     'topHeight' => 'h-[220px] sm:h-[250px]',
     'showMidCurve' => true,
